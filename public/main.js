@@ -171,6 +171,18 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   var syncTimer = null;
   function scheduleSync() { if (!auth()) return; clearTimeout(syncTimer); syncTimer = setTimeout(function () { syncNow(false); }, 2500); }
 
+    // O content_type da plataforma e' movie | series | anime | tv. Nao existe
+    // 'live' nem 'channel' no projeto: o token de IPTV ao vivo e' 'tv'.
+    // O app ja sabe qual e' cada um — `isVid()` le `kind`, e o progresso guarda
+    // o `anime` enxuto ao lado do episodio.
+    function contentTypeDe(a) {
+      if (!a) return 'movie';
+      var k = a.kind || '';
+      if (k === 'movie') return 'movie';
+      if (k === 'tv') return 'tv';                 // canal de IPTV
+      return 'series';                              // serie/anime: tem episodio
+    }
+
     // O perfil da plataforma. O app nao tem perfis: e' um app publico, um
     // assinante = um perfil. O id 1 e' o perfil primario do usuario, criado pelo
     // proprio Supabase quando a conta e' criada.
@@ -180,10 +192,24 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     // content_id e' a progress_key. `last_watched` e' epoch em SEGUNDOS, que e'
     // como o app ja guarda `ts` — por isso nao ha conversao aqui, e qualquer
     // mudanca de unidade apareceria como progresso indo para o infinito.
+    // progress local {key: {anime, ep, time, dur, ts}} -> watch_progress
+    //
+    // `time`, e nao `pos`: foi assim que setProg gravou desde sempre. A primeira
+    // versao deste mapeador escrevia `p.pos`, que nao existe, e por isso mandava
+    // position 0 para tudo — o progresso subia e a plataforma recebia zero.
+    //
+    // `season` vai nulo: o app nao modela temporada, so o numero do episodio.
+    // A funcao so deriva progress_key quando season E episode vem preenchidos,
+    // entao com season nulo a chave cai no content_id, que e' o que este app
+    // usa de identificador. Envia season sem episode seria pior: a plataforma
+    // aceitaria e a chave sairia diferente da local, duplicando o progresso.
     function progParaPlataforma(prog) {
       return Object.keys(prog || {}).map(function (k) {
         var p = prog[k] || {};
-        return { content_id: k, content_type: 'movie', position: p.pos || 0, duration: p.dur || 0, last_watched: p.ts || 0 };
+        var tipo = contentTypeDe(p.anime);
+        var e = { content_id: k, content_type: tipo, position: p.time || 0, duration: p.dur || 0, last_watched: p.ts || 0 };
+        if (tipo !== 'movie' && p.ep) e.episode = p.ep;
+        return e;
       });
     }
     function plataformaParaProg(rows) {
@@ -191,20 +217,39 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       (rows || []).forEach(function (r) {
         var k = r.progress_key || r.progressKey || r.content_id || r.contentId;
         if (!k) return;
-        out[k] = { pos: r.position || 0, dur: r.duration || 0, ts: r.last_watched || r.lastWatched || 0 };
+        // Volta no MESMO formato que setProg grava, senao o app le um
+        // progresso que ele proprio nao sabe ler.
+        out[k] = { anime: null, ep: r.episode || 0, time: r.position || 0, dur: r.duration || 0, ts: r.last_watched || r.lastWatched || 0 };
       });
       return out;
     }
     // list e history sao arrays; a plataforma quer content_id/content_type.
-    function itensParaPlataforma(arr, type) {
+    // A lista e o historico vai para tabelas diferentes, com nomes de campo
+    // diferentes: library_items tem `name`, watched_items tem `title`. Enviar
+    // `name` para o historico e' aceito e silenciosamente descartado — o item
+    // entrava na plataforma sem titulo e sem erro em lugar nenhum.
+    function listaParaPlataforma(arr) {
       return (arr || []).map(function (x) {
+        var a = x.anime || x;
         return {
-          content_id: x.key,
-          content_type: type,
-          name: (x.anime && (x.anime.title || x.anime.name)) || x.name || x.key,
-          poster: (x.anime && (x.anime.poster || x.anime.img)) || x.poster || '',
-          added_at: x.ts || 0,
-          episode: x.ep || 0
+          content_id: x.key || keyOf(x),
+          content_type: contentTypeDe(a),
+          name: a.title || a.name || x.key,
+          poster: a.poster || a.img || '',
+          added_at: x.ts || 0
+        };
+      });
+    }
+    function historicoParaPlataforma(arr) {
+      return (arr || []).map(function (x) {
+        var a = x.anime || x;
+        return {
+          content_id: x.key || keyOf(x),
+          content_type: contentTypeDe(a),
+          title: a.title || a.name || x.key,       // `title`, e nao `name`
+          season: null,                             // o app nao modela temporada
+          episode: x.ep || 0,
+          watched_at: x.ts || 0
         };
       });
     }
@@ -226,8 +271,8 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
         // como mais uma fonte, do mesmo jeito que o outro dispositivo entrava.
         var m = mergeData(local, { progress: progRemoto });
         store.set('ea_progress', m.progress);
-        var itens = itensParaPlataforma(m.list, 'movie');
-        var hist = itensParaPlataforma(m.history, 'movie');
+        var itens = listaParaPlataforma(m.list);
+        var hist = historicoParaPlataforma(m.history);
         return Promise.all([
           platPost('/rest/v1/rpc/sync_push_watch_progress', { p_entries: progParaPlataforma(m.progress), p_profile_id: p }),
           itens.length ? platPost('/rest/v1/rpc/sync_push_library_items', { p_items: itens, p_profile_id: p }) : Promise.resolve(),

@@ -64,11 +64,15 @@ print('\n%s -> %s : %d occurrences' % (OLD, NEW, total))
 # dizendo o porque. Por isso o build recebe a chave do MESMO projeto que a
 # PLATFORM_URL aponta -- e o `git diff` deste arquivo mostra a troca.
 #
-#   B1_PLATFORM_URL=... B1_PLATFORM_ANON_KEY=... python tools/rebrand.py
+# A PLATFORM_URL NAO e' variavel de build de proposito: nao existe separacao
+# entre app publico e app white-label por cliente, entao ha um host so. Fica como
+# constante em main.js, num lugar onde o grep acha. O que PRECISA vir do build e'
+# a PLATFORM_ANON_KEY, porque a do ambiente de teste e' outra.
 #
-PLAT_URL = os.environ.get('B1_PLATFORM_URL')
+#   B1_PLATFORM_ANON_KEY=... python tools/rebrand.py
+#
 PLAT_KEY = os.environ.get('B1_PLATFORM_ANON_KEY')
-if PLAT_URL or PLAT_KEY:
+if PLAT_KEY:
     _mp = os.path.join(root, 'public/main.js')
     _raw = open(_mp, encoding='utf-8').read()
     def _swap(src, const, value):
@@ -78,11 +82,8 @@ if PLAT_URL or PLAT_KEY:
         if not pat.search(src):
             return src, False
         return pat.sub(lambda m: m.group(1) + value + m.group(2), src, count=1), True
-    _raw, _a = _swap(_raw, 'PLATFORM_URL', PLAT_URL)
     _raw, _b = _swap(_raw, 'PLATFORM_ANON_KEY', PLAT_KEY)
     if _a or _b:
         open(_mp, 'w', encoding='utf-8', newline='\n').write(_raw)
-    print('plataforma: PLATFORM_URL %s | PLATFORM_ANON_KEY %s | %d trocas de marca' % (
-        'trocada' if _a else ('como estava' if _a is None else 'NAO ACHADA no main.js'),
-        'trocada' if _b else ('como estava' if _b is None else 'NAO ACHADA no main.js'),
-        total))
+    print('plataforma: PLATFORM_ANON_KEY %s | %d trocas de marca' % (
+        'trocada' if _b else 'NAO ACHADA no main.js', total))
