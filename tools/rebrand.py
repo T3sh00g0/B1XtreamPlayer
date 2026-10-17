@@ -52,3 +52,37 @@ for rel in TARGETS:
     for k, v in GUARDS.items(): raw = raw.replace(v, k)
     open(p, 'w', encoding='utf-8').write(raw)
 print('\n%s -> %s : %d occurrences' % (OLD, NEW, total))
+# ---- Plataforma B1Streaming (login + sync) ---------------------------------
+#
+# Fica aqui, e NAO entra em TARGETS: o rebrand de marca nao deve passar por
+# main.js inteiro, sao 2100 linhas com muito texto que ja e' da marca. Aqui
+# sao duas constantes, trocadas por expressao regular, e nada mais.
+#
+# A PLATFORM_ANON_KEY e' a parte que doi quando falha: com a chave errada o
+# login responde 200, o /auth/v1/user responde 200, e cada /rest/v1/rpc/*
+# volta 401 de 12 bytes. O app entra e nao sincroniza nada, sem mensagem
+# dizendo o porque. Por isso o build recebe a chave do MESMO projeto que a
+# PLATFORM_URL aponta -- e o `git diff` deste arquivo mostra a troca.
+#
+#   B1_PLATFORM_URL=... B1_PLATFORM_ANON_KEY=... python tools/rebrand.py
+#
+PLAT_URL = os.environ.get('B1_PLATFORM_URL')
+PLAT_KEY = os.environ.get('B1_PLATFORM_ANON_KEY')
+if PLAT_URL or PLAT_KEY:
+    _mp = os.path.join(root, 'public/main.js')
+    _raw = open(_mp, encoding='utf-8').read()
+    def _swap(src, const, value):
+        if not value:
+            return src, None
+        pat = re.compile(r'(const %s = ")[^"]*(")' % const)
+        if not pat.search(src):
+            return src, False
+        return pat.sub(lambda m: m.group(1) + value + m.group(2), src, count=1), True
+    _raw, _a = _swap(_raw, 'PLATFORM_URL', PLAT_URL)
+    _raw, _b = _swap(_raw, 'PLATFORM_ANON_KEY', PLAT_KEY)
+    if _a or _b:
+        open(_mp, 'w', encoding='utf-8', newline='\n').write(_raw)
+    print('plataforma: PLATFORM_URL %s | PLATFORM_ANON_KEY %s | %d trocas de marca' % (
+        'trocada' if _a else ('como estava' if _a is None else 'NAO ACHADA no main.js'),
+        'trocada' if _b else ('como estava' if _b is None else 'NAO ACHADA no main.js'),
+        total))

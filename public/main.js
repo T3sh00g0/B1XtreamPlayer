@@ -1,4 +1,15 @@
 const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
+// A plataforma B1Streaming: onde a credencial e' conferida e onde o sync
+// acontece. O login NAO e' deste app — e' o mesmo do B1Streaming, validado
+// no Supabase contra quem o dono cadastrou no painel. Sem cadastro no app.
+//
+// A PLATFORM_ANON_KEY precisa ser a chave do MESMO projeto que o
+// PLATFORM_URL aponta, e ela e' trocada pelo `rebrand.py` no build. Com a chave
+// errada o sintoma e' silencioso: o login responde 200, o /auth/v1/user
+// responde 200 e cada /rest/v1/rpc/* volta 401 — o app entra e nao
+// sincroniza nada, sem mensagem dizendo o porque.
+const PLATFORM_URL = "https://streaming.b1nar.app";
+const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
 
 (function () {
   'use strict';
@@ -133,7 +144,11 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   })();
 
   // ---- accounts & cloud sync ----
-  function auth() { return store.get('ea_auth', null); }
+  // A sessao e' a da PLATAFORMA. Antes era a conta propria deste app
+    // (lib/accounts.js), que so servia para o sync opcional. O formato e'
+    // preservado em {token, username} porque oito call sites ja leem
+    // `au.username` e `au.token` — mudar isso em bloco seria risco sem ganho.
+    function auth() { var a = platAuth(); return a ? { token: a.access, username: a.email } : null; }
   function localData() { return { progress: getProg(), list: store.get('ea_list', []), history: getHist(), deleted: getDel() }; }
   function mergeData(L, R) {
     L = L || {}; R = R || {};
@@ -155,22 +170,90 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   }
   var syncTimer = null;
   function scheduleSync() { if (!auth()) return; clearTimeout(syncTimer); syncTimer = setTimeout(function () { syncNow(false); }, 2500); }
-  function syncNow(manual) {
-    if (!auth()) return Promise.resolve();
-    return api({ action: 'sync_get' }).then(function (r) {
-      var m = mergeData(localData(), r.data || {});
-      store.set('ea_progress', m.progress); store.set('ea_list', m.list); store.set('ea_hist', m.history); store.set('ea_del', m.deleted);
-      return api({ action: 'sync_put' }, { body: { data: m } });
-    }).then(function () {
-      if (manual) toast('Synced');
-      if (isHomeTab(state.tab)) renderContinue();
-      if (state.tab === 'list') renderList();
-      if (state.tab === 'history') renderHistory();
-    }).catch(function (e) {
-      if (/sign in again/i.test(e.message)) { store.set('ea_auth', null); paintTabs(); if (state.tab === 'account') renderAccount(); }
-      if (manual) toast(T('sync.failed') + e.message);
-    });
-  }
+
+    // O perfil da plataforma. O app nao tem perfis: e' um app publico, um
+    // assinante = um perfil. O id 1 e' o perfil primario do usuario, criado pelo
+    // proprio Supabase quando a conta e' criada.
+    var PLAT_PROFILE = 1;
+
+    // progress local {key: {pos, dur, ts}}  <->  watch_progress
+    // content_id e' a progress_key. `last_watched` e' epoch em SEGUNDOS, que e'
+    // como o app ja guarda `ts` — por isso nao ha conversao aqui, e qualquer
+    // mudanca de unidade apareceria como progresso indo para o infinito.
+    function progParaPlataforma(prog) {
+      return Object.keys(prog || {}).map(function (k) {
+        var p = prog[k] || {};
+        return { content_id: k, content_type: 'movie', position: p.pos || 0, duration: p.dur || 0, last_watched: p.ts || 0 };
+      });
+    }
+    function plataformaParaProg(rows) {
+      var out = {};
+      (rows || []).forEach(function (r) {
+        var k = r.progress_key || r.progressKey || r.content_id || r.contentId;
+        if (!k) return;
+        out[k] = { pos: r.position || 0, dur: r.duration || 0, ts: r.last_watched || r.lastWatched || 0 };
+      });
+      return out;
+    }
+    // list e history sao arrays; a plataforma quer content_id/content_type.
+    function itensParaPlataforma(arr, type) {
+      return (arr || []).map(function (x) {
+        return {
+          content_id: x.key,
+          content_type: type,
+          name: (x.anime && (x.anime.title || x.anime.name)) || x.name || x.key,
+          poster: (x.anime && (x.anime.poster || x.anime.img)) || x.poster || '',
+          added_at: x.ts || 0,
+          episode: x.ep || 0
+        };
+      });
+    }
+
+    // Sincroniza com a plataforma. Tres chamadas de leitura e ate tres de
+    // escrita, em paralelo: cada tabela e' independente e uma falha em uma nao
+    // deve impedir as outras — era o que acontecia com o blob unico, onde uma
+    // unica chamada levava tudo junto.
+    function syncPlataforma() {
+      var p = PLAT_PROFILE;
+      return Promise.all([
+        platPost('/rest/v1/rpc/sync_pull_watch_progress', { p_profile_id: p, p_since_last_watched: 0, p_limit: 100 }).catch(function () { return []; }),
+        platPost('/rest/v1/rpc/sync_pull_library', { p_profile_id: p, p_limit: 200, p_offset: 0 }).catch(function () { return []; }),
+        platPost('/rest/v1/rpc/sync_pull_watched_items', { p_profile_id: p, p_page: 0, p_page_size: 100 }).catch(function () { return []; })
+      ]).then(function (r) {
+        var progRemoto = plataformaParaProg(r[0]);
+        var local = localData();
+        // O merge continua decidindo: o `ts` local manda. A plataforma entra
+        // como mais uma fonte, do mesmo jeito que o outro dispositivo entrava.
+        var m = mergeData(local, { progress: progRemoto });
+        store.set('ea_progress', m.progress);
+        var itens = itensParaPlataforma(m.list, 'movie');
+        var hist = itensParaPlataforma(m.history, 'movie');
+        return Promise.all([
+          platPost('/rest/v1/rpc/sync_push_watch_progress', { p_entries: progParaPlataforma(m.progress), p_profile_id: p }),
+          itens.length ? platPost('/rest/v1/rpc/sync_push_library_items', { p_items: itens, p_profile_id: p }) : Promise.resolve(),
+          hist.length ? platPost('/rest/v1/rpc/sync_push_watched_items', { p_items: hist, p_profile_id: p }) : Promise.resolve()
+        ]);
+      });
+    }
+
+    function syncNow(manual) {
+      if (!auth()) return Promise.resolve();
+      return syncPlataforma().then(function () {
+        if (manual) toast('Synced');
+        if (isHomeTab(state.tab)) renderContinue();
+        if (state.tab === 'list') renderList();
+        if (state.tab === 'history') renderHistory();
+      }).catch(function (e) {
+        // Token recusado pela plataforma: derruba a sessao, que devolve a pessoa
+        // para a tela de login em vez de deixar um app que parece logado e nao
+        // sincroniza nada.
+        if (e && (e.status === 401 || /token|sign in|expired/i.test(e.message || ''))) {
+          platLogout();
+          if (state.tab !== 'login') showLogin('Session expired. Sign in again.');
+        }
+        if (manual) toast(T('sync.failed') + (e.message || ''));
+      });
+    }
 
   // ======================= SourceIQ: ranks sources from real outcomes on this device (see iq.js) =======================
   var SRC_KEYS = ['animex', 'anikoto', 'animeyubi', 'aniwaves'];
@@ -200,6 +283,60 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     if (/^https?:$/.test(location.protocol) && /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)) return location.origin;
     return VERCEL_API_URL.replace(/\/+$/, '');
   }
+  // ---- Plataforma B1Streaming: login e sync. Nao e' a API deste app. ----
+  function platBase() { return PLATFORM_URL.replace(/\/+$/, ''); }
+  function platAuth() {
+    var a = store.get('ea_plat', null);
+    if (a && a.exp && a.exp < Date.now()) { store.set('ea_plat', null); return null; }
+    return a && a.access ? a : null;
+  }
+  function platPost(path, body, opts) {
+    opts = opts || {};
+    var a = platAuth();
+    var h = { apikey: PLATFORM_ANON_KEY, 'Content-Type': 'application/json' };
+    if (a) h.Authorization = 'Bearer ' + a.access;
+    return fetch(platBase() + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+          if (!r.ok) {
+            var d = (j && (j.error_description || j.msg || j.message || j.error)) || ('HTTP ' + r.status);
+            if (r.status === 400 || r.status === 401) d = platHumaniza(r.status, j);
+            var e = new Error(d); e.status = r.status; throw e;
+          }
+          return j;
+        });
+      });
+  }
+  // O GoTrue responde `user_not_found` / `invalid_credentials`. Traduzir para a
+  // tela evita mostrar json para quem so queria entrar na TV.
+  function platHumaniza(status, j) {
+    var e = (j && (j.error_description || j.msg)) || '';
+    if (/user_not_found|invalid_grant|Invalid login/i.test(e)) return 'E-mail or password is wrong.';
+    if (/not confirmed|Email not confirmed/i.test(e)) return 'This account was never confirmed. Ask the owner.';
+    if (status === 401) return 'Session expired. Sign in again.';
+    return e || ('HTTP ' + status);
+  }
+  function platLogin(email, senha) {
+    if (PLATFORM_ANON_KEY.indexOf('YOUR_PLATFORM') === 0) return Promise.reject(new Error('Platform not configured in this build.'));
+    return platPost('/auth/v1/token', { email: email, password: senha }).then(function (r) {
+      if (!r || !r.access_token) throw new Error('Login returned no token.');
+      var exp = Date.now() + (r.expires_in ? r.expires_in * 1000 : 30 * 86400 * 1000) - 60000;
+      store.set('ea_plat', { access: r.access_token, refresh: r.refresh_token || '', email: email, exp: exp });
+      store.set('ea_auth', null);          // a conta antiga deste app deixa de valer
+      return r;
+    });
+  }
+  function platLogout() {
+    var a = platAuth();
+    store.set('ea_plat', null);
+    if (a && a.refresh) {
+      // revogar o refresh e' melhor-esforco: se a rede falhar, o token curto
+      // morre sozinho e o logout local ja aconteceu.
+      platPost('/auth/v1/logout', {}).catch(function () {});
+    }
+  }
+
   function api(params, opts) {
     opts = opts || {};
     var amId = (params.action === 'sources' && params.id) || (params.action === 'subs' && params.anilist) || '';
@@ -213,7 +350,9 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     var qs = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
     var headers = {}, au = auth(), init = { headers: headers };
     if (opts.signal) init.signal = opts.signal;
-    if (au && /^(me|sync_get|sync_put)$/.test(params.action)) headers.Authorization = 'Bearer ' + au.token;
+    // Sync nao passa mais por aqui: foi para a plataforma (syncPlataforma).
+      // Sobra `me`, que a API deste app ainda usa. O token da plataforma nao
+      // e' enviado para esta API — e' de outro projeto e nao significa nada aqui.
     if (opts.body) { init.method = 'POST'; headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     var aniAct = /^(home|trending|search)$/.test(params.action);
     var ckey = /^(search|trending|movies_search)$/.test(params.action) && !opts.body ? qs : null;
@@ -496,8 +635,29 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
       tabs[i].className = 'tab focusable' + (t === state.tab ? ' active' : '') + (tabs[i] === state.focusEl ? ' focused' : '');
       tabs[i].__tab = t;
     }
+  }  function showLogin(msg, bad) {
+    ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewLive'].forEach(function (id) {
+      if ($(id)) $(id).className = 'view hidden';
+    });
+    var v = $('viewLogin'); if (!v) return;
+    v.className = 'view';
+    state.view = 'login';
+    $('nav').className = 'solid';
+    $('accLogin').innerHTML = ic('check') + T('sign.in');
+    if (msg !== undefined) accMsg(msg, bad);
+    setFocus($('accUser'));
+    if (!IS_TV) $('accUser').focus();
   }
+  function hideLogin() { var v = $('viewLogin'); if (v) v.className = 'view hidden'; }
+
+
   function showTab(t, focusContent) {
+    // O gate. Sem credencial da plataforma NAO entra em nenhuma tela: e' aqui
+    // que o app abria direto na home. Fica em showTab, e nao no boot, para nao
+    // depender de qual chamada initialize a tela — qualquer caminho que tente
+    // abrir uma aba passa por esta linha.
+    if (t !== 'login' && !platAuth()) { showLogin(); return; }
+    hideLogin();
     var prev = state.tab;
     state.tab = t; state.view = t;
     if (t === 'home') state.mode = 'anime';
@@ -543,22 +703,21 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     var au = auth();
     $('accOut').className = au ? 'hidden' : '';
     $('accIn').className = au ? '' : 'hidden';
-    $('accLogin').innerHTML = ic('check') + T('sign.in'); $('accRegister').innerHTML = ic('plus') + T('create.account');
-    $('accSync').innerHTML = ic('history') + T('sync.now'); $('accLogout').innerHTML = T('sign.out');
+    $('accLogin').innerHTML = ic('check') + T('sign.in');    $('accSync').innerHTML = ic('history') + T('sync.now'); $('accLogout').innerHTML = T('sign.out');
     $('accWho').textContent = au ? 'Signed in as ' + au.username : '';
     renderAniList();
   }
   function accMsg(t, bad) { $('accMsg').textContent = t || ''; $('accMsg').className = 'accmsg' + (bad ? ' bad' : ''); }
-  function doAuth(kind) {
-    var u = $('accUser').value.trim(), pw = $('accPass').value;
-    if (!u || !pw) { accMsg('Enter a username and password', true); return; }
-    accMsg(kind === 'register' ? 'Creating account…' : 'Signing in…');
-    api({ action: kind }, { body: { username: u, password: pw } }).then(function (r) {
-      store.set('ea_auth', { token: r.token, username: r.username });
+  function doAuth() {
+    var email = $('accUser').value.trim(), pw = $('accPass').value;
+    if (!email || !pw) { accMsg('Enter your e-mail and password', true); return; }
+    accMsg('Signing in\u2026');
+    platLogin(email, pw).then(function () {
       $('accPass').value = '';
-      accMsg(r.persistent ? '' : 'Note: this server keeps accounts only temporarily. Run the app locally (npm start) or add an Upstash database for permanent accounts.', !r.persistent);
-      toast(kind === 'register' ? 'Account created' : 'Welcome back, ' + r.username);
-      paintTabs(); renderAccount(); syncNow(true); setFocus($('accSync'));
+      accMsg('');
+      toast('Welcome, ' + email);
+      syncNow(true);
+      showTab(state.tab === 'login' ? 'home' : state.tab, true);
     }).catch(function (e) { accMsg(e.message, true); });
   }
   function logout() { store.set('ea_auth', null); paintTabs(); renderAccount(); accMsg(''); toast(T('signed.out')); setFocus($('accUser')); }
@@ -1873,7 +2032,6 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     if (e.id === 'setTips') { store.set('ea_notice_off', !store.get('ea_notice_off', false)); paintTipsBtn(); toast(store.get('ea_notice_off', false) ? 'Startup tips off' : 'Startup tips on'); return; }
     if (e.id === 'retryHome') { loadHome(true); return; }
     if (e.id === 'accLogin') { doAuth('login'); return; }
-    if (e.id === 'accRegister') { doAuth('register'); return; }
     if (e.id === 'accLogout') { logout(); return; }
     if (e.id === 'accSync') { syncNow(true); return; }
     if (e.id === 'alLink') { alStartLink(); return; }
