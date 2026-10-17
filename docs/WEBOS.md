@@ -1,11 +1,10 @@
-# Aniultimatium for LG webOS TV
+# B1XtreamPlayer for LG webOS TV
 
-> Status: **packaging only.** The `.ipk` builds and `ares-package -c` validates it, but the app has **never been
-> loaded on a webOS TV or on the Simulator.** Nothing in this document is a transcript of a successful run. Read
-> the open questions at the bottom before trusting any of it.
+> Status: **runs on the webOS TV 26 Simulator** (Chromium 132), verified by `?probe=1` — see
+> [Measured on webOS 26](#measured-on-webos-26). It has **never run on a physical LG television**, so the
+> questions marked open below are open for hardware, not for the engine.
 
-LG is not in the README's supported list yet, and should not be until the questions below are answered on real
-hardware.
+LG is not in the README's supported list yet, and should not be until it has run on real hardware.
 
 ## What is different from Samsung
 
@@ -96,26 +95,41 @@ scales. That is a limitation of the platform, not a quality setting.
 Developer Mode **expires** and has to be re-enabled from the same app when the TV stops accepting installs.
 Publishing through the LG Content Store instead means an LG developer account and Seller Lounge review.
 
-## Open questions
+## Measured on webOS 26
 
-Each of these decides something real about whether a packaged app works at all. They are ordered by how much they
-block.
+Run the app on the Simulator with `?probe=1` (or `python tools/build_ipk.py --probe` then
+`ares-launch -s 26 build/webos`). It posts its findings to the dev server, because neither the TV nor the
+Simulator exposes a debug port to attach to from outside. Measured:
 
-1. **`localStorage` on the `file:` scheme.** The app keeps the playlist, settings and the player-engine choice in
-   `localStorage`. LG documents that packaged web apps get **no cookies** on `file:`, and `localStorage` is
-   unverified. If it is unavailable, a packaged app cannot hold state at all and the answer becomes a hosted web
-   app or a JS service.
-2. **CORS.** webOS follows the standard and offers no override — on Tizen we bypass it with
-   `<access origin="*"/>`, and the Android shell disables it in the WebView. An IPTV provider that sends no
-   CORS headers **will not work** here. The mitigation already exists: `worker/` + `api/` on Cloudflare.
-3. **Key handling.** `public/main.js` calls `tizen.tvinputdevice.registerKey` and listens for `tizenhwkey`; neither
-   exists on webOS. `webOSTV.js` has no key-registration API at all (`deviceInfo`, `fetchAppId`, `fetchAppInfo`,
-   `fetchAppRootPath`, `platformBack`, `systemInfo`, `keyboard.isShowing`, `service.request`). Arrows / OK / Back
-   arrive as DOM `keydown`; **media, colour and channel keys have no path yet** other than the Luna service
-   *Magic Remote*, which also needs an `requiredACG` entry.
-4. **Player engine.** There is no AVPlay equivalent. Only HTML5/MSE, which the bundled `hls.min.js` covers. The
-   Samsung-only "player engine" setting must be hidden on webOS.
-5. **Web app type.** basic (packaged) vs hosted. Answer depends on question 1.
+| | Result |
+|---|---|
+| `window.webOS` | **`false` until `webOSTV.js` is loaded** — the platform bridge is not there by default |
+| `webOS.platformBack` | `function` (once the library is bundled) |
+| `webOS.service.request` | `object` — Luna calls are possible |
+| `webOS.platform.tv` | `true` |
+| `localStorage` on `file:` | **works**, so a packaged app can hold state |
+| `cookieEnabled` | `true` on `file:`, despite LG documenting no cookies there |
+| cross-origin `fetch` | **blocked** (`TypeError`), as LG documents — no bypass |
+| `IntersectionObserver`, `fetch`, `Promise` | all present |
+| CSS `gap`, CSS `inset` | both supported, the compat layer is not needed |
+| user agent | `Mozilla/5.0 (Web0S; Linux/SmartTV) … Chrome/132.0.6834.207 … WebAppManager` |
+
+**What that settles.** A packaged basic app is viable: `localStorage` works on `file:`, so no hosted app and
+no JS service is needed to keep the playlist and settings. And `webOSTV.js` has to ship inside the package —
+without it there is no `platformBack()` to leave the app and no way to reach a Luna service, which is the
+single most important thing this platform taught us. `tools/build_ipk.py` injects it into the webOS copy;
+`tools/build_wgt.py` and `tools/build_apk.py` keep it out of the Samsung and Android bundles.
+
+## Still open
+
+1. **The Magic Remote key codes.** LG publishes no table for its remote and `webOSTV.js` has no
+   key-registration API, so media, colour and channel keys have no implementation. `service.request` exists, so
+   the Luna *Magic Remote* service is reachable — but it needs the right `requiredACG` in `appinfo.json`, and
+   pressing the RCU with the probe open fills `keys_seen`.
+2. **Hardware.** AVPlay has no webOS equivalent and `hls.js` is the only engine, which is fine but untested
+   against a real 1080p/4K stream on a TV decoder.
+3. **Developer Mode expiry.** Sideloading needs it re-enabled periodically; this has only been done on the
+   Simulator, where `ares-launch` sidesteps it.
 
 ## See also
 

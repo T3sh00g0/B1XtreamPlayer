@@ -59,11 +59,23 @@ test('the web app has an LG exit path and hides the Samsung-only player engine',
   assert.ok(!/webOS[.\w]*\.?registerKey/.test(m), 'webOS has no registerKey, so we do not call one');
 });
 
-test('webOS is not advertised as supported before it runs on a TV', () => {
+test('webOS is not advertised as supported before it runs on a physical TV', () => {
   assert.ok(fs.existsSync(path.join(root, 'docs/WEBOS.md')), 'the page exists');
   const d = read('docs/WEBOS.md');
-  assert.match(d, /Status: \*\*packaging only\.\*\*/, 'the status line is honest');
-  assert.match(d, /never been/, 'it says the app has not run on a TV or the Simulator yet');
+  assert.match(d, /runs on the webOS TV 26 Simulator/, 'it says what was actually verified');
+  assert.match(d, /never run on a physical LG/, 'and it is honest about what was not');
   // a false support claim in the README would be the real damage here
   for (const f of ['README.md', 'llms.txt']) assert.match(read(f), /LG webOS/, f + ' still lists LG webOS as not included');
+});
+
+test('the measured webOS findings are recorded, not just claimed', () => {
+  const d = read('docs/WEBOS.md');
+  // the three answers that changed a decision, so they cannot quietly rot back into "unknown"
+  assert.match(d, /localStorage` on `file:` \| \*\*works\*\*/, 'localStorage on file: is recorded as working');
+  assert.match(d, /`webOSTV\.js` is loaded/, 'the missing platform bridge is recorded');
+  assert.match(d, /blocked.*no bypass/, 'the CORS answer is recorded');
+  // and the platform bridge must actually be injected into the webOS package
+  const b = read('tools/build_ipk.py');
+  assert.ok(b.includes('webostv.js'), 'build_ipk.py injects webOSTV.js');
+  assert.ok(read('tools/build_wgt.py').includes('LG_ONLY'), 'the Samsung build excludes it');
 });
