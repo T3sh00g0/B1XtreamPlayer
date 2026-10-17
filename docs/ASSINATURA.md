@@ -107,7 +107,28 @@ video does not work before the first one finishes, app search does not work, and
 (`webapis.avplay`) is not emulated** — AVPlay is the TV's hardware decoder, so `public/avp.js` has to be
 validated on real hardware.
 
-## Windows note
+## Hyper-V
 
-Samsung requires Hyper-V to be **off** to run the Tizen emulator. See the project README for the `dism` commands.
-That is separate from this document: signing and installing over `sdb` works with Hyper-V on or off.
+Samsung's FAQ says the Tizen emulator *"must disable the Hyper-V feature"* on Windows 10 and later. **That did
+not apply here.** The **Samsung TV Extension 10.0.0** emulator booted normally with the Windows hypervisor
+running, because it accelerates through **WHPX** (the `check-whpx` package ships with the TV extension), which
+is the Windows Hypervisor Platform itself.
+
+Measured on Tizen Studio 10.0 with `tv-samsung-10.0-x86_64`:
+
+```
+sdb devices       -> emulator-26101   device   T-samsung-10.0-x86_64
+sdb capability    -> profile_name: tv, vendor_name: Samsung, can_launch: tv-samsung
+vm_config.xml     -> platform: tv-samsung-10.0-x86_64, hwVirtualization: true
+```
+
+So do not turn Hyper-V off for this. If it was already disabled, turning
+`Microsoft-Windows-Subsystem-Linux` and `VirtualMachinePlatform` back on costs nothing and gives WSL2 back.
+Whether *other* Tizen emulators (a wearable or a phone image) behave the same has not been tested here — this
+was only the Samsung TV one.
+
+## The emulator has no DUID to bind to
+
+`sdb capability` reports no `unique_name`, and `vm_config.xml` holds no DUID, so there is nothing to copy into
+the certificate's DUID field when the target is an emulator. Signing and installing are covered in
+[How to package and install](#1-read-the-duid-off-the-tv); a DUID only matters for a physical television.
