@@ -35,6 +35,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var T = function (k) { return window.I18N.t(k); };                                        // interface language: i18n.js loads before this file
   function ext(a, b) { Object.keys(b || {}).forEach(function (k) { a[k] = b[k]; }); return a; }
   function hasCls(e, c) { return (' ' + e.className + ' ').indexOf(' ' + c + ' ') > -1; }
   function up(e, cls) { while (e && e !== document) { if (e.nodeType === 1 && hasCls(e, cls)) return e; e = e.parentNode; } return null; }
@@ -75,7 +76,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     view: 'home', tab: 'home', focusEl: null, anime: null, ep: 1, hls: null, token: 0,
     hero: [], heroIdx: 0, heroTimer: null, hudTimer: null, lastSave: 0, returnFocus: null,
     genre: '', epRange: 0, searchTimer: null, trackUrls: [],
-    mode: 'anime', smode: 'anime', speed: 1, audioPref: store.get('ea_audio', 'sub'), srcAudio: 'sub', cache: {}, skip: null, mvia: (function () { var v = store.get('ea_msrc', 'auto'); return /^(auto|vidcore|vidfast|videasy|cinesrc|archive|custom)$/.test(v) ? v : 'auto'; })(), mq: store.get('ea_mq', 'auto')
+    mode: 'anime', smode: 'anime', speed: 1, audioPref: (function () { var v = store.get('ea_audio', 'sub'); return /^(sub|dub|ptbr)$/.test(v) ? v : 'sub'; })(), srcAudio: 'sub', cache: {}, skip: null, mvia: (function () { var v = store.get('ea_msrc', 'auto'); return /^(auto|vidcore|vidfast|videasy|cinesrc|archive|custom)$/.test(v) ? v : 'auto'; })(), mq: store.get('ea_mq', 'auto')
   };
 
   // ======================= Persistence =======================
@@ -488,7 +489,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   var VIEW_OF = { home: 'viewHome', movies: 'viewHome', tv: 'viewHome', live: 'viewLive', search: 'viewSearch', list: 'viewList', history: 'viewHistory', account: 'viewAccount', settings: 'viewSettings' };
   var TAB_ICON = { home: 'home', movies: 'film', tv: 'tv', live: 'live', search: 'search', list: 'list', history: 'history', account: 'person', settings: 'gear' };
   function paintTabs() {
-    var tabs = document.querySelectorAll('.tab'), names = { home: 'Anime', movies: 'Movies', tv: 'TV Shows', live: 'Live TV', search: 'Search', list: 'My List', history: 'History', account: auth() ? auth().username : 'Account', settings: 'Settings' };
+    var tabs = document.querySelectorAll('.tab'), names = { home: T('nav.anime'), movies: T('nav.movies'), tv: T('nav.tv'), live: T('nav.live'), search: T('nav.search'), list: T('nav.list'), history: T('nav.history'), account: auth() ? auth().username : T('nav.account'), settings: T('nav.settings') };
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i].getAttribute('data-tab');
       tabs[i].innerHTML = ic(TAB_ICON[t]) + '<span class="tl">' + esc(names[t]) + '</span>';
@@ -1054,7 +1055,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     var h = new Hls({ maxBufferLength: 45, maxMaxBufferLength: 90, backBufferLength: 60, abrEwmaDefaultEstimate: 10000000, startLevel: -1, capLevelToPlayerSize: false,
                       manifestLoadingMaxRetry: 4, levelLoadingMaxRetry: 4, fragLoadingMaxRetry: 6, fragLoadingRetryDelay: 600 });
     h.on(Hls.Events.MANIFEST_PARSED, function () { applyQualityPref(); setQualityLabel(); });
-    h.on(Hls.Events.AUDIO_TRACKS_UPDATED, function () { var i = hlsAudio(state.audioPref === 'dub' ? 'dub' : 'sub'); if (i >= 0 && h.audioTrack !== i) h.audioTrack = i; if (state.menuOpen) renderMenu(); });
+    h.on(Hls.Events.AUDIO_TRACKS_UPDATED, function () { var i = hlsAudio(state.audioPref); if (i >= 0 && h.audioTrack !== i) h.audioTrack = i; if (state.menuOpen) renderMenu(); });
     h.on(Hls.Events.LEVEL_SWITCHED, function () { setQualityLabel(); });
     return h;
   }
@@ -1401,27 +1402,31 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     return { opts: opts, cur: cur };
   }
   // ----- audio: Japanese (original) / English (dub) -----
-  function hlsAudio(kind) {                                          // find an HLS audio track for 'sub' (Japanese) or 'dub' (English)
-    var h = state.hls, tr = (h && h.audioTracks) || [], i;
+  // Audio tracks: an HLS manifest usually carries more than the two we advertise. Portuguese (Brazil) is very
+  // often there as por/pt/pt-BR even when no source is marked as a Portuguese dub, so it is matched on the
+  // manifest rather than asked for from the backend.
+  var AUD_RE = { sub: /^ja|^jp|japan/i, dub: /^en|engl/i, ptbr: /^pt|^por|portugu|brasil|brazil/i };
+  function hlsAudio(kind) {                                          // find the HLS audio track for 'sub' (Japanese), 'dub' (English) or 'ptbr' (Portuguese BR)
+    var h = state.hls, tr = (h && h.audioTracks) || [], i, re = AUD_RE[kind] || AUD_RE.sub;
     if (tr.length < 2) return -1;
-    var re = kind === 'dub' ? /^en|engl/i : /^ja|^jp|japan/i;
     for (i = 0; i < tr.length; i++) if (re.test(tr[i].lang || '') || re.test(tr[i].name || '')) return i;
     return -1;
   }
+  function audioKindOf(s) { for (var k in AUD_RE) if (AUD_RE[k].test(s)) return k; return 'sub'; }
   function audioCur() {
     var h = state.hls;
     if (h && h.audioTracks && h.audioTracks.length > 1 && h.audioTrack >= 0) {
       var t = h.audioTracks[h.audioTrack] || {};
-      return /^en|engl/i.test((t.lang || '') + ' ' + (t.name || '')) ? 'dub' : 'sub';
+      return audioKindOf((t.lang || '') + ' ' + (t.name || ''));
     }
-    return state.srcAudio === 'dub' ? 'dub' : 'sub';
+    return state.srcAudio === 'dub' ? 'dub' : state.srcAudio === 'ptbr' ? 'ptbr' : 'sub';
   }
   function setAudio(kind) {
     store.set('ea_audio', kind); state.audioPref = kind;
     var i = hlsAudio(kind);
-    if (i >= 0) { state.hls.audioTrack = i; toast('Audio: ' + (kind === 'dub' ? 'English (dub)' : 'Japanese')); return; }
+    if (i >= 0) { state.hls.audioTrack = i; toast(T('a.set') + T('a.' + kind)); return; }
     if (audioCur() === kind) return;
-    toast(kind === 'dub' ? 'Looking for an English dub…' : 'Switching to Japanese audio…');
+    toast(T('a.lookup.' + kind));
     var at = video.currentTime; closeMenu(); play(state.anime, state.ep, at > 5 ? at : 0, true);
   }
   // ----- subtitle position & size (every player: our overlay is drawn by renderSubs) -----
@@ -1437,26 +1442,30 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     var k = store.get('ea_accent', 'pink'), rgb = ACCENTS[k] || ACCENTS.pink, p = rgb.split(',');
     var r = document.documentElement.style; r.setProperty('--accent-rgb', rgb); r.setProperty('--accent', 'rgb(' + rgb + ')');
   }
-  var QOPTS = [['auto', 'Auto'], ['1080', '1080p'], ['720', '720p'], ['480', '480p']];
+  var QOPTS = [['auto', T('v.q.auto')], ['1080', T('v.q.1080')], ['720', T('v.q.720')], ['480', T('v.q.480')]];
   var APPSET = [
-    ['ea_engine', 'Player engine (Samsung TVs)', 'auto', [['auto', 'Auto (AVPlay on Tizen 4)'], ['avplay', 'Samsung AVPlay'], ['html5', 'Standard HTML5']]],
-    ['ea_start', 'Start on', 'home', [['home', 'Anime'], ['movies', 'Movies'], ['tv', 'TV Shows'], ['live', 'Live TV']]],
-    ['ea_accent', 'Accent colour', 'pink', [['pink', 'Pink'], ['cyan', 'Cyan'], ['violet', 'Violet'], ['green', 'Green'], ['orange', 'Orange']], applyAccent],
-    ['ea_autonext', 'Play the next episode automatically', true, [[true, 'On'], [false, 'Off']]],
-    ['ea_autoskip', 'Skip intro and outro automatically', false, [[false, 'Off'], [true, 'On']]],
-    ['ea_audio', 'Default audio (anime)', 'sub', [['sub', 'Japanese (sub)'], ['dub', 'English (dub)']], function (v) { state.audioPref = v; }],
-    ['ea_q', 'Default quality (anime)', 'auto', QOPTS],
-    ['ea_mq', 'Default quality (movies and TV)', 'auto', [['auto', 'Auto'], ['2160', '4K'], ['1080', '1080p'], ['720', '720p'], ['480', '480p']], function (v) { state.mq = v; }],
-    ['ea_hero', 'Rotate the home banner', true, [[true, 'On'], [false, 'Off']]],
-    ['ea_adwarn', 'Show an “Ads” tag on sources with popups', true, [[true, 'Show'], [false, 'Hide']]],
-    ['ea_noads', 'Movies and TV: try ad-free sources first', false, [[false, 'Off'], [true, 'On']]]
+    ['ea_lang', T('set.lang'), I18N.detect(), I18N.opts(), function (v) {
+      I18N.set(v);
+      location.reload();                             // labels are baked when a view is painted, so the cheapest correct change is a reload
+    }],
+    ['ea_engine', T('set.engine'), 'auto', [['auto', T('v.engine.auto')], ['avplay', T('v.engine.avplay')], ['html5', T('v.engine.html5')]]],
+    ['ea_start', T('set.start'), 'home', [['home', T('nav.anime')], ['movies', T('nav.movies')], ['tv', T('nav.tv')], ['live', T('nav.live')]]],
+    ['ea_accent', T('set.accent'), 'pink', [['pink', T('v.accent.pink')], ['cyan', T('v.accent.cyan')], ['violet', T('v.accent.violet')], ['green', T('v.accent.green')], ['orange', T('v.accent.orange')]], applyAccent],
+    ['ea_autonext', T('set.autonext'), true, [[true, T('w.on')], [false, T('w.off')]]],
+    ['ea_autoskip', T('set.autoskip'), false, [[false, T('w.off')], [true, T('w.on')]]],
+    ['ea_audio', T('set.audio'), 'sub', [['sub', T('v.audio.sub')], ['dub', T('v.audio.dub')], ['ptbr', T('v.audio.ptbr')]], function (v) { state.audioPref = v; }],
+    ['ea_q', T('set.qanime'), 'auto', QOPTS],
+    ['ea_mq', T('set.qmovie'), 'auto', [['auto', T('v.q.auto')], ['2160', T('v.q.2160')], ['1080', T('v.q.1080')], ['720', T('v.q.720')], ['480', T('v.q.480')]], function (v) { state.mq = v; }],
+    ['ea_hero', T('set.hero'), true, [[true, T('w.rotate')], [false, T('w.off')]]],
+    ['ea_adwarn', T('set.adwarn'), true, [[true, T('w.show')], [false, T('w.hide')]]],
+    ['ea_noads', T('set.noads'), false, [[false, T('w.off')], [true, T('w.on')]]]
   ].filter(function (r) { return r[0] !== 'ea_engine' || IS_TIZEN; });      // AVPlay is the Samsung TV's own player: on LG and Android there is no such choice to offer
   function setLabel(row) { var cur = store.get(row[0], row[2]), o = row[3].filter(function (x) { return String(x[0]) === String(cur); })[0]; return o ? o[1] : String(cur); }
   function paintSettingsApp() {
     var box = $('setApp'); if (!box) return; box.innerHTML = '';
     APPSET.forEach(function (row, i) { var b = el('button', 'setr focusable', '<span>' + esc(row[1]) + '</span><b>' + esc(setLabel(row)) + '</b>'); b.__set = i; box.appendChild(b); });
-    var ab = el('button', 'setr focusable', '<span>Stream add-on (movies &amp; shows on any TV)</span><b>' + (addonUrl() ? esc(addonName()) : 'None') + '</b>'); ab.__set = 'addon'; box.appendChild(ab);
-    var c = customSrc(), cb = el('button', 'setr focusable', '<span>Custom movie player</span><b>' + (c ? esc(c.name) : 'None') + '</b>'); cb.__set = 'custom'; box.appendChild(cb);
+    var ab = el('button', 'setr focusable', '<span>' + T('set.addon') + '</span><b>' + (addonUrl() ? esc(addonName()) : T('set.none')) + '</b>'); ab.__set = 'addon'; box.appendChild(ab);
+    var c = customSrc(), cb = el('button', 'setr focusable', '<span>' + T('set.custom') + '</span><b>' + (c ? esc(c.name) : T('set.none')) + '</b>'); cb.__set = 'custom'; box.appendChild(cb);
     $('setCustomHelp').textContent = c ? c.url : addonUrl() ? 'Add-on: ' + addonUrl() : 'Add a player of your own with an address like https://player.example/movie/{tmdb} ({imdb} {tmdb} {s} {e} are filled in).';
   }
   function cycleAppSetting(i) {
@@ -1548,7 +1557,11 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
         change: function (dir) { if (opts.length < 2) { toast('This source has a single quality'); return; }
           var n = (qi + dir + opts.length) % opts.length; opts[n].apply(); store.set(movie ? 'ea_mq' : 'ea_q', String(opts[n].pref)); setQualityLabel(); toast('Quality: ' + opts[n].label); } }
     ];
-    if (!movie) rows.push({ key: 'audio', label: 'Audio', value: audioCur() === 'dub' ? 'English (dub)' : 'Japanese (sub)', change: function () { setAudio(audioCur() === 'dub' ? 'sub' : 'dub'); } });
+    // Japanese / English / Portuguese (BR). Portuguese is read off the manifest, so the backend is asked for a
+    // normal stream (audio: ''); only a real English dub changes what the backend looks for.
+    if (!movie) rows.push({ key: 'audio', label: T('set.audio'), value: T('a.' + audioCur()), change: function () {
+      var order = ['sub', 'dub', 'ptbr'], i = order.indexOf(audioCur()); setAudio(order[(i + 1) % order.length]);
+    } });
     rows.push(subRow());
     var fr = fileRow(); if (fr) rows.push(fr);
     if (state.os.idx >= 0) rows.push(syncRow);
