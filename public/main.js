@@ -373,7 +373,15 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function platBase() { return PLATFORM_URL.replace(/\/+$/, ''); }
   function platAuth() {
     var a = store.get('ea_plat', null);
-    if (a && a.exp && a.exp < Date.now()) { store.set('ea_plat', null); return null; }
+    if (a && a.exp && a.exp < Date.now()) {
+      // So descarta a sessao quando NAO ha refresh token a perder. Sem esta
+      // guarda o proprio boot chamava platAuth() primeiro, o token vencia, e a
+      // sessao inteira — refresh token junto — era apagada ANTES da tentativa
+      // de renovar. Medido: o aviso nunca aparecia e a tela de login abria sem
+      // pedir senha nova.
+      if (!a.refresh) store.set('ea_plat', null);
+      return null;
+    }
     return a && a.access ? a : null;
   }
   function platPost(path, body, opts) {
@@ -414,6 +422,23 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       var exp = Date.now() + (r.expires_in ? r.expires_in * 1000 : 30 * 86400 * 1000) - 60000;
       store.set('ea_plat', { access: r.access_token, refresh: r.refresh_token || '', usuario: usuario, exp: exp });
       store.set('ea_auth', null);          // a conta antiga deste app deixa de valer
+      return r;
+    });
+  }
+  // Renova o token em silencio. O access token dura 7 dias (expiresIn=604800 no
+  // handleToken) e o refresh token 30. Numa TV nao da' para pedir usuario e
+  // senha toda semana, e o backend aceita grant_type=refresh_token devolvendo
+  // os tres campos de novo.
+  function platRefresh(sessao) {
+    // Recebe a sessao em vez de reler o store: quando o token venceu, quem
+    // limpou o store pode ser o proprio platAuth() antes desta chamada.
+    var a = sessao || store.get('ea_plat', null);
+    if (!a || !a.refresh) return Promise.resolve(null);
+    return platPost('/auth/v1/token', { grant_type: 'refresh_token', refresh_token: a.refresh }).then(function (r) {
+      if (!r || !r.access_token) throw new Error('Refresh returned no token.');
+      var exp = Date.now() + (r.expires_in ? r.expires_in * 1000 : 7 * 86400 * 1000) - 60000;
+      store.set('ea_plat', { access: r.access_token, refresh: r.refresh_token || a.refresh,
+                            usuario: a.usuario || a.email || '', exp: exp });
       return r;
     });
   }
@@ -726,6 +751,10 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       tabs[i].__tab = t;
     }
   }  function showLogin(msg, bad) {
+    // Depois de entrar a tela de login deixa de ser uma tela. Sem esta guarda,
+    // qualquer caminho que passasse por aqui — voltar, um 401, um erro — trazia
+    // o login de volta para quem ja estava logado.
+    if (platAuth()) { showTab('home', true); return; }
     ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewLive'].forEach(function (id) {
       if ($(id)) $(id).className = 'view hidden';
     });
@@ -772,7 +801,10 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     // que o app abria direto na home. Fica em showTab, e nao no boot, para nao
     // depender de qual chamada initialize a tela Ã¢â‚¬â€ qualquer caminho que tente
     // abrir uma aba passa por esta linha.
-    if (t !== 'login' && !platAuth()) { showLogin(); return; }
+    // Sem credencial, so o proprio login aparece. Com credencial, 'login' deixa
+        // de ser destino: quem pede vai pra home em vez de ver o formulario.
+        if (!platAuth()) { if (t !== 'login') { showLogin(); return; } }
+        else if (t === 'login') { showTab('home', true); return; }
     hideLogin();
     var prev = state.tab;
     state.tab = t; state.view = t;
@@ -833,7 +865,10 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       accMsg('');
       toast(T('welcome') + ', ' + usuario);   // t() nao interpola: chave sem {placeholder} + concatena
       syncNow(true);
-      showTab(state.tab === 'login' ? 'home' : state.tab, true);
+      // Sempre a home depois de entrar. Antes era
+      // `state.tab === 'login' ? 'home' : state.tab`, e 'login' nunca e' uma aba —
+      // quem vinha de 'account' voltava para 'account' em vez de cair na home.
+      showTab('home', true);
     }).catch(function (e) { accMsg(e.message, true); });
   }
   function logout() { store.set('ea_auth', null); paintTabs(); renderAccount(); accMsg(''); toast(T('signed.out')); setFocus($('accUser')); }
@@ -2337,6 +2372,12 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   document.addEventListener('visibilitychange', function () { if (document.hidden && state.view === 'player' && !(EA.live && EA.live.playing())) video.pause(); });
 
   // ======================= Bridge for public/live.js (Live TV) =======================
+  // Aviso de 'verificando sua sessao', usado so na renovacao do boot.
+  function bootMsg(mostrar) {
+    var e = $('bootMsg'); if (!e) return;
+    e.className = mostrar ? 'bootmsg' : 'bootmsg hidden';
+    if (mostrar) e.textContent = T('login.checking');
+  }
   var EA = window.EA = { state: state, $: $, el: el, esc: esc, ic: ic, fmt: fmt, store: store, toast: toast, setFocus: setFocus, KEY: KEY, isBackKey: isBackKey, apiBase: apiBase, video: video,
     hasCls: hasCls, up: up, IS_TV: IS_TV, IS_TIZEN: IS_TIZEN, IS_WEBOS: IS_WEBOS, OLD_ENGINE: OLD_ENGINE, CHROME_V: CHROME_V, lite: function () { return LITE; }, showTab: showTab, paintTabs: paintTabs, live: null };
 
@@ -2345,7 +2386,31 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   // ja vem visivel no HTML e o app pinta a home sem passar por showTab, entao
   // o app abria direto nela â€” que e' exatamente o defeito que o dono
   // reportou. Aqui, sem credencial da plataforma, a primeira tela e' o login.
-  if (!platAuth()) showLogin();
+  (function () {
+    // Tres casos, e a ordem conta. Com sessao viva: entra na home de verdade —
+    // antes nao rodava showTab NENHUMA VEZ e os botoes do menu ficavam sem
+    // icone nem rotulo, porque paintTabs() so roda dentro de showTab.
+    // A sessao guardada e' lida ANTES de platAuth(): essa chamada pode limpar
+    // o store quando o token vence, e o refresh token mora nele.
+    var a = store.get('ea_plat', null);
+    if (platAuth()) { showTab('home', false); return; }
+    if (a && a.refresh) {
+      // Token vencido mas refresh ainda vale: renova antes de pedir a senha.
+      // O aviso Centralizado existe para NAO mostrar o login nesse caminho — um
+      // relampago dele para quem ja esta logado seria o defeito que o dono viu.
+      bootMsg(true);
+      platRefresh(a).then(function () { bootMsg(false); showTab('home', false); })
+                   .catch(function () {
+                     // Refresh tambem vencido: a sessao morta fica guardada e o
+                     // proximo boot tentaria de novo para sempre. Limpa aqui.
+                     store.set('ea_plat', null);
+                     bootMsg(false);
+                     showLogin();
+                   });
+      return;
+    }
+    showLogin();
+  })();
   try {
     if (window.tizen && tizen.tvinputdevice) {
       ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaFastForward', 'MediaRewind', 'ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'Info', 'ChannelUp', 'ChannelDown', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach(function (n) {

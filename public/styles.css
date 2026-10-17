@@ -546,6 +546,10 @@ body.avp-on #nav,body.avp-on .view,body.avp-on #liveModal{visibility:hidden}
 
    Nao usa .pagehead de proposito — o padding-top dele e' o espaco do
    cabecalho, que aqui nao existe. */
+/* Aviso centralizado de renovacao, no boot. Fica por cima de tudo e some
+   quando o token volta. pointer-events:none para nunca capturar o controle. */
+.bootmsg{position:fixed;left:0;right:0;top:50%;z-index:60;color:var(--muted);
+  font-size:1.3rem;text-align:center;transform:translateY(-50%);pointer-events:none}
 #viewLogin{display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem}
 .loginshell{width:100%;max-width:25rem;margin:0 auto;text-align:center}
 .loginbrand{justify-content:center;font-size:1.7rem;margin-bottom:1.5rem}
