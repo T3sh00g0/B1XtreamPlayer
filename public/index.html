@@ -68,13 +68,17 @@
       <button class="tab focusable" data-tab="settings"></button>
     </nav>
   </header>
+    <!-- Tela de login: sem cabecalho, sem menu. O logo vem do mesmo asset da
+         barra (logo.svg) e o formulario fica no centro da tela. showLogin()
+         esconde o #nav e devolve o foco para o campo de e-mail. -->
     <main id="viewLogin" class="view hidden">
-      <div class="pagehead"><h2 id="loginTitle">Sign in</h2></div>
-      <div id="accPanel">
-        <p class="hint" id="loginHint">Sign in with your B1Streaming account. It works on every device, and your Continue Watching, My List and History follow you.</p>
-        <input id="accUser" class="focusable" type="email" placeholder="E-mail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <input id="accPass" class="focusable" type="password" placeholder="Password" autocomplete="current-password">
-        <div class="btnrow">
+      <div class="loginshell">
+        <div class="brand loginbrand"><img src="logo.svg" alt="" class="logo"><span class="bt">B1<b>Xtream</b>Player</span></div>
+        <h2 id="loginTitle">Sign in</h2>
+        <p class="hint" id="loginHint">Sign in with your B1Streaming account.</p>
+        <div class="loginform">
+          <input id="accUser" class="focusable" type="email" placeholder="E-mail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <input id="accPass" class="focusable" type="password" placeholder="Password" autocomplete="current-password">
           <button id="accLogin" class="btn primary focusable"></button>
         </div>
         <p id="accMsg" class="accmsg"></p>

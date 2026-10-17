@@ -1,12 +1,12 @@
 const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
 // A plataforma B1Streaming: onde a credencial e' conferida e onde o sync
-// acontece. O login NAO e' deste app â€” e' o mesmo do B1Streaming, validado
+// acontece. O login NAO e' deste app Ã¢â‚¬â€ e' o mesmo do B1Streaming, validado
 // no Supabase contra quem o dono cadastrou no painel. Sem cadastro no app.
 //
 // A PLATFORM_ANON_KEY precisa ser a chave do MESMO projeto que o
 // PLATFORM_URL aponta, e ela e' trocada pelo `rebrand.py` no build. Com a chave
 // errada o sintoma e' silencioso: o login responde 200, o /auth/v1/user
-// responde 200 e cada /rest/v1/rpc/* volta 401 â€” o app entra e nao
+// responde 200 e cada /rest/v1/rpc/* volta 401 Ã¢â‚¬â€ o app entra e nao
 // sincroniza nada, sem mensagem dizendo o porque.
 const PLATFORM_URL = "https://streaming.b1nar.app";
 const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
@@ -134,7 +134,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var p = getProg(), out = [];
     // Um item puxado da plataforma chega sem `anime`: a tabela watch_progress
     // guarda a POSICAO e o id, nao o titulo nem a capa. Passar isso direto para
-    // modeOf() estoura a tela inteira em branco. Pular e melhor que quebrar — e
+    // modeOf() estoura a tela inteira em branco. Pular e melhor que quebrar â€” e
     // o item volta assim que a resolucao do id terminar (resolverProgressoPuxado).
     Object.keys(p).forEach(function (k) {
       var it = p[k];
@@ -155,7 +155,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   // A sessao e' a da PLATAFORMA. Antes era a conta propria deste app
     // (lib/accounts.js), que so servia para o sync opcional. O formato e'
     // preservado em {token, username} porque oito call sites ja leem
-    // `au.username` e `au.token` â€” mudar isso em bloco seria risco sem ganho.
+    // `au.username` e `au.token` Ã¢â‚¬â€ mudar isso em bloco seria risco sem ganho.
     function auth() { var a = platAuth(); return a ? { token: a.access, username: a.email } : null; }
   function localData() { return { progress: getProg(), list: store.get('ea_list', []), history: getHist(), deleted: getDel() }; }
   function mergeData(L, R) {
@@ -181,7 +181,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
 
     // O content_type da plataforma e' movie | series | anime | tv. Nao existe
     // 'live' nem 'channel' no projeto: o token de IPTV ao vivo e' 'tv'.
-    // O app ja sabe qual e' cada um â€” `isVid()` le `kind`, e o progresso guarda
+    // O app ja sabe qual e' cada um Ã¢â‚¬â€ `isVid()` le `kind`, e o progresso guarda
     // o `anime` enxuto ao lado do episodio.
     function contentTypeDe(a) {
       if (!a) return 'movie';
@@ -198,13 +198,13 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
 
     // progress local {key: {pos, dur, ts}}  <->  watch_progress
     // content_id e' a progress_key. `last_watched` e' epoch em SEGUNDOS, que e'
-    // como o app ja guarda `ts` â€” por isso nao ha conversao aqui, e qualquer
+    // como o app ja guarda `ts` Ã¢â‚¬â€ por isso nao ha conversao aqui, e qualquer
     // mudanca de unidade apareceria como progresso indo para o infinito.
     // progress local {key: {anime, ep, time, dur, ts}} -> watch_progress
     //
     // `time`, e nao `pos`: foi assim que setProg gravou desde sempre. A primeira
     // versao deste mapeador escrevia `p.pos`, que nao existe, e por isso mandava
-    // position 0 para tudo â€” o progresso subia e a plataforma recebia zero.
+    // position 0 para tudo Ã¢â‚¬â€ o progresso subia e a plataforma recebia zero.
     //
     // `season` vai nulo: o app nao modela temporada, so o numero do episodio.
     // A funcao so deriva progress_key quando season E episode vem preenchidos,
@@ -224,7 +224,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     // `a:1535` anime, `m:550` filme, `t:8891` canal. O prefixo ja vem da
     // keyOf() deste app e a migracao de `migrate()` reforca a convencao.
     // Anime se resolve por aniFull(); filme e canal vem do catalogo deste app,
-    // que e' outra chamada e fica para depois — enquanto isso o item nao entra
+    // que e' outra chamada e fica para depois â€” enquanto isso o item nao entra
     // na linha, em vez de entrar quebrado.
     function resolverProgressoPuxado() {
       var p = getProg(), chaves = Object.keys(p).filter(function (k) { return !p[k].anime && /^a:\d+$/.test(k); });
@@ -258,7 +258,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     // list e history sao arrays; a plataforma quer content_id/content_type.
     // A lista e o historico vai para tabelas diferentes, com nomes de campo
     // diferentes: library_items tem `name`, watched_items tem `title`. Enviar
-    // `name` para o historico e' aceito e silenciosamente descartado â€” o item
+    // `name` para o historico e' aceito e silenciosamente descartado Ã¢â‚¬â€ o item
     // entrava na plataforma sem titulo e sem erro em lugar nenhum.
     function listaParaPlataforma(arr) {
       return (arr || []).map(function (x) {
@@ -288,7 +288,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
 
     // Sincroniza com a plataforma. Tres chamadas de leitura e ate tres de
     // escrita, em paralelo: cada tabela e' independente e uma falha em uma nao
-    // deve impedir as outras â€” era o que acontecia com o blob unico, onde uma
+    // deve impedir as outras Ã¢â‚¬â€ era o que acontecia com o blob unico, onde uma
     // unica chamada levava tudo junto.
     function syncPlataforma() {
       var p = PLAT_PROFILE;
@@ -433,7 +433,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     if (opts.signal) init.signal = opts.signal;
     // Sync nao passa mais por aqui: foi para a plataforma (syncPlataforma).
       // Sobra `me`, que a API deste app ainda usa. O token da plataforma nao
-      // e' enviado para esta API â€” e' de outro projeto e nao significa nada aqui.
+      // e' enviado para esta API Ã¢â‚¬â€ e' de outro projeto e nao significa nada aqui.
     if (opts.body) { init.method = 'POST'; headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     var aniAct = /^(home|trending|search)$/.test(params.action);
     var ckey = /^(search|trending|movies_search)$/.test(params.action) && !opts.body ? qs : null;
@@ -519,7 +519,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
         var ra = parseInt(r.headers.get('Retry-After'), 10); if (!(ra > 0)) ra = reset > 0 ? Math.max(1, reset - Math.floor(Date.now() / 1000)) : 30;
         alQ.until = Date.now() + Math.min(ra, 65) * 1000;
         if (job.tries++ < 2) { if (ra > 3) toast(T('anilist.is.busy.retrying.in') + ra + 's'); return 'retry'; }
-        var e = new Error('AniList is busy (too many requests) â€” try again in a minute'); e.status = 429; throw e;
+        var e = new Error('AniList is busy (too many requests) Ã¢â‚¬â€ try again in a minute'); e.status = 429; throw e;
       }
       if (rem >= 0 && rem <= 3) alQ.until = Date.now() + (rem <= 1 ? 8000 : 2500);       // nearly out: slow down instead of hitting the wall
       return r.json().catch(function () { return {}; }).then(function (j) { j.__status = r.status; return j; });
@@ -580,8 +580,8 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       p.appendChild(el('div', 'badge ep al', 'EP ' + extra.ep));
     } else if (extra && extra.hist) {
       p.appendChild(el('div', 'badge ep', movie ? 'MOVIE' : epLabel(a, extra.ep)));
-    } else if (a.score) p.appendChild(el('div', 'badge', 'â˜… ' + esc(a.score)));
-    if (extra && (extra.cont || extra.hist)) p.appendChild(el('button', 'cx', 'âœ•'));
+    } else if (a.score) p.appendChild(el('div', 'badge', 'Ã¢Ëœâ€¦ ' + esc(a.score)));
+    if (extra && (extra.cont || extra.hist)) p.appendChild(el('button', 'cx', 'Ã¢Å“â€¢'));
     c.appendChild(p);
     c.appendChild(el('div', 'ct', esc(a.title)));
     c.__anime = a;
@@ -689,7 +689,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       $('heroTags').innerHTML = '<span class="tag hot">#' + (i + 1) + (movie ? ' Popular' : ' Trending') + '</span>' +
         (a.genres || []).slice(0, 3).map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('');
       $('heroTitle').textContent = a.title;
-      $('heroMeta').innerHTML = (a.score ? '<span class="score">â˜… ' + esc(a.score) + '</span>' : '') +
+      $('heroMeta').innerHTML = (a.score ? '<span class="score">Ã¢Ëœâ€¦ ' + esc(a.score) + '</span>' : '') +
         [a.format, a.year, movie ? a.runtime : (a.episodes ? a.episodes + T('eps') : '')].filter(Boolean).map(esc).map(function (x) { return '<span>' + x + '</span>'; }).join('') +
         (movie ? '' : '<span class="tag">ENG SUB</span>');
       $('heroDesc').textContent = a.description;
@@ -723,7 +723,14 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var v = $('viewLogin'); if (!v) return;
     v.className = 'view';
     state.view = 'login';
-    $('nav').className = 'solid';
+
+    // Sem menu: a tela de login e' a primeira coisa que a pessoa ve, e o
+
+    // menu sugere que ela ja entrou. hidden usa display:none!important, que e'
+
+    // o que a Tizen 4 (Chromium 56) entende sem sorte.
+
+    var nav = $('nav'); if (nav) nav.className = 'hidden';
     // O texto desta tela tambem vem do dicionario. Hardcodar no HTML era o
   // caminho rapido e errado: o resto do app traduz tudo por T(), e uma tela de
   // login em ingles num app com pt/es nao passa.
@@ -738,14 +745,15 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   }
   // A viewHome nasce oculta no HTML (para nao piscar a home antes do JS), entao
   // quem tem de mostrar e' quem escondeu: o gate da propria tela de login.
-  // O gate em showTab continua la para a navegacao — os dois sao necessarios,
+  // O gate em showTab continua la para a navegacao â€” os dois sao necessarios,
   // um para a primeira pintura e o outro para cada troca de aba.
   function hideLogin() {
+    var nav = $('nav'); if (nav && nav.className === 'hidden') nav.className = '';
     var v = $('viewLogin'); if (v) v.className = 'view hidden';
     // NAO chama showTab aqui. showTab chama hideLogin, entao um showTab aqui
     // fecha o ciclo: na primeira vez que alguem entrava na home a pilha
     // estourava em "Maximum call stack size exceeded" e a tela ficava em branco
-    // — login escondido E home escondida, sem nenhum erro na tela. Quem mostra
+    // â€” login escondido E home escondida, sem nenhum erro na tela. Quem mostra
     // a home depois do login e' o doAuth, que ja chama showTab.
   }
 
@@ -753,7 +761,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function showTab(t, focusContent) {
     // O gate. Sem credencial da plataforma NAO entra em nenhuma tela: e' aqui
     // que o app abria direto na home. Fica em showTab, e nao no boot, para nao
-    // depender de qual chamada initialize a tela â€” qualquer caminho que tente
+    // depender de qual chamada initialize a tela Ã¢â‚¬â€ qualquer caminho que tente
     // abrir uma aba passa por esta linha.
     if (t !== 'login' && !platAuth()) { showLogin(); return; }
     hideLogin();
@@ -789,7 +797,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   }
   function renderList() {
     var l = store.get('ea_list', []), g = $('listGrid'); g.innerHTML = '';
-    $('listMsg').textContent = l.length ? '' : 'Your list is empty. Open a title and choose â€œMy Listâ€ to save it here.';
+    $('listMsg').textContent = l.length ? '' : 'Your list is empty. Open a title and choose Ã¢â‚¬Å“My ListÃ¢â‚¬Â to save it here.';
     l.forEach(function (a) { g.appendChild(card(a)); });
   }
   function renderHistory() {
@@ -834,7 +842,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function alGql(query, vars) {
     var a = alAuth(); if (!a) return Promise.reject(new Error('AniList is not linked'));
     return alSend(JSON.stringify({ query: query, variables: vars || {} }), a.token).then(function (j) {
-      if (j.__status === 401 || (j.errors && /invalid token|unauthorized/i.test(j.errors[0].message || ''))) { store.set('ea_anilist', null); renderAniList(); throw new Error('AniList sign-in expired â€” link it again in Account'); }
+      if (j.__status === 401 || (j.errors && /invalid token|unauthorized/i.test(j.errors[0].message || ''))) { store.set('ea_anilist', null); renderAniList(); throw new Error('AniList sign-in expired Ã¢â‚¬â€ link it again in Account'); }
       if (j.errors && j.errors.length) throw new Error(j.errors[0].message);
       if (!j.data) throw new Error('AniList HTTP ' + j.__status);
       return j.data;
@@ -849,8 +857,8 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   }
   function renderAniList() {
     var a = alAuth();
-    $('alWho').textContent = a ? T('linked.to.anilist.as') + (a.name || 'â€¦') + T('episodes.you.finish.here.update.your.anilist.progress')
-      : 'Link your AniList account to update your watch progress automatically and see your AniList â€œWatchingâ€ list on the home page.';
+    $('alWho').textContent = a ? T('linked.to.anilist.as') + (a.name || 'Ã¢â‚¬Â¦') + T('episodes.you.finish.here.update.your.anilist.progress')
+      : 'Link your AniList account to update your watch progress automatically and see your AniList Ã¢â‚¬Å“WatchingÃ¢â‚¬Â list on the home page.';
     $('alLink').innerHTML = a ? ic('history') + T('refresh.56e3') : ic('plus') + T('link.anilist');
     $('alAuto').innerHTML = T('auto.update') + (alAutoOn() ? 'On' : 'Off');
     $('alAuto').style.display = a ? '' : 'none';
@@ -866,7 +874,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     api({ action: 'al_start' }).then(function (r) {
       $('alUrl').textContent = r.url.replace(/^https?:\/\//, ''); $('alCode').textContent = r.code;
       if (EA.qr) EA.qr($('alQr'), r.url + '?code=' + r.code);                       // phone: scan instead of typing the address
-      $('alWait').textContent = r.persistent ? 'Waiting for you to sign inâ€¦' : 'Waitingâ€¦ (tip: add a KV namespace named STORE to the Worker if linking never completes)';
+      $('alWait').textContent = r.persistent ? 'Waiting for you to sign inÃ¢â‚¬Â¦' : 'WaitingÃ¢â‚¬Â¦ (tip: add a KV namespace named STORE to the Worker if linking never completes)';
       $('alLinkBox').className = '';
       clearInterval(state.alPoll);
       var until = Date.now() + r.expiresIn * 1000;
@@ -876,7 +884,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
           if (p.status === 'ok') {
             alStopPoll();
             store.set('ea_anilist', { token: p.token, exp: p.expiresIn ? Date.now() + p.expiresIn * 1000 : 0 });
-            alLoadViewer().then(function (a) { toast(T('anilist.linked') + (a && a.name ? ' â€” hi ' + a.name : '')); state.alRowAt = 0; }).catch(function (e) { toast(e.message); });
+            alLoadViewer().then(function (a) { toast(T('anilist.linked') + (a && a.name ? ' Ã¢â‚¬â€ hi ' + a.name : '')); state.alRowAt = 0; }).catch(function (e) { toast(e.message); });
           } else if (p.status === 'expired') { alStopPoll(); toast(T('the.code.expired.try.again')); }
         }).catch(function () {});
       }, 4000);
@@ -893,7 +901,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       if (!items.length || state.mode !== 'anime') return;
       var o2 = $('rows').querySelector('.row.alrow'); if (o2) o2.parentNode.removeChild(o2);
       var rows = $('rows'), row = el('div', 'row alrow');
-      row.appendChild(el('div', 'rowhead', '<h3>AniList Â· Watching</h3><div class="rowbtns"><button class="rowbtn" data-dir="-1">&#8249;</button><button class="rowbtn" data-dir="1">&#8250;</button></div>'));
+      row.appendChild(el('div', 'rowhead', '<h3>AniList Ã‚Â· Watching</h3><div class="rowbtns"><button class="rowbtn" data-dir="-1">&#8249;</button><button class="rowbtn" data-dir="1">&#8250;</button></div>'));
       var track = el('div', 'track');
       items.forEach(function (it) { var c = card(it.anime, { al: true, ep: it.next }); track.appendChild(c); });
       row.appendChild(track);
@@ -920,7 +928,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     b.className = 'btn focusable';
     state.alEntry = entry === undefined ? state.alEntry : entry;
     var e = state.alEntry;
-    b.innerHTML = e ? 'AniList: ' + (AL_NAMES[e.status] || e.status) + (e.progress ? ' Â· EP ' + e.progress : '') : '+ AniList';
+    b.innerHTML = e ? 'AniList: ' + (AL_NAMES[e.status] || e.status) + (e.progress ? ' Ã‚Â· EP ' + e.progress : '') : '+ AniList';
   }
   function alLoadEntry(a) {
     state.alEntry = null; paintAlButton(null);
@@ -950,7 +958,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var done = a.episodes && ep >= a.episodes;
     alGql('mutation($m:Int,$p:Int,$s:MediaListStatus){SaveMediaListEntry(mediaId:$m,progress:$p,status:$s){id status progress}}',
       { m: a.id, p: ep, s: done ? 'COMPLETED' : 'CURRENT' }).then(function (r) {
-      state.alProg[a.id] = ep; state.alRowAt = 0; toast(T('anilist.updated.ep') + ep + (done ? ' Â· Completed' : ''));
+      state.alProg[a.id] = ep; state.alRowAt = 0; toast(T('anilist.updated.ep') + ep + (done ? ' Ã‚Â· Completed' : ''));
     }).catch(function (e) { state.alDone = null; });
   }
 
@@ -959,7 +967,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var cs = $('typeChips').children;
     for (var i = 0; i < cs.length; i++) cs[i].className = 'chip focusable' + (cs[i].__stype === state.smode ? ' on' : '') + (cs[i] === state.focusEl ? ' focused' : '');
     $('chips').style.display = state.smode !== 'anime' ? 'none' : '';
-    $('searchInput').placeholder = state.smode === 'movies' ? 'Search moviesâ€¦' : state.smode === 'tv' ? 'Search TV showsâ€¦' : 'Search anime (English titles)â€¦';
+    $('searchInput').placeholder = state.smode === 'movies' ? 'Search moviesÃ¢â‚¬Â¦' : state.smode === 'tv' ? 'Search TV showsÃ¢â‚¬Â¦' : 'Search anime (English titles)Ã¢â‚¬Â¦';
   }
   function buildChips() {
     var tc = $('typeChips'); tc.innerHTML = '';
@@ -1001,11 +1009,11 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     $('dBg').style.backgroundImage = 'url("' + (a.banner || a.cover) + '")';
     $('dCover').src = a.cover || '';
     $('dTitle').textContent = a.title;
-    $('dMeta').innerHTML = (a.score ? '<span class="score">â˜… ' + esc(a.score) + '</span>' : '') +
+    $('dMeta').innerHTML = (a.score ? '<span class="score">Ã¢Ëœâ€¦ ' + esc(a.score) + '</span>' : '') +
       (movie ? [isTv(a) ? 'TV Show' : '', a.year, a.runtime] : [a.format, a.year, a.status ? a.status.replace(/_/g, ' ') : '', a.episodes ? a.episodes + ' episodes' : '']).filter(Boolean)
         .map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + (movie ? '' : '<span class="tag">ENG SUB</span>');
     $('dGenres').innerHTML = (a.genres || []).map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('') +
-      (movie && a.cast && a.cast.length ? '<span class="tag cast">' + esc(a.cast.slice(0, 4).join(' Â· ')) + '</span>' : '');
+      (movie && a.cast && a.cast.length ? '<span class="tag cast">' + esc(a.cast.slice(0, 4).join(' Ã‚Â· ')) + '</span>' : '');
     $('dDesc').textContent = a.description || 'No description available.';
     $('dBack').innerHTML = ic('back') + 'Back';
     $('detail').setAttribute('data-kind', movie ? a.kind : 'anime');
@@ -1035,7 +1043,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     if (!state.embed) return;
     var k = state.embedName === (customSrc() || {}).name ? 'custom' : embedKey(state.embedName), seen = adsSeen();
     seen[k] = (seen[k] || 0) + 1; store.set('ea_adseen', seen);
-    var now = Date.now(); if (now - (state.popToast || 0) > 8000) { state.popToast = now; toast(T('blocked.a.popup.ad.from') + state.embedName + (adWarnOn() ? ' â€” it is now tagged â€œAdsâ€' : '')); }
+    var now = Date.now(); if (now - (state.popToast || 0) > 8000) { state.popToast = now; toast(T('blocked.a.popup.ad.from') + state.embedName + (adWarnOn() ? ' Ã¢â‚¬â€ it is now tagged Ã¢â‚¬Å“AdsÃ¢â‚¬Â' : '')); }
   };
   window.EA_key = function (code) {                                              // Android shell: remote keys that WebView does not deliver (media, colour, channel) arrive as the codes this app already knows
     var ev = document.createEvent('Event'); ev.initEvent('keydown', true, true); ev.keyCode = code; document.dispatchEvent(ev);
@@ -1052,15 +1060,15 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     if (store.get('ea_noads', false) !== true || state.mvia !== 'auto') return list;
     return list.filter(function (x) { return !hasAds(x.key); }).concat(list.filter(function (x) { return hasAds(x.key); }));
   }
-  var MOVIE_SOURCES = [['auto', 'Auto (best)', 'public domain, else CineSrc'], ['cinesrc', 'CineSrc', 'remote control Â· subtitles Â· quality'],
-                       ['vidfast', 'VidFast', 'remote control Â· auto quality'], ['vidcore', 'VidCore', 'auto quality up to 4K'],
+  var MOVIE_SOURCES = [['auto', 'Auto (best)', 'public domain, else CineSrc'], ['cinesrc', 'CineSrc', 'remote control Ã‚Â· subtitles Ã‚Â· quality'],
+                       ['vidfast', 'VidFast', 'remote control Ã‚Â· auto quality'], ['vidcore', 'VidCore', 'auto quality up to 4K'],
                        ['videasy', 'Videasy', 'auto quality'], ['archive', 'Public domain', 'our own player']];
   var MOVIE_QUALITIES = [['auto', 'Auto (default)', 'best available'], ['2160', '4K (2160p)', ''], ['1440', '1440p', ''], ['1080', '1080p', ''], ['720', '720p', ''], ['480', '480p', '']];
   function srcOpts() {
     var base = isTv(state.anime) ? MOVIE_SOURCES.filter(function (o) { return o[0] !== 'archive'; }).map(function (o) { return o[0] === 'auto' ? ['auto', 'Auto (best)', 'CineSrc first'] : o; }) : MOVIE_SOURCES.slice();
     var c = customSrc(); if (c) base.push(['custom', 'Custom: ' + c.name, 'your own player address']);
-    if (addonUrl()) base.unshift(['addon', 'Stream add-on', addonName() + ' Â· plays in our own player Â· works on every TV']);
-    return base.map(function (o) { return hasAds(o[0]) && adWarnOn() ? [o[0], o[1] + '  âš  Ads', 'may open popup ads' + (o[2] ? ' Â· ' + o[2] : '')] : o; });
+    if (addonUrl()) base.unshift(['addon', 'Stream add-on', addonName() + ' Ã‚Â· plays in our own player Ã‚Â· works on every TV']);
+    return base.map(function (o) { return hasAds(o[0]) && adWarnOn() ? [o[0], o[1] + '  Ã¢Å¡Â  Ads', 'may open popup ads' + (o[2] ? ' Ã‚Â· ' + o[2] : '')] : o; });
   }
   var DROPS = {
     src: { btn: 'dSrcBtn', list: 'dSrcList', label: 'Source', opts: MOVIE_SOURCES, get: function () { return state.mvia; }, set: function (v) { state.mvia = v; store.set('ea_msrc', v); } },
@@ -1068,7 +1076,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   };
   function optName(opts, v) { for (var i = 0; i < opts.length; i++) if (opts[i][0] === v) return opts[i][1]; return opts[0][1]; }
   function movieSrcName(v) { return optName(MOVIE_SOURCES, v); }
-  function renderDrops() { DROPS.src.opts = srcOpts(); Object.keys(DROPS).forEach(function (k) { var d = DROPS[k]; $(d.btn).innerHTML = '<span>' + d.label + ': ' + esc(optName(d.opts, d.get())) + '</span><span>â–¾</span>'; }); }
+  function renderDrops() { DROPS.src.opts = srcOpts(); Object.keys(DROPS).forEach(function (k) { var d = DROPS[k]; $(d.btn).innerHTML = '<span>' + d.label + ': ' + esc(optName(d.opts, d.get())) + '</span><span>Ã¢â€“Â¾</span>'; }); }
   function openDropKey() { var f = null; Object.keys(DROPS).forEach(function (k) { if ($(DROPS[k].list).className !== 'hidden') f = k; }); return f; }
   function anyDropOpen() { return openDropKey() !== null; }
   function closeDrops(refocus) {
@@ -1081,7 +1089,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var d = DROPS[k], box = $(d.list), sel = null; box.innerHTML = '';
     d.opts.forEach(function (o) {
       var on = o[0] === d.get();
-      var it = el('div', 'dsopt focusable' + (on ? ' on' : ''), '<span>' + esc(o[1]) + (on ? ' âœ“' : '') + '</span><span class="hint2">' + esc(o[2]) + '</span>');
+      var it = el('div', 'dsopt focusable' + (on ? ' on' : ''), '<span>' + esc(o[1]) + (on ? ' Ã¢Å“â€œ' : '') + '</span><span class="hint2">' + esc(o[2]) + '</span>');
       it.__drop = k; it.__dropval = o[0]; if (on) sel = it; box.appendChild(it);
     });
     box.className = ''; setFocus(sel || box.firstChild);
@@ -1089,9 +1097,9 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function pickDrop(k, v) { DROPS[k].set(v); renderDrops(); closeDrops(false); setFocus($('dPlay')); toast(DROPS[k].label + ': ' + optName(DROPS[k].opts, v)); }
   function paintDetailButtons() {
     var a = state.anime, p = progOf(a), movie = isVid(a);
-    $('dPlay').innerHTML = ic('play') + (isTv(a) ? (p ? 'Continue ' + epLabel(a, p.ep) + (p.time > 10 ? ' Â· ' + fmt(p.time) : '') : 'Play ' + epLabel(a, tvFirst(a)))
-      : movie ? (p ? 'Resume' + (p.time > 10 ? ' Â· ' + fmt(p.time) : '') : 'Play Movie')
-      : (p ? 'Continue EP ' + p.ep + (p.time > 10 ? ' Â· ' + fmt(p.time) : '') : alNextEp(a) > 1 ? 'Continue EP ' + alNextEp(a) + ' (AniList)' : 'Play EP 1'));
+    $('dPlay').innerHTML = ic('play') + (isTv(a) ? (p ? 'Continue ' + epLabel(a, p.ep) + (p.time > 10 ? ' Ã‚Â· ' + fmt(p.time) : '') : 'Play ' + epLabel(a, tvFirst(a)))
+      : movie ? (p ? 'Resume' + (p.time > 10 ? ' Ã‚Â· ' + fmt(p.time) : '') : 'Play Movie')
+      : (p ? 'Continue EP ' + p.ep + (p.time > 10 ? ' Ã‚Â· ' + fmt(p.time) : '') : alNextEp(a) > 1 ? 'Continue EP ' + alNextEp(a) + ' (AniList)' : 'Play EP 1'));
     $('dList').innerHTML = ic(inList(a) ? 'check' : 'plus') + (inList(a) ? 'In My List' : 'My List');
     $('dRemove').innerHTML = T('remove.from.continue.watching');
     $('dRemove').style.display = p ? '' : 'none';
@@ -1104,7 +1112,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var n = a.episodes || 12, per = 50;
     if (n > per) {
       for (var r = 0; r * per < n; r++) {
-        var b = el('button', 'chip focusable' + (r === state.epRange ? ' on' : ''), (r * per + 1) + 'â€“' + Math.min(n, (r + 1) * per));
+        var b = el('button', 'chip focusable' + (r === state.epRange ? ' on' : ''), (r * per + 1) + 'Ã¢â‚¬â€œ' + Math.min(n, (r + 1) * per));
         b.__range = r; ranges.appendChild(b);
       }
     }
@@ -1191,13 +1199,13 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     if (state.os.key !== osKey()) state.os = newOs(osKey());
     $('player').className = ''; $('player').setAttribute('data-kind', movie ? a.kind : 'anime');
     $('skipBtn').className = 'skipbtn hidden';
-    $('pTitle').textContent = a.kind === 'movie' ? a.title : isTv(a) ? a.title + ' â€” ' + epLabel(a, ep) : a.title + ' â€” Episode ' + ep;
+    $('pTitle').textContent = a.kind === 'movie' ? a.title : isTv(a) ? a.title + ' Ã¢â‚¬â€ ' + epLabel(a, ep) : a.title + ' Ã¢â‚¬â€ Episode ' + ep;
     if (isTv(a)) loadTvMeta(a).catch(function () {});
     stopVideo();
     var pr = progOf(a);
     if (startAt == null) startAt = pr && pr.ep === ep ? pr.time : 0;
     if (!keepVia) addHist(a, ep);
-    pmsg(movie ? 'Finding a streamâ€¦' : state.srcSkip.length ? 'Trying more sourcesâ€¦ (' + state.srcSkip.length + ' checked)' : 'Finding an English-subbed streamâ€¦', true);
+    pmsg(movie ? 'Finding a streamÃ¢â‚¬Â¦' : state.srcSkip.length ? 'Trying more sourcesÃ¢â‚¬Â¦ (' + state.srcSkip.length + ' checked)' : 'Finding an English-subbed streamÃ¢â‚¬Â¦', true);
     state.srcCtl = !movie && window.AbortController ? new AbortController() : null;                  // Tizen 4 has no AbortController: stale answers are ignored instead
     var usedPre = false;
     var req = movie ? api(ext({ action: 'movie_sources', via: isTv(a) && state.mvia === 'archive' ? 'auto' : state.mvia || 'auto', id: a.id, title: a.title, year: a.year || '', quality: state.mq !== 'auto' ? state.mq : '', t: startAt > 5 ? Math.floor(startAt) : '', addon: addonUrl() },
@@ -1246,7 +1254,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       '<p>' + (has ? 'Your stream add-on had no stream for this title.' : 'You can still watch here: enter a <b>stream add-on</b> address below. It gives us a plain video file that plays in our own player, which this TV can run.') + '</p>' +
       '<input id="oeUrl" class="focusable" type="text" placeholder="https://your-addon.example/manifest.json" value="' + esc(addonUrl()) + '" autocomplete="off" spellcheck="false">' +
       '<div class="setrow"><button id="oeSave" class="btn primary focusable">Save add-on and play</button><button id="oeTry" class="btn focusable">' + (failed ? 'Try the next player' : 'Try the player anyway') + '</button></div>' +
-      '<p class="hint">Up / Down to move Â· OK to type or press Â· Back to return. Public-domain films and all anime play normally.</p>';
+      '<p class="hint">Up / Down to move Ã‚Â· OK to type or press Ã‚Â· Back to return. Public-domain films and all anime play normally.</p>';
     b.className = ''; state.oldEng = { failed: failed }; setFocus($('oeUrl'));
   }
   function hideOldEng() { $('oldEng').className = 'hidden'; state.oldEng = null; }
@@ -1279,7 +1287,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var f = $('embedFrame');
     f.className = 'show';
     f.src = url;
-    pmsg('Loading playerâ€¦ (press Enter to focus it, Back to exit)', true);
+    pmsg('Loading playerÃ¢â‚¬Â¦ (press Enter to focus it, Back to exit)', true);
     f.onload = function () { if (state.embed) pmsg('', false); };
     $('player').setAttribute('data-embed', '1');
     $('embedCtl').className = '';                    // bottom control bar: Down opens it
@@ -1389,7 +1397,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function vttTime(x) { x = Math.max(0, x); var h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), sec = x % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(3); }
   function cuesToVtt(cues, off) { return 'WEBVTT\n\n' + cues.map(function (c, i) { return (i + 1) + '\n' + vttTime(c.s + off) + ' --> ' + vttTime(c.e + off) + '\n' + c.text; }).join('\n\n') + '\n'; }
   // One subtitle model for every player: items = tracks shipped with the stream (any language) + OpenSubtitles (English / Japanese).
-  // They are drawn by our own overlay, locked to the real playback clock (video.currentTime, or CineSrc's clock) â€” no native <track>
+  // They are drawn by our own overlay, locked to the real playback clock (video.currentTime, or CineSrc's clock) Ã¢â‚¬â€ no native <track>
   // (which is what made subtitles unreliable), so sync is exact and works the same on TV, laptop and embeds.
   var LANG_NAMES = { en: 'English', ja: 'Japanese', ml: 'Malayalam', hi: 'Hindi', ta: 'Tamil', te: 'Telugu', kn: 'Kannada', bn: 'Bengali', es: 'Spanish', pt: 'Portuguese', fr: 'French', de: 'German', ar: 'Arabic',
                      it: 'Italian', id: 'Indonesian', ru: 'Russian', ko: 'Korean', zh: 'Chinese', tr: 'Turkish', vi: 'Vietnamese', ms: 'Malay', fa: 'Persian', pl: 'Polish', nl: 'Dutch', th: 'Thai' };
@@ -1440,7 +1448,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var k = o.key; o.cues = [];
     return fetch(it.url).then(function (r) { return r.text(); }).then(function (t) {
       it.cues = parseVtt(t);
-      if (state.os.key === k && state.os.idx === idx) { state.os.cues = it.cues; if (!quiet) toast(subLabel(it) + ' Â· ' + it.cues.length + ' lines'); }
+      if (state.os.key === k && state.os.idx === idx) { state.os.cues = it.cues; if (!quiet) toast(subLabel(it) + ' Ã‚Â· ' + it.cues.length + ' lines'); }
     }).catch(function () { toast(T('could.not.load.that.subtitle')); });
   }
   function loadCues(it) {
@@ -1512,7 +1520,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function vcFocus() {
     hideEbar();
     try { $('embedFrame').focus(); } catch (e) {}
-    toast(state.embedName + ' player selected â€” use its own controls; press Back to leave');
+    toast(state.embedName + ' player selected Ã¢â‚¬â€ use its own controls; press Back to leave');
   }
   function cinNow() { return state.cin.t + (state.cin.paused ? 0 : (performance.now() - state.cin.stamp) / 1000); }
   // VidCore documents seek/play/pause commands, but if its player ignores them we say so instead of failing silently
@@ -1522,7 +1530,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     setTimeout(function () {
       if (state.vcChk !== chk || chk.ok || !state.embed || !chk.seen) return;
       state.vcNoCmd = true;
-      toast(state.embedName + ' is not following remote commands â€” press OK to use its own controls, or pick another source in âš™ Settings');
+      toast(state.embedName + ' is not following remote commands Ã¢â‚¬â€ press OK to use its own controls, or pick another source in Ã¢Å¡â„¢ Settings');
     }, 3500);
   }
   function cinSeek(delta) {
@@ -1579,7 +1587,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     $('eTime').textContent = known ? fmt(now) : '--:--';
     $('eDur').textContent = known && c.d ? fmt(c.d) : '--:--';
     $('eFill').style.width = known && c.d ? Math.min(100, now / c.d * 100) + '%' : '0';
-    var pb = document.querySelector('#embedCtl .eplay'); if (pb) pb.textContent = c.paused ? 'â–¶' : 'âšâš';
+    var pb = document.querySelector('#embedCtl .eplay'); if (pb) pb.textContent = c.paused ? 'Ã¢â€“Â¶' : 'Ã¢ÂÅ¡Ã¢ÂÅ¡';
     ebarItems().forEach(function (b, i) { b.className = b.className.replace(/ ?sel/g, '') + (state.ebar.open && i === state.ebar.idx ? ' sel' : ''); });
   }
   function showEbar() {
@@ -1769,8 +1777,8 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var names = movie ? (function () { var n = {}; srcOpts().forEach(function (o) { n[o[0]] = o[1]; }); return n; })() : SRC_NAMES;
     function srcLabel(k) {                                          // SourceIQ status: Recommended / Reliable / Untested / Temporarily unavailable
       if (movie) return names[k] || k;
-      if (k === 'auto') return 'Auto Â· ' + (SRC_NAMES[iq.order(SRC_KEYS)[0]] || 'AnimeX') + ' first';
-      var st = iq.status(k, SRC_KEYS); return (SRC_NAMES[k] || k) + (st && st.short ? ' Â· ' + st.short : '');
+      if (k === 'auto') return 'Auto Ã‚Â· ' + (SRC_NAMES[iq.order(SRC_KEYS)[0]] || 'AnimeX') + ' first';
+      var st = iq.status(k, SRC_KEYS); return (SRC_NAMES[k] || k) + (st && st.short ? ' Ã‚Â· ' + st.short : '');
     }
     var srcRow = { key: 'source', label: 'Source', value: srcLabel(vias[vi]),
       change: function (dir) {
@@ -1785,7 +1793,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       change: function (dir) { state.os.userPick = true; state.os.off = Math.max(-15, Math.min(15, Math.round((state.os.off + dir * 0.5) * 10) / 10)); } };
     function subRow() {
       var so = subOptions(), loading = state.os.osLoading && !state.os.osLoaded;
-      return { key: 'subs', label: 'Subtitles', value: so.opts[so.cur].label + (loading ? ' Â· loadingâ€¦' : ''),
+      return { key: 'subs', label: 'Subtitles', value: so.opts[so.cur].label + (loading ? ' Ã‚Â· loadingÃ¢â‚¬Â¦' : ''),
         change: function (dir) {
           if (!state.os.osLoaded && !state.os.osLoading) { osFetchList(); toast(T('fetching.opensubtitles')); }
           var n = (so.cur + dir + so.opts.length) % so.opts.length; so.opts[n].apply();
@@ -1824,7 +1832,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var fr = fileRow(); if (fr) rows.push(fr);
     if (state.os.idx >= 0) rows.push(syncRow);
     rows.push(posRow);
-    rows.push({ key: 'speed', label: 'Speed', value: (state.speed || 1) + 'Ã—', change: function (dir) {
+    rows.push({ key: 'speed', label: 'Speed', value: (state.speed || 1) + 'Ãƒâ€”', change: function (dir) {
       var i = Math.max(0, SPEEDS.indexOf(state.speed || 1)); state.speed = SPEEDS[(i + dir + SPEEDS.length) % SPEEDS.length]; video.playbackRate = state.speed; } });
     rows.push(srcRow);
     return rows;
@@ -1834,7 +1842,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     if (state.menuIdx >= rows.length) state.menuIdx = rows.length - 1;
     state.menuRows = rows;
     rows.forEach(function (r, i) {
-      var d = el('div', 'mrow' + (i === state.menuIdx ? ' sel' : ''), '<span class="ml">' + esc(r.label) + '</span><span class="mv">â—€ ' + esc(r.value) + ' â–¶</span>');
+      var d = el('div', 'mrow' + (i === state.menuIdx ? ' sel' : ''), '<span class="ml">' + esc(r.label) + '</span><span class="mv">Ã¢â€”â‚¬ ' + esc(r.value) + ' Ã¢â€“Â¶</span>');
       d.onclick = function () { state.menuIdx = i; r.change(1); if (!$('pmenu').className.match(/hidden/)) renderMenu(); };
       box.appendChild(d);
     });
@@ -1939,7 +1947,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var d = state.src;
     if (!d || !d.proxyUrl || state.triedProxy || d.proxyUrl === d.url) return false;
     state.triedProxy = true;
-    pmsg('Switching routeâ€¦', true);
+    pmsg('Switching routeÃ¢â‚¬Â¦', true);
     var at = video.currentTime > 5 ? video.currentTime : state.startAt;
     state.startAt = at;
     if (state.hls) { state.hls.destroy(); state.hls = null; }
@@ -1952,7 +1960,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   }
   video.addEventListener('error', function () {
     if (state.liveOn || !video.getAttribute('src')) return;
-    if (!fallbackToProxy() && !streamDead()) pmsg('Video error â€” the stream could not be played', false);
+    if (!fallbackToProxy() && !streamDead()) pmsg('Video error Ã¢â‚¬â€ the stream could not be played', false);
   });
   video.addEventListener('progress', function () {
     if (state.liveOn) return;
@@ -2014,7 +2022,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   }
   function toggleCC() {
     var so = subOptions();
-    if (so.opts.length < 2) { toast(state.os.osLoading ? 'Looking for subtitlesâ€¦' : 'English subtitles are built into this video'); if (!state.os.osLoaded) osFetchList(); return; }
+    if (so.opts.length < 2) { toast(state.os.osLoading ? 'Looking for subtitlesÃ¢â‚¬Â¦' : 'English subtitles are built into this video'); if (!state.os.osLoaded) osFetchList(); return; }
     var n = so.cur === 0 ? Math.max(1, store.get('ea_lastsub', 1)) : 0;
     so.opts[n].apply(); if (n > 0) store.set('ea_lastsub', n);
     if (n === 0) toast(T('subtitles.off'));
@@ -2167,13 +2175,13 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     $('setUsing').textContent = T('currently.using') + apiBase();
     api({ action: 'debug', title: 'Solo Leveling', alt: 'Ore dake Level Up na Ken', ep: 1 }).then(function (d) {
       out.innerHTML = d.providers.map(function (p) {
-        return p.ok ? '<span class="ok">âœ” ' + esc(p.provider) + '  ' + p.ms + 'ms</span>'
-                    : '<span class="bad">âœ˜ ' + esc(p.provider) + ': ' + esc(String(p.error).slice(0, 160)) + '</span>';
+        return p.ok ? '<span class="ok">Ã¢Å“â€ ' + esc(p.provider) + '  ' + p.ms + 'ms</span>'
+                    : '<span class="bad">Ã¢Å“Ëœ ' + esc(p.provider) + ': ' + esc(String(p.error).slice(0, 160)) + '</span>';
       }).join('\n');
     }).catch(function (e) { out.innerHTML = '<span class="bad">Server unreachable: ' + esc(e.message) + '</span>'; });
   }
 
-  // Remove a card from Continue Watching / History (mouse âœ•, or Delete / X / red button on the remote)
+  // Remove a card from Continue Watching / History (mouse Ã¢Å“â€¢, or Delete / X / red button on the remote)
   function removeCard(c) {
     if (!c) return false;
     var key = keyOf(c.__anime);
@@ -2326,7 +2334,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   // ======================= Init =======================
   // O gate de verdade. Ficar so dentro de showTab nao adianta: a viewHome
   // ja vem visivel no HTML e o app pinta a home sem passar por showTab, entao
-  // o app abria direto nela — que e' exatamente o defeito que o dono
+  // o app abria direto nela â€” que e' exatamente o defeito que o dono
   // reportou. Aqui, sem credencial da plataforma, a primeira tela e' o login.
   if (!platAuth()) showLogin();
   try {
