@@ -122,5 +122,27 @@
   "dropped": ["o caiu", "se cayó"],
   "Mbps link": ["Mbps de link", "Mbps de enlace"],
   "Mbps stream": ["Mbps de stream", "Mbps de flujo"],
-  "in use": ["em uso", "en uso"]
+  "in use": ["em uso", "en uso"],
+
+  "n.title": ["Bem-vindo ao B1XtreamPlayer", "Bienvenido a B1XtreamPlayer"],
+  "n.sub": ["Controles rápidos — tudo abaixo também funciona com o mouse / Magic Remote.", "Controles rápidos — todo lo de abajo también funciona con el ratón / Magic Remote."],
+  "n.remote": ["Controle", "Mando"],
+  "n.remoteD": ["◄ ► ▲ ▼ mover · <b>OK</b> seleciona / toca · <b>Voltar</b> sai", "◄ ► ▲ ▼ mover · <b>OK</b> selecciona / reproduce · <b>Atrás</b> sale"],
+  "n.player": ["No player", "En el reproductor"],
+  "n.playerD": ["<b>▲ Para cima</b> abre Configurações: Qualidade, Áudio (japonês / dublado em inglês / português), Legendas (inglês, outras) + sincronia, Velocidade, Fonte", "<b>▲ Arriba</b> abre Ajustes: Calidad, Audio (japonés / doblaje en inglés / portugués), Subtítulos (inglés, otros) + sincronización, Velocidad, Fuente"],
+  "n.seek": ["Avançar e pular", "Avanzar y saltar"],
+  "n.seekD": ["◄ ► pula 10s · <b>OK</b> pausa · ▼ mostra os controles · o botão <b>Pular abertura</b> aparece sozinho", "◄ ► avanza 10s · <b>OK</b> pausa · ▼ muestra los controles · el botón <b>Saltar intro</b> aparece solo"],
+  "n.colour": ["Teclas de cor", "Teclas de color"],
+  "n.colourD": ["<b>Vermelho</b> configurações (ou remove um card de Continue Assistindo) · <b>Verde</b> legenda liga/desliga", "<b>Rojo</b> ajustes (o quita una tarjeta de Continuar viendo) · <b>Verde</b> subtítulos on/off"],
+  "n.laptop": ["Notebook", "Portátil"],
+  "n.laptopD": ["Espaço pausa · ←/→ 10s · <b>Q</b> ou <b>S</b> configurações · <b>C</b> legendas · <b>F</b> tela cheia · <b>/</b> buscar", "Espacio pausa · ←/→ 10s · <b>Q</b> o <b>S</b> ajustes · <b>C</b> subtítulos · <b>F</b> pantalla completa · <b>/</b> buscar"],
+  "n.movies": ["Filmes e séries", "Películas y series"],
+  "n.moviesD": ["Escolha <b>Fonte</b> e <b>Qualidade</b> na página do filme ou da série antes de tocar em Play", "Elige <b>Fuente</b> y <b>Calidad</b> en la página de la película o serie antes de pulsar Reproducir"],
+  "n.gotit": ["Entendi", "Entendido"],
+  "n.never": ["Não mostrar de novo", "No mostrar más"],
+  "n.liteOn": ["✓ Modo leve: Ligado", "✓ Modo ligero: Sí"],
+  "n.liteOff": ["✓ Modo leve: Desligado", "✓ Modo ligero: No"],
+  "n.tipsOn": ["✔ Dicas iniciais: Ligadas", "✔ Consejos iniciales: activados"],
+  "n.tipsOff": ["✔ Dicas iniciais: Desligadas", "✔ Consejos iniciales: desactivados"],
+  "n.resetall": ["Restaurar todas as configurações", "Restaurar todos los ajustes"]
 }

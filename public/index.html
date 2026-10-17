@@ -55,7 +55,7 @@
 </main></noscript>
 <div id="app">
   <header id="nav">
-    <div class="brand"><img src="logo.svg" alt="" class="logo"><span class="bt">Ani<b>Ultimatium</b></span></div>
+    <div class="brand"><img src="logo.svg" alt="" class="logo"><span class="bt">B1<b>Xtream</b>Player</span></div>
     <nav id="tabs">
       <button class="tab focusable" data-tab="home"></button>
       <button class="tab focusable" data-tab="movies"></button>
@@ -212,7 +212,7 @@
       <p class="hint">Lite mode turns off animations and the rotating banner and loads smaller pictures. It is switched on automatically on 2018 (Tizen 4) TVs.</p>
       <div class="setrow"><button id="setLite" class="btn focusable"></button></div>
       <h3 style="margin-top:1.6rem">Tips</h3>
-      <div class="setrow"><button id="setTips" class="btn focusable"></button><button id="setResetAll" class="btn focusable">Reset all settings</button></div>
+      <div class="setrow"><button id="setTips" class="btn focusable"></button><button id="setResetAll" class="btn focusable"></button></div>
       <pre id="setOut"></pre>
     </div>
   </main>
@@ -320,19 +320,19 @@
   <div id="liveModal" class="hidden"><div id="liveModalBox"></div></div>
   <div id="notice" class="hidden">
     <div id="noticeBox">
-      <h2>Welcome to B1XtreamPlayer</h2>
-      <p class="nsub">Quick controls — everything below also works with the mouse / Magic Remote.</p>
+      <h2 id="ntTitle"></h2>
+      <p class="nsub" id="ntSub"></p>
       <div class="ngrid">
-        <div><b>Remote</b><span>◄ ► ▲ ▼ move · <b>OK</b> select / play · <b>Return</b> back</span></div>
-        <div><b>In the player</b><span><b>▲ Up</b> opens Settings: Quality, Audio (Japanese / English dub), Subtitles (English, others) + sync, Speed, Source</span></div>
-        <div><b>Seek &amp; skip</b><span>◄ ► jump 10s · <b>OK</b> pause · ▼ show controls · <b>Skip Intro</b> button appears automatically</span></div>
-        <div><b>Colour keys</b><span><b>Red</b> settings (or remove a Continue Watching card) · <b>Green</b> subtitles on/off</span></div>
-        <div><b>Laptop</b><span>Space pause · ←/→ 10s · <b>Q</b> or <b>S</b> settings · <b>C</b> subtitles · <b>F</b> fullscreen · <b>/</b> search</span></div>
-        <div><b>Movies &amp; TV</b><span>Pick <b>Source</b> and <b>Quality</b> on the movie or show page before pressing Play</span></div>
+        <div><b id="ntRemote"></b><span id="ntRemoteD"></span></div>
+        <div><b id="ntPlayer"></b><span id="ntPlayerD"></span></div>
+        <div><b id="ntSeek"></b><span id="ntSeekD"></span></div>
+        <div><b id="ntColour"></b><span id="ntColourD"></span></div>
+        <div><b id="ntLaptop"></b><span id="ntLaptopD"></span></div>
+        <div><b id="ntMovies"></b><span id="ntMoviesD"></span></div>
       </div>
       <div class="nbtns">
-        <button id="noticeOk" class="btn primary focusable">Got it</button>
-        <button id="noticeNever" class="btn focusable">Don't show again</button>
+        <button id="noticeOk" class="btn primary focusable"></button>
+        <button id="noticeNever" class="btn focusable"></button>
       </div>
     </div>
   </div>

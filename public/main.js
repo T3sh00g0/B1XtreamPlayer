@@ -1501,7 +1501,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   }
   function paintSetSubs() {
     $('setSubPos').innerHTML = T('position') + SUBPOS[subPos()]; $('setSubSize').innerHTML = T('size') + optName(SUBSIZE, subSize());
-    $('setLite').innerHTML = (LITE ? '✔ Lite mode: On' : '✕ Lite mode: Off');
+    $('setLite').innerHTML = T(LITE ? 'n.liteon' : 'n.liteoff');
   }
   var SPEEDS = [0.75, 1, 1.25, 1.5, 2];
   function menuRows() {
@@ -1932,7 +1932,17 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   }
 
   // ----- first-run notice (controls) with "Don't show again" -----
+  // The welcome box is static markup in index.html; the text lives in the dictionary like everything else.
+  // Descriptions are set as HTML on purpose: they keep the bold key names in the middle of the sentence.
+  function paintNotice() {
+    var set = { ntTitle: 'n.title', ntSub: 'n.sub', ntRemote: 'n.remote', ntPlayer: 'n.player', ntSeek: 'n.seek',
+                ntColour: 'n.colour', ntLaptop: 'n.laptop', ntMovies: 'n.movies', noticeOk: 'n.gotit', noticeNever: 'n.never' };
+    for (var id in set) { var e = $(id); if (e) e.textContent = T(set[id]); }
+    var desc = { ntRemoteD: 'n.remoted', ntPlayerD: 'n.playerd', ntSeekD: 'n.seekd', ntColourD: 'n.colourd', ntLaptopD: 'n.laptopd', ntMoviesD: 'n.moviesd' };
+    for (var id2 in desc) { var e2 = $(id2); if (e2) e2.innerHTML = T(desc[id2]); }
+  }
   function showNotice() {
+    paintNotice();
     state.noticePrev = state.view; state.view = 'notice';
     $('notice').className = ''; setFocus($('noticeOk'));
   }
@@ -1942,7 +1952,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     state.view = state.noticePrev && state.noticePrev !== 'notice' ? state.noticePrev : state.tab;
     var f = isHomeTab(state.tab) ? $('heroPlay') : null; if (f) setFocus(f);
   }
-  function paintTipsBtn() { var off = store.get('ea_notice_off', false); $('setTips').innerHTML = (off ? '✕ Startup tips: Off' : '✔ Startup tips: On'); }
+  function paintTipsBtn() { var off = store.get('ea_notice_off', false); $('setTips').innerHTML = T(off ? 'n.tipsoff' : 'n.tipson'); }
   function goBack() {
     if (state.liveOn && EA.live) { EA.live.back(); return; }                           // Live TV player: its own Back
     if (state.view === 'notice') { hideNotice(false); return; }
@@ -2067,6 +2077,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   document.addEventListener('tizenhwkey', function (e) { if (e.keyName === 'back' && Date.now() - (state.lastBack || 0) > 500) { e.preventDefault && e.preventDefault(); goBack(); } });
   initPlayerIcons();
   applySubStyle(); applyAccent();
+  $('setResetAll').textContent = T('n.resetall');      // static markup with no text of its own, like the welcome box
   buildChips();
   paintTabs();
   setFocus($('heroPlay'));
