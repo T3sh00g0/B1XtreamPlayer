@@ -46,6 +46,24 @@ test('t() falls back to English, then to the key, so a label can never blank out
   assert.equal(I18N.norm(null), 'en');
 });
 
+test('no English value is left being a key name', () => {
+  // Found on a real Samsung TV: a batch of welcome-box strings had been written into i18n_strings.json with
+  // the key name in the place of the English text ("n.remoteD"), so the English value was the literal string
+  // "n.remoteD" and the welcome box rendered those names. It passed every test because the machine that
+  // found it was running Portuguese, and Portuguese had been written correctly.
+  const en = I18N.DICT.en;
+  for (const [k, v] of Object.entries(en)) {
+    assert.ok(!/^[a-z][a-z0-9]*\.[a-z][a-z0-9]*$/.test(v), `English value of ${k} looks like a key name: "${v}"`);
+  }
+  // and the welcome box must resolve in all three languages, not just the one we happened to test in
+  for (const k of ['n.title', 'n.sub', 'n.remote', 'n.remoted', 'n.player', 'n.playerd', 'n.seek', 'n.seekd',
+                   'n.colour', 'n.colourd', 'n.laptop', 'n.laptopd', 'n.movies', 'n.moviesd', 'n.gotit', 'n.never',
+                   'n.liteon', 'n.liteoff', 'n.tipson', 'n.tipsoff', 'n.resetall']) {
+    for (const l of ['en', 'pt', 'es']) assert.ok(I18N.DICT[l][k], l + ' has ' + k);
+  }
+  assert.match(I18N.DICT.en['n.title'], /^Welcome /, 'the English welcome title is a sentence, not a key');
+});
+
 test('a BCP-47 tag maps to one of our three languages', () => {
   // pure, so this does not depend on the locale of whoever runs the tests
   for (const [tag, want] of [['pt-BR', 'pt'], ['pt', 'pt'], ['pt-PT', 'pt'], ['es', 'es'], ['es-ES', 'es'], ['es-419', 'es'],

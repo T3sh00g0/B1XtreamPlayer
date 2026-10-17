@@ -1,148 +1,1547 @@
 {
-  "Add-on removed": ["Add-on removido", "Complemento eliminado"],
-  "Add-on saved — movies and shows now play in our own player": ["Add-on salvo — filmes e séries agora tocam no nosso player", "Complemento guardado — las películas y series ahora se reproducen en nuestro reproductor"],
-  "Add-on: ": ["Add-on: ", "Complemento: "],
-  "AniList is busy — retrying in ": ["AniList está ocupado — tentando de novo em ", "AniList está ocupado — reintentando en "],
-  "AniList linked": ["AniList vinculado", "AniList vinculado"],
-  "AniList refreshed": ["AniList atualizado", "AniList actualizado"],
-  "AniList unlinked": ["AniList desvinculado", "AniList desvinculado"],
-  "AniList updated: EP ": ["AniList atualizado: EP ", "AniList actualizado: EP "],
-  "Auto (up to 4K)": ["Auto (até 4K)", "Auto (hasta 4K)"],
-  "Auto-update: ": ["Atualização automática: ", "Actualización automática: "],
-  "Blocked a popup ad from ": ["Bloqueei um anúncio em popup de ", "Bloqueé un anuncio emergente de "],
-  "Clear all history": ["Limpar todo o histórico", "Borrar todo el historial"],
-  "Could not load that subtitle": ["Não consegui carregar essa legenda", "No se pudo cargar ese subtítulo"],
-  "Could not load the episode list: ": ["Não consegui carregar a lista de episódios: ", "No se pudo cargar la lista de episodios: "],
-  "Currently using: ": ["Usando atualmente: ", "Usando ahora: "],
-  "Custom player removed": ["Player personalizado removido", "Reproductor personalizado eliminado"],
-  "Custom player saved — pick it under Source on a movie page": ["Player personalizado salvo — escolha em Fonte na página de um filme", "Reproductor personalizado guardado — elígelo en Fuente en la página de una película"],
-  "Enter the add-on address first (it starts with https://)": ["Informe primeiro o endereço do add-on (começa com https://)", "Introduce primero la dirección del complemento (empieza por https://)"],
-  "Enter the add-on address, for example https://example.com/manifest.json": ["Informe o endereço do add-on, por exemplo https://example.com/manifest.json", "Introduce la dirección del complemento, por ejemplo https://example.com/manifest.json"],
-  "Episode finished": ["Episódio finalizado", "Episodio finalizado"],
-  "Fetching OpenSubtitles…": ["Buscando no OpenSubtitles…", "Buscando en OpenSubtitles…"],
-  "History cleared": ["Histórico limpo", "Historial borrado"],
-  "Lite mode ": ["Modo leve ", "Modo ligero "],
-  "Loading episodes…": ["Carregando episódios…", "Cargando episodios…"],
-  "No English dub for this episode — using Japanese audio": ["Sem dublagem em inglês para este episódio — usando áudio em japonês", "Sin doblaje en inglés para este episodio — usando el audio en japonés"],
-  "No episodes listed for this show yet.": ["Ainda não há episódios listados para esta série.", "Todavía no hay episodios listados para esta serie."],
-  "Nothing watched yet.": ["Você ainda não assistiu a nada.", "Todavía no has visto nada."],
-  "OpenSubtitles auto-aligned (": ["OpenSubtitles alinhado automaticamente (", "OpenSubtitles alineado automáticamente ("],
-  "Player not responding? Press Up, then Source, to try another player": ["O player não respondeu? Pressione Para cima e depois Fonte para tentar outro player", "¿El reproductor no responde? Pulsa Arriba y luego Fuente para probar otro reproductor"],
-  "Player selected — press Back to exit": ["Player selecionado — pressione Voltar para sair", "Reproductor seleccionado — pulsa Atrás para salir"],
-  "Position: ": ["Posição: ", "Posición: "],
-  "Quality: ": ["Qualidade: ", "Calidad: "],
-  "Refreshing the link…": ["Atualizando o link…", "Actualizando el enlace…"],
-  "Removed from Continue Watching": ["Removido de Continue Assistindo", "Eliminado de Continuar viendo"],
-  "Removed from history": ["Removido do histórico", "Eliminado del historial"],
-  "Reset to default": ["Restaurar padrão", "Restaurar valores por defecto"],
-  "Search failed: ": ["A busca falhou: ", "La búsqueda falló: "],
-  "Searching…": ["Buscando…", "Buscando…"],
-  "Settings reset (playlists, favorites and progress are kept)": ["Configurações restauradas (playlists, favoritos e progresso são mantidos)", "Ajustes restaurados (se conservan las listas, favoritos y progreso)"],
-  "Sign out": ["Sair da conta", "Cerrar sesión"],
-  "Signed out": ["Saiu da conta", "Sesión cerrada"],
-  "Single stream": ["Stream único", "Flujo único"],
-  "Size: ": ["Tamanho: ", "Tamaño: "],
-  "Skip Intro": ["Pular abertura", "Saltar intro"],
-  "Skip Outro": ["Pular encerramento", "Saltar outro"],
-  "Slow connection — switching route": ["Conexão lenta — trocando de rota", "Conexión lenta — cambiando de ruta"],
-  "Slow source — switching route": ["Fonte lenta — trocando de rota", "Fuente lenta — cambiando de ruta"],
-  "Source: ": ["Fonte: ", "Fuente: "],
-  "Subtitle file": ["Arquivo de legenda", "Archivo de subtítulos"],
-  "Subtitle position": ["Posição da legenda", "Posición de los subtítulos"],
-  "Subtitle position: ": ["Posição da legenda: ", "Posición de los subtítulos: "],
-  "Subtitle sync": ["Sincronia da legenda", "Sincronización de subtítulos"],
-  "Subtitle sync ": ["Sincronia da legenda ", "Sincronización de subtítulos "],
-  "Subtitles off": ["Legendas desligadas", "Subtítulos desactivados"],
-  "Sync failed: ": ["Falha na sincronia: ", "Error de sincronización: "],
-  "Testing every scraper (can take ~30s)…": ["Testando todos os extractors (pode levar ~30s)…", "Probando todos los extractores (puede tardar ~30s)…"],
-  "That source did not play — trying the next one": ["Essa fonte não tocou — tentando a próxima", "Esa fuente no se reprodujo — probando la siguiente"],
-  "The address must start with http(s):// and contain {imdb} or {tmdb}": ["O endereço deve começar com http(s):// e conter {imdb} ou {tmdb}", "La dirección debe empezar por http(s):// y contener {imdb} o {tmdb}"],
-  "The code expired — try again": ["O código expirou — tente de novo", "El código ha caducado — inténtalo de nuevo"],
-  "The custom player needs a TMDB id this title does not have — using another source": ["O player personalizado precisa de um id do TMDB que este título não tem — usando outra fonte", "El reproductor personalizado necesita un id de TMDB que este título no tiene — usando otra fuente"],
-  "The player has not reported its position yet — try again in a moment": ["O player ainda não informou a posição — tente de novo em instantes", "El reproductor aún no ha informado de la posición — inténtalo en un momento"],
-  "The player has not started — press Down for controls, Up for Source, Back to exit": ["O player não começou — pressione Para baixo para controles, Para cima para Fonte, Voltar para sair", "El reproductor no ha arrancado — pulsa Abajo para los controles, Arriba para Fuente, Atrás para salir"],
-  "This source has a single quality": ["Essa fonte tem uma única qualidade", "Esta fuente tiene una sola calidad"],
-  "Tips hidden — turn them back on in Settings": ["Dicas ocultas — ligue de novo em Configurações", "Consejos ocultos — vuelve a activarlos en Ajustes"],
-  "Use Left / Right to seek 10s": ["Use Esquerda / Direita para avançar 10s", "Usa Izquierda / Derecha para avanzar 10s"],
-  "Use player's CC": ["Use o CC do player", "Usa los subtítulos del reproductor"],
-  "✕ Remove from Continue Watching": ["✕ Remover de Continue Assistindo", "✕ Quitar de Continuar viendo"],
-
-  "All channels": ["Todos os canais", "Todos los canales"],
-  "Could not update: ": ["Não consegui atualizar: ", "No se pudo actualizar: "],
-  "No channel ": ["Nenhum canal ", "Ningún canal "],
-  "No other audio tracks": ["Nenhuma outra trilha de áudio", "No hay otras pistas de audio"],
-  "No previous channel yet": ["Ainda sem canal anterior", "Todavía no hay un canal anterior"],
-  "PIN removed": ["PIN removido", "PIN eliminado"],
-  "PIN set": ["PIN definido", "PIN definido"],
-  "Recently watched": ["Assistido recentemente", "Visto recientemente"],
-  "Refreshing…": ["Atualizando…", "Actualizando…"],
-  "Sleep timer: goodbye": ["Timer de sono: tchau", "Temporizador de sueño: adiós"],
-  "Sort: ": ["Ordenar: ", "Ordenar: "],
-  "Sorted: ": ["Ordenado: ", "Ordenado: "],
-  "Subscription valid until ": ["Assinatura válida até ", "Suscripción válida hasta "],
-  "The code expired. Go back and try again.": ["O código expirou. Volte e tente de novo.", "El código ha caducado. Vuelve e inténtalo de nuevo."],
-  "This channel has one quality": ["Este canal tem uma única qualidade", "Este canal tiene una sola calidad"],
-  "Xtream playlists find their guide automatically": ["Playlists Xtream encontram o guia automaticamente", "Las listas Xtream encuentran su guía automáticamente"],
-  "☾ ": ["☾ ", "☾ "],
-  "⚙ Settings": ["⚙ Configurações", "⚙ Ajustes"],
-  "⟳ Refresh": ["⟳ Atualizar", "⟳ Actualizar"],
-
-  "More Info": ["Mais informações", "Más información"],
-  "Sign in": ["Entrar", "Iniciar sesión"],
-  "Create account": ["Criar conta", "Crear cuenta"],
-  "Sync now": ["Sincronizar agora", "Sincronizar ahora"],
-  "Refresh": ["Atualizar", "Actualizar"],
-  "Link AniList": ["Vincular AniList", "Vincular AniList"],
-  "Linked to AniList as ": ["Vinculado ao AniList como ", "Vinculado a AniList como "],
-  ". Episodes you finish here update your AniList progress.": [". Os episódios que você terminar aqui atualizam seu progresso no AniList.", ". Los episodios que termines aquí actualizan tu progreso en AniList."],
-  "Waiting for you to sign in.": ["Esperando você entrar.", "Esperando a que inicies sesión."],
-  " eps": [" eps", " eps"],
-  "Episodes": ["Episódios", "Episodios"],
-  "Seasons & episodes": ["Temporadas e episódios", "Temporadas y episodios"],
-  "Test streams": ["Testar streams", "Probar flujos"],
-  "⚠ Ads": ["⚠ Ads", "⚠ Ads"],
-  "· plays in our own player · works on every TV": ["· toca no nosso player · funciona em qualquer TV", "· se reproduce en nuestro reproductor · funciona en cualquier TV"],
-  "(press Back to return)": ["(pressione Voltar para voltar)", "(pulsa Atrás para volver)"],
-  "(AniList)": ["(AniList)", "(AniList)"],
-  "Use player's CC": ["Use o CC do player", "Usa los subtítulos del reproductor"],
-  "has its own subtitle button inside the player": ["tem o próprio botão de legenda dentro do player", "tiene su propio botón de subtítulos dentro del reproductor"],
-  "picks quality automatically": ["escolhe a qualidade automaticamente", "elige la calidad automáticamente"],
-  "player selected — use its own controls; press Back to leave": ["player selecionado — use os controles dele; pressione Voltar para sair", "reproductor seleccionado — usa sus propios controles; pulsa Atrás para salir"],
-  "is not following remote commands — press OK to use its own controls, or pick another source in ⚙ Settings": ["não está seguindo os comandos do controle — pressione OK para usar os controles dele, ou escolha outra fonte em ⚙ Configurações", "no sigue los comandos del mando — pulsa OK para usar sus propios controles, o elige otra fuente en ⚙ Ajustes"],
-  " · OpenSubtitles #": [" · OpenSubtitles #", " · OpenSubtitles #"],
-  "lines": ["linhas", "líneas"],
-  "skipped": ["pulado", "omitido"],
-
-  "channel": ["canal", "canal"],
-  "channels": ["canais", "canales"],
-  "channels loaded in ": ["canais carregados em ", "canales cargados en "],
-  "days ago": ["dias atrás", "días atrás"],
-  "min ago": ["min atrás", "min atrás"],
-  "h ago": ["h atrás", "h atrás"],
-  "dropped": ["o caiu", "se cayó"],
-  "Mbps link": ["Mbps de link", "Mbps de enlace"],
-  "Mbps stream": ["Mbps de stream", "Mbps de flujo"],
-  "in use": ["em uso", "en uso"],
-
-  "n.title": ["Bem-vindo ao B1XtreamPlayer", "Bienvenido a B1XtreamPlayer"],
-  "n.sub": ["Controles rápidos — tudo abaixo também funciona com o mouse / Magic Remote.", "Controles rápidos — todo lo de abajo también funciona con el ratón / Magic Remote."],
-  "n.remote": ["Controle", "Mando"],
-  "n.remoteD": ["◄ ► ▲ ▼ mover · <b>OK</b> seleciona / toca · <b>Voltar</b> sai", "◄ ► ▲ ▼ mover · <b>OK</b> selecciona / reproduce · <b>Atrás</b> sale"],
-  "n.player": ["No player", "En el reproductor"],
-  "n.playerD": ["<b>▲ Para cima</b> abre Configurações: Qualidade, Áudio (japonês / dublado em inglês / português), Legendas (inglês, outras) + sincronia, Velocidade, Fonte", "<b>▲ Arriba</b> abre Ajustes: Calidad, Audio (japonés / doblaje en inglés / portugués), Subtítulos (inglés, otros) + sincronización, Velocidad, Fuente"],
-  "n.seek": ["Avançar e pular", "Avanzar y saltar"],
-  "n.seekD": ["◄ ► pula 10s · <b>OK</b> pausa · ▼ mostra os controles · o botão <b>Pular abertura</b> aparece sozinho", "◄ ► avanza 10s · <b>OK</b> pausa · ▼ muestra los controles · el botón <b>Saltar intro</b> aparece solo"],
-  "n.colour": ["Teclas de cor", "Teclas de color"],
-  "n.colourD": ["<b>Vermelho</b> configurações (ou remove um card de Continue Assistindo) · <b>Verde</b> legenda liga/desliga", "<b>Rojo</b> ajustes (o quita una tarjeta de Continuar viendo) · <b>Verde</b> subtítulos on/off"],
-  "n.laptop": ["Notebook", "Portátil"],
-  "n.laptopD": ["Espaço pausa · ←/→ 10s · <b>Q</b> ou <b>S</b> configurações · <b>C</b> legendas · <b>F</b> tela cheia · <b>/</b> buscar", "Espacio pausa · ←/→ 10s · <b>Q</b> o <b>S</b> ajustes · <b>C</b> subtítulos · <b>F</b> pantalla completa · <b>/</b> buscar"],
-  "n.movies": ["Filmes e séries", "Películas y series"],
-  "n.moviesD": ["Escolha <b>Fonte</b> e <b>Qualidade</b> na página do filme ou da série antes de tocar em Play", "Elige <b>Fuente</b> y <b>Calidad</b> en la página de la película o serie antes de pulsar Reproducir"],
-  "n.gotit": ["Entendi", "Entendido"],
-  "n.never": ["Não mostrar de novo", "No mostrar más"],
-  "n.liteOn": ["✓ Modo leve: Ligado", "✓ Modo ligero: Sí"],
-  "n.liteOff": ["✓ Modo leve: Desligado", "✓ Modo ligero: No"],
-  "n.tipsOn": ["✔ Dicas iniciais: Ligadas", "✔ Consejos iniciales: activados"],
-  "n.tipsOff": ["✔ Dicas iniciais: Desligadas", "✔ Consejos iniciales: desactivados"],
-  "n.resetall": ["Restaurar todas as configurações", "Restaurar todos los ajustes"]
+  "@a.dub": [
+    "English (dub)",
+    "Inglês (dublado)",
+    "Inglés (doblaje)"
+  ],
+  "@a.lookup.dub": [
+    "Looking for an English dub…",
+    "Procurando a dublagem em inglês…",
+    "Buscando el doblaje en inglés…"
+  ],
+  "@a.lookup.ptbr": [
+    "Looking for a Portuguese audio track…",
+    "Procurando uma trilha de áudio em português…",
+    "Buscando una pista de audio en portugués…"
+  ],
+  "@a.lookup.sub": [
+    "Switching to Japanese audio…",
+    "Mudando para o áudio em japonês…",
+    "Cambiando al audio en japonés…"
+  ],
+  "@a.nopt": [
+    "No Portuguese audio track in this stream - keeping the current one.",
+    "Sem trilha de áudio em português neste stream - mantendo a atual.",
+    "Sin pista de audio en portugués en este stream - se mantiene la actual."
+  ],
+  "@a.ptbr": [
+    "Português (Brasil)",
+    "Português (Brasil)",
+    "Portugués (Brasil)"
+  ],
+  "@a.set": [
+    "Audio: ",
+    "Áudio: ",
+    "Audio: "
+  ],
+  "@a.sub": [
+    "Japanese (sub)",
+    "Japonês (legendado)",
+    "Japonés (subtítulos)"
+  ],
+  "@add.on": [
+    "Add-on: ",
+    "Add-on: ",
+    "Complemento: "
+  ],
+  "@add.on.removed": [
+    "Add-on removed",
+    "Add-on removido",
+    "Complemento eliminado"
+  ],
+  "@add.on.saved.movies.and.shows.now.play.in.our.own.player": [
+    "Add-on saved — movies and shows now play in our own player",
+    "Add-on salvo — filmes e séries agora tocam no nosso player",
+    "Complemento guardado — las películas y series ahora se reproducen en nuestro reproductor"
+  ],
+  "@ads": [
+    "⚠ Ads",
+    "⚠ Ads",
+    "⚠ Ads"
+  ],
+  "@all.channels": [
+    "All channels",
+    "Todos os canais",
+    "Todos los canales"
+  ],
+  "@anilist": [
+    "(AniList)",
+    "(AniList)",
+    "(AniList)"
+  ],
+  "@anilist.is.busy.retrying.in": [
+    "AniList is busy — retrying in ",
+    "AniList está ocupado — tentando de novo em ",
+    "AniList está ocupado — reintentando en "
+  ],
+  "@anilist.linked": [
+    "AniList linked",
+    "AniList vinculado",
+    "AniList vinculado"
+  ],
+  "@anilist.refreshed": [
+    "AniList refreshed",
+    "AniList atualizado",
+    "AniList actualizado"
+  ],
+  "@anilist.unlinked": [
+    "AniList unlinked",
+    "AniList desvinculado",
+    "AniList desvinculado"
+  ],
+  "@anilist.updated.ep": [
+    "AniList updated: EP ",
+    "AniList atualizado: EP ",
+    "AniList actualizado: EP "
+  ],
+  "@auto.up.to.4k": [
+    "Auto (up to 4K)",
+    "Auto (até 4K)",
+    "Auto (hasta 4K)"
+  ],
+  "@auto.update": [
+    "Auto-update: ",
+    "Atualização automática: ",
+    "Actualización automática: "
+  ],
+  "@blocked.a.popup.ad.from": [
+    "Blocked a popup ad from ",
+    "Bloqueei um anúncio em popup de ",
+    "Bloqueé un anuncio emergente de "
+  ],
+  "@channels.loaded.in": [
+    "channels loaded in ",
+    "canais carregados em ",
+    "canales cargados en "
+  ],
+  "@clear.all.history": [
+    "Clear all history",
+    "Limpar todo o histórico",
+    "Borrar todo el historial"
+  ],
+  "@could.not.load.that.subtitle": [
+    "Could not load that subtitle",
+    "Não consegui carregar essa legenda",
+    "No se pudo cargar ese subtítulo"
+  ],
+  "@could.not.load.the.episode.list": [
+    "Could not load the episode list: ",
+    "Não consegui carregar a lista de episódios: ",
+    "No se pudo cargar la lista de episodios: "
+  ],
+  "@could.not.update": [
+    "Could not update: ",
+    "Não consegui atualizar: ",
+    "No se pudo actualizar: "
+  ],
+  "@create.account": [
+    "Create account",
+    "Criar conta",
+    "Crear cuenta"
+  ],
+  "@currently.using": [
+    "Currently using: ",
+    "Usando atualmente: ",
+    "Usando ahora: "
+  ],
+  "@custom.player.removed": [
+    "Custom player removed",
+    "Player personalizado removido",
+    "Reproductor personalizado eliminado"
+  ],
+  "@custom.player.saved.pick.it.under.source.on.a.movie.page": [
+    "Custom player saved — pick it under Source on a movie page",
+    "Player personalizado salvo — escolha em Fonte na página de um filme",
+    "Reproductor personalizado guardado — elígelo en Fuente en la página de una película"
+  ],
+  "@days.ago": [
+    "days ago",
+    "dias atrás",
+    "días atrás"
+  ],
+  "@enter.the.add.on.address.first.it.starts.with.https": [
+    "Enter the add-on address first (it starts with https://)",
+    "Informe primeiro o endereço do add-on (começa com https://)",
+    "Introduce primero la dirección del complemento (empieza por https://)"
+  ],
+  "@enter.the.add.on.address.for.example.https.example.com.manifest.json": [
+    "Enter the add-on address, for example https://example.com/manifest.json",
+    "Informe o endereço do add-on, por exemplo https://example.com/manifest.json",
+    "Introduce la dirección del complemento, por ejemplo https://example.com/manifest.json"
+  ],
+  "@episode.finished": [
+    "Episode finished",
+    "Episódio finalizado",
+    "Episodio finalizado"
+  ],
+  "@episodes": [
+    "Episodes",
+    "Episódios",
+    "Episodios"
+  ],
+  "@episodes.you.finish.here.update.your.anilist.progress": [
+    ". Episodes you finish here update your AniList progress.",
+    ". Os episódios que você terminar aqui atualizam seu progresso no AniList.",
+    ". Los episodios que termines aquí actualizan tu progreso en AniList."
+  ],
+  "@eps": [
+    " eps",
+    " eps",
+    " eps"
+  ],
+  "@fetching.opensubtitles": [
+    "Fetching OpenSubtitles…",
+    "Buscando no OpenSubtitles…",
+    "Buscando en OpenSubtitles…"
+  ],
+  "@h.ago": [
+    "h ago",
+    "h atrás",
+    "h atrás"
+  ],
+  "@has.its.own.subtitle.button.inside.the.player": [
+    "has its own subtitle button inside the player",
+    "tem o próprio botão de legenda dentro do player",
+    "tiene su propio botón de subtítulos dentro del reproductor"
+  ],
+  "@history.cleared": [
+    "History cleared",
+    "Histórico limpo",
+    "Historial borrado"
+  ],
+  "@in.use": [
+    "in use",
+    "em uso",
+    "en uso"
+  ],
+  "@is.not.following.remote.commands.press.ok.to.use.its.own.controls.or.p": [
+    "is not following remote commands — press OK to use its own controls, or pick another source in ⚙ Settings",
+    "não está seguindo os comandos do controle — pressione OK para usar os controles dele, ou escolha outra fonte em ⚙ Configurações",
+    "no sigue los comandos del mando — pulsa OK para usar sus propios controles, o elige otra fuente en ⚙ Ajustes"
+  ],
+  "@lang.name": [
+    "English",
+    "Português (Brasil)",
+    "Español"
+  ],
+  "@link.anilist": [
+    "Link AniList",
+    "Vincular AniList",
+    "Vincular AniList"
+  ],
+  "@linked.to.anilist.as": [
+    "Linked to AniList as ",
+    "Vinculado ao AniList como ",
+    "Vinculado a AniList como "
+  ],
+  "@lite.mode": [
+    "Lite mode ",
+    "Modo leve ",
+    "Modo ligero "
+  ],
+  "@loading.episodes": [
+    "Loading episodes…",
+    "Carregando episódios…",
+    "Cargando episodios…"
+  ],
+  "@mbps.link": [
+    "Mbps link",
+    "Mbps de link",
+    "Mbps de enlace"
+  ],
+  "@mbps.stream": [
+    "Mbps stream",
+    "Mbps de stream",
+    "Mbps de flujo"
+  ],
+  "@min.ago": [
+    "min ago",
+    "min atrás",
+    "min atrás"
+  ],
+  "@more.info": [
+    "More Info",
+    "Mais informações",
+    "Más información"
+  ],
+  "@n.colourd": [
+    "n.colourD",
+    "<b>Vermelho</b> configurações (ou remove um card de Continue Assistindo) · <b>Verde</b> legenda liga/desliga",
+    "<b>Rojo</b> ajustes (o quita una tarjeta de Continuar viendo) · <b>Verde</b> subtítulos on/off"
+  ],
+  "@n.laptopd": [
+    "n.laptopD",
+    "Espaço pausa · ←/→ 10s · <b>Q</b> ou <b>S</b> configurações · <b>C</b> legendas · <b>F</b> tela cheia · <b>/</b> buscar",
+    "Espacio pausa · ←/→ 10s · <b>Q</b> o <b>S</b> ajustes · <b>C</b> subtítulos · <b>F</b> pantalla completa · <b>/</b> buscar"
+  ],
+  "@n.liteoff": [
+    "n.liteOff",
+    "✓ Modo leve: Desligado",
+    "✓ Modo ligero: No"
+  ],
+  "@n.liteon": [
+    "n.liteOn",
+    "✓ Modo leve: Ligado",
+    "✓ Modo ligero: Sí"
+  ],
+  "@n.moviesd": [
+    "n.moviesD",
+    "Escolha <b>Fonte</b> e <b>Qualidade</b> na página do filme ou da série antes de tocar em Play",
+    "Elige <b>Fuente</b> y <b>Calidad</b> en la página de la película o serie antes de pulsar Reproducir"
+  ],
+  "@n.playerd": [
+    "n.playerD",
+    "<b>▲ Para cima</b> abre Configurações: Qualidade, Áudio (japonês / dublado em inglês / português), Legendas (inglês, outras) + sincronia, Velocidade, Fonte",
+    "<b>▲ Arriba</b> abre Ajustes: Calidad, Audio (japonés / doblaje en inglés / portugués), Subtítulos (inglés, otros) + sincronización, Velocidad, Fuente"
+  ],
+  "@n.remoted": [
+    "n.remoteD",
+    "◄ ► ▲ ▼ mover · <b>OK</b> seleciona / toca · <b>Voltar</b> sai",
+    "◄ ► ▲ ▼ mover · <b>OK</b> selecciona / reproduce · <b>Atrás</b> sale"
+  ],
+  "@n.seekd": [
+    "n.seekD",
+    "◄ ► pula 10s · <b>OK</b> pausa · ▼ mostra os controles · o botão <b>Pular abertura</b> aparece sozinho",
+    "◄ ► avanza 10s · <b>OK</b> pausa · ▼ muestra los controles · el botón <b>Saltar intro</b> aparece solo"
+  ],
+  "@n.tipsoff": [
+    "n.tipsOff",
+    "✔ Dicas iniciais: Desligadas",
+    "✔ Consejos iniciales: desactivados"
+  ],
+  "@n.tipson": [
+    "n.tipsOn",
+    "✔ Dicas iniciais: Ligadas",
+    "✔ Consejos iniciales: activados"
+  ],
+  "@n.welcome": [
+    "Welcome to B1XtreamPlayer",
+    "Bem-vindo ao B1XtreamPlayer",
+    "Bienvenido a B1XtreamPlayer"
+  ],
+  "@nav.account": [
+    "Account",
+    "Conta",
+    "Cuenta"
+  ],
+  "@nav.anime": [
+    "Anime",
+    "Anime",
+    "Anime"
+  ],
+  "@nav.history": [
+    "History",
+    "Histórico",
+    "Historial"
+  ],
+  "@nav.list": [
+    "My List",
+    "Minha Lista",
+    "Mi Lista"
+  ],
+  "@nav.live": [
+    "Live TV",
+    "TV Aberta",
+    "TV Abierta"
+  ],
+  "@nav.movies": [
+    "Movies",
+    "Filmes",
+    "Películas"
+  ],
+  "@nav.search": [
+    "Search",
+    "Buscar",
+    "Buscar"
+  ],
+  "@nav.settings": [
+    "Settings",
+    "Configurações",
+    "Ajustes"
+  ],
+  "@nav.tv": [
+    "TV Shows",
+    "Séries de TV",
+    "Series de TV"
+  ],
+  "@no.channel": [
+    "No channel ",
+    "Nenhum canal ",
+    "Ningún canal "
+  ],
+  "@no.english.dub.for.this.episode.using.japanese.audio": [
+    "No English dub for this episode — using Japanese audio",
+    "Sem dublagem em inglês para este episódio — usando áudio em japonês",
+    "Sin doblaje en inglés para este episodio — usando el audio en japonés"
+  ],
+  "@no.episodes.listed.for.this.show.yet": [
+    "No episodes listed for this show yet.",
+    "Ainda não há episódios listados para esta série.",
+    "Todavía no hay episodios listados para esta serie."
+  ],
+  "@no.other.audio.tracks": [
+    "No other audio tracks",
+    "Nenhuma outra trilha de áudio",
+    "No hay otras pistas de audio"
+  ],
+  "@no.previous.channel.yet": [
+    "No previous channel yet",
+    "Ainda sem canal anterior",
+    "Todavía no hay un canal anterior"
+  ],
+  "@nothing.watched.yet": [
+    "Nothing watched yet.",
+    "Você ainda não assistiu a nada.",
+    "Todavía no has visto nada."
+  ],
+  "@opensubtitles": [
+    " · OpenSubtitles #",
+    " · OpenSubtitles #",
+    " · OpenSubtitles #"
+  ],
+  "@opensubtitles.auto.aligned": [
+    "OpenSubtitles auto-aligned (",
+    "OpenSubtitles alinhado automaticamente (",
+    "OpenSubtitles alineado automáticamente ("
+  ],
+  "@picks.quality.automatically": [
+    "picks quality automatically",
+    "escolhe a qualidade automaticamente",
+    "elige la calidad automáticamente"
+  ],
+  "@pin.removed": [
+    "PIN removed",
+    "PIN removido",
+    "PIN eliminado"
+  ],
+  "@pin.set": [
+    "PIN set",
+    "PIN definido",
+    "PIN definido"
+  ],
+  "@player.not.responding.press.up.then.source.to.try.another.player": [
+    "Player not responding? Press Up, then Source, to try another player",
+    "O player não respondeu? Pressione Para cima e depois Fonte para tentar outro player",
+    "¿El reproductor no responde? Pulsa Arriba y luego Fuente para probar otro reproductor"
+  ],
+  "@player.selected.press.back.to.exit": [
+    "Player selected — press Back to exit",
+    "Player selecionado — pressione Voltar para sair",
+    "Reproductor seleccionado — pulsa Atrás para salir"
+  ],
+  "@player.selected.use.its.own.controls.press.back.to.leave": [
+    "player selected — use its own controls; press Back to leave",
+    "player selecionado — use os controles dele; pressione Voltar para sair",
+    "reproductor seleccionado — usa sus propios controles; pulsa Atrás para salir"
+  ],
+  "@plays.in.our.own.player.works.on.every.tv": [
+    "· plays in our own player · works on every TV",
+    "· toca no nosso player · funciona em qualquer TV",
+    "· se reproduce en nuestro reproductor · funciona en cualquier TV"
+  ],
+  "@position": [
+    "Position: ",
+    "Posição: ",
+    "Posición: "
+  ],
+  "@press.back.to.return": [
+    "(press Back to return)",
+    "(pressione Voltar para voltar)",
+    "(pulsa Atrás para volver)"
+  ],
+  "@quality": [
+    "Quality: ",
+    "Qualidade: ",
+    "Calidad: "
+  ],
+  "@recently.watched": [
+    "Recently watched",
+    "Assistido recentemente",
+    "Visto recientemente"
+  ],
+  "@refresh": [
+    "⟳ Refresh",
+    "⟳ Atualizar",
+    "⟳ Actualizar"
+  ],
+  "@refresh.56e3": [
+    "Refresh",
+    "Atualizar",
+    "Actualizar"
+  ],
+  "@refresh.c4e7": [
+    "⟳ Refresh",
+    "⟳ Atualizar",
+    "⟳ Actualizar"
+  ],
+  "@refreshing": [
+    "Refreshing…",
+    "Atualizando…",
+    "Actualizando…"
+  ],
+  "@refreshing.the.link": [
+    "Refreshing the link…",
+    "Atualizando o link…",
+    "Actualizando el enlace…"
+  ],
+  "@remove.from.continue.watching": [
+    "✕ Remove from Continue Watching",
+    "✕ Remover de Continue Assistindo",
+    "✕ Quitar de Continuar viendo"
+  ],
+  "@removed.from.continue.watching": [
+    "Removed from Continue Watching",
+    "Removido de Continue Assistindo",
+    "Eliminado de Continuar viendo"
+  ],
+  "@removed.from.history": [
+    "Removed from history",
+    "Removido do histórico",
+    "Eliminado del historial"
+  ],
+  "@reset.to.default": [
+    "Reset to default",
+    "Restaurar padrão",
+    "Restaurar valores por defecto"
+  ],
+  "@s.anime": [
+    "Search anime (English titles)…",
+    "Buscar anime (títulos em inglês)…",
+    "Buscar anime (títulos en inglés)…"
+  ],
+  "@s.movies": [
+    "Search movies…",
+    "Buscar filmes…",
+    "Buscar películas…"
+  ],
+  "@s.none": [
+    "No results found.",
+    "Nenhum resultado encontrado.",
+    "No se encontraron resultados."
+  ],
+  "@s.popular": [
+    "Popular right now",
+    "Populares agora",
+    "Populares ahora"
+  ],
+  "@s.tv": [
+    "Search TV shows…",
+    "Buscar séries de TV…",
+    "Buscar series de TV…"
+  ],
+  "@search.failed": [
+    "Search failed: ",
+    "A busca falhou: ",
+    "La búsqueda falló: "
+  ],
+  "@searching": [
+    "Searching…",
+    "Buscando…",
+    "Buscando…"
+  ],
+  "@seasons.episodes": [
+    "Seasons & episodes",
+    "Temporadas e episódios",
+    "Temporadas y episodios"
+  ],
+  "@set.accent": [
+    "Accent colour",
+    "Cor de destaque",
+    "Color de acento"
+  ],
+  "@set.addon": [
+    "Stream add-on (movies & shows on any TV)",
+    "Add-on de streams (filmes e séries em qualquer TV)",
+    "Complemento de streams (películas y series en cualquier TV)"
+  ],
+  "@set.adwarn": [
+    "Show an \"Ads\" tag on sources with popups",
+    "Mostrar a tag \"Ads\" em fontes com pop-up",
+    "Mostrar la etiqueta \"Ads\" en fuentes con pop-ups"
+  ],
+  "@set.audio": [
+    "Default audio (anime)",
+    "Áudio padrão (anime)",
+    "Audio predeterminado (anime)"
+  ],
+  "@set.autonext": [
+    "Play the next episode automatically",
+    "Tocar o próximo episódio automaticamente",
+    "Reproducir el siguiente episodio automáticamente"
+  ],
+  "@set.autoskip": [
+    "Skip intro and outro automatically",
+    "Pular abertura e encerramento automaticamente",
+    "Saltar intro y outro automáticamente"
+  ],
+  "@set.custom": [
+    "Custom movie player",
+    "Player de filmes personalizado",
+    "Reproductor de películas personalizado"
+  ],
+  "@set.engine": [
+    "Player engine (Samsung TVs)",
+    "Motor de vídeo (TVs Samsung)",
+    "Motor de vídeo (TV Samsung)"
+  ],
+  "@set.hero": [
+    "Rotate the home banner",
+    "Girar o banner da tela inicial",
+    "Girar el banner de inicio"
+  ],
+  "@set.lang": [
+    "Interface language",
+    "Idioma da interface",
+    "Idioma de la interfaz"
+  ],
+  "@set.lite": [
+    "Lite mode",
+    "Modo leve",
+    "Modo ligero"
+  ],
+  "@set.noads": [
+    "Movies and TV: try ad-free sources first",
+    "Filmes e séries: tentar primeiro as fontes sem anúncios",
+    "Películas y series: probar primero las fuentes sin anuncios"
+  ],
+  "@set.none": [
+    "None",
+    "Nenhum",
+    "Ninguno"
+  ],
+  "@set.qanime": [
+    "Default quality (anime)",
+    "Qualidade padrão (anime)",
+    "Calidad predeterminada (anime)"
+  ],
+  "@set.qmovie": [
+    "Default quality (movies and TV)",
+    "Qualidade padrão (filmes e séries)",
+    "Calidad predeterminada (películas y series)"
+  ],
+  "@set.start": [
+    "Start on",
+    "Abrir em",
+    "Abrir en"
+  ],
+  "@set.tips": [
+    "Startup tips",
+    "Dicas iniciais",
+    "Consejos iniciales"
+  ],
+  "@settings": [
+    "⚙ Settings",
+    "⚙ Configurações",
+    "⚙ Ajustes"
+  ],
+  "@settings.reset.playlists.favorites.and.progress.are.kept": [
+    "Settings reset (playlists, favorites and progress are kept)",
+    "Configurações restauradas (playlists, favoritos e progresso são mantidos)",
+    "Ajustes restaurados (se conservan las listas, favoritos y progreso)"
+  ],
+  "@sign.in": [
+    "Sign in",
+    "Entrar",
+    "Iniciar sesión"
+  ],
+  "@sign.out": [
+    "Sign out",
+    "Sair da conta",
+    "Cerrar sesión"
+  ],
+  "@signed.out": [
+    "Signed out",
+    "Saiu da conta",
+    "Sesión cerrada"
+  ],
+  "@single.stream": [
+    "Single stream",
+    "Stream único",
+    "Flujo único"
+  ],
+  "@size": [
+    "Size: ",
+    "Tamanho: ",
+    "Tamaño: "
+  ],
+  "@skip.intro": [
+    "Skip Intro",
+    "Pular abertura",
+    "Saltar intro"
+  ],
+  "@skip.outro": [
+    "Skip Outro",
+    "Pular encerramento",
+    "Saltar outro"
+  ],
+  "@sleep.timer.goodbye": [
+    "Sleep timer: goodbye",
+    "Timer de sono: tchau",
+    "Temporizador de sueño: adiós"
+  ],
+  "@slow.connection.switching.route": [
+    "Slow connection — switching route",
+    "Conexão lenta — trocando de rota",
+    "Conexión lenta — cambiando de ruta"
+  ],
+  "@slow.source.switching.route": [
+    "Slow source — switching route",
+    "Fonte lenta — trocando de rota",
+    "Fuente lenta — cambiando de ruta"
+  ],
+  "@sort": [
+    "Sort: ",
+    "Ordenar: ",
+    "Ordenar: "
+  ],
+  "@sorted": [
+    "Sorted: ",
+    "Ordenado: ",
+    "Ordenado: "
+  ],
+  "@source": [
+    "Source: ",
+    "Fonte: ",
+    "Fuente: "
+  ],
+  "@subscription.valid.until": [
+    "Subscription valid until ",
+    "Assinatura válida até ",
+    "Suscripción válida hasta "
+  ],
+  "@subtitle.file": [
+    "Subtitle file",
+    "Arquivo de legenda",
+    "Archivo de subtítulos"
+  ],
+  "@subtitle.position.2359": [
+    "Subtitle position: ",
+    "Posição da legenda: ",
+    "Posición de los subtítulos: "
+  ],
+  "@subtitle.position.8f50": [
+    "Subtitle position",
+    "Posição da legenda",
+    "Posición de los subtítulos"
+  ],
+  "@subtitle.sync.aac5": [
+    "Subtitle sync",
+    "Sincronia da legenda",
+    "Sincronización de subtítulos"
+  ],
+  "@subtitle.sync.b830": [
+    "Subtitle sync ",
+    "Sincronia da legenda ",
+    "Sincronización de subtítulos "
+  ],
+  "@subtitles.off": [
+    "Subtitles off",
+    "Legendas desligadas",
+    "Subtítulos desactivados"
+  ],
+  "@sync.failed": [
+    "Sync failed: ",
+    "Falha na sincronia: ",
+    "Error de sincronización: "
+  ],
+  "@sync.now": [
+    "Sync now",
+    "Sincronizar agora",
+    "Sincronizar ahora"
+  ],
+  "@test.streams": [
+    "Test streams",
+    "Testar streams",
+    "Probar flujos"
+  ],
+  "@testing.every.scraper.can.take.30s": [
+    "Testing every scraper (can take ~30s)…",
+    "Testando todos os extractors (pode levar ~30s)…",
+    "Probando todos los extractores (puede tardar ~30s)…"
+  ],
+  "@that.source.did.not.play.trying.the.next.one": [
+    "That source did not play — trying the next one",
+    "Essa fonte não tocou — tentando a próxima",
+    "Esa fuente no se reprodujo — probando la siguiente"
+  ],
+  "@the.address.must.start.with.http.s.and.contain.imdb.or.tmdb": [
+    "The address must start with http(s):// and contain {imdb} or {tmdb}",
+    "O endereço deve começar com http(s):// e conter {imdb} ou {tmdb}",
+    "La dirección debe empezar por http(s):// y contener {imdb} o {tmdb}"
+  ],
+  "@the.code.expired.go.back.and.try.again": [
+    "The code expired. Go back and try again.",
+    "O código expirou. Volte e tente de novo.",
+    "El código ha caducado. Vuelve e inténtalo de nuevo."
+  ],
+  "@the.code.expired.try.again": [
+    "The code expired — try again",
+    "O código expirou — tente de novo",
+    "El código ha caducado — inténtalo de nuevo"
+  ],
+  "@the.custom.player.needs.a.tmdb.id.this.title.does.not.have.using.anoth": [
+    "The custom player needs a TMDB id this title does not have — using another source",
+    "O player personalizado precisa de um id do TMDB que este título não tem — usando outra fonte",
+    "El reproductor personalizado necesita un id de TMDB que este título no tiene — usando otra fuente"
+  ],
+  "@the.player.has.not.reported.its.position.yet.try.again.in.a.moment": [
+    "The player has not reported its position yet — try again in a moment",
+    "O player ainda não informou a posição — tente de novo em instantes",
+    "El reproductor aún no ha informado de la posición — inténtalo en un momento"
+  ],
+  "@the.player.has.not.started.press.down.for.controls.up.for.source.back.": [
+    "The player has not started — press Down for controls, Up for Source, Back to exit",
+    "O player não começou — pressione Para baixo para controles, Para cima para Fonte, Voltar para sair",
+    "El reproductor no ha arrancado — pulsa Abajo para los controles, Arriba para Fuente, Atrás para salir"
+  ],
+  "@this.channel.has.one.quality": [
+    "This channel has one quality",
+    "Este canal tem uma única qualidade",
+    "Este canal tiene una sola calidad"
+  ],
+  "@this.source.has.a.single.quality": [
+    "This source has a single quality",
+    "Essa fonte tem uma única qualidade",
+    "Esta fuente tiene una sola calidad"
+  ],
+  "@tips.hidden.turn.them.back.on.in.settings": [
+    "Tips hidden — turn them back on in Settings",
+    "Dicas ocultas — ligue de novo em Configurações",
+    "Consejos ocultos — vuelve a activarlos en Ajustes"
+  ],
+  "@use.left.right.to.seek.10s": [
+    "Use Left / Right to seek 10s",
+    "Use Esquerda / Direita para avançar 10s",
+    "Usa Izquierda / Derecha para avanzar 10s"
+  ],
+  "@use.players.cc": [
+    "Use player\\'s CC",
+    "Use o CC do player",
+    "Usa los subtítulos del reproductor"
+  ],
+  "@v.accent.cyan": [
+    "Cyan",
+    "Ciano",
+    "Cian"
+  ],
+  "@v.accent.green": [
+    "Green",
+    "Verde",
+    "Verde"
+  ],
+  "@v.accent.orange": [
+    "Orange",
+    "Laranja",
+    "Naranja"
+  ],
+  "@v.accent.pink": [
+    "Pink",
+    "Rosa",
+    "Rosa"
+  ],
+  "@v.accent.violet": [
+    "Violet",
+    "Violeta",
+    "Violeta"
+  ],
+  "@v.audio.dub": [
+    "English (dub)",
+    "Inglês (dublado)",
+    "Inglés (doblaje)"
+  ],
+  "@v.audio.ptbr": [
+    "Português (Brasil)",
+    "Português (Brasil)",
+    "Portugués (Brasil)"
+  ],
+  "@v.audio.sub": [
+    "Japanese (sub)",
+    "Japonês (legendado)",
+    "Japonés (subtítulos)"
+  ],
+  "@v.engine.auto": [
+    "Auto (AVPlay on Tizen 4)",
+    "Auto (AVPlay na Tizen 4)",
+    "Auto (AVPlay en Tizen 4)"
+  ],
+  "@v.engine.avplay": [
+    "Samsung AVPlay",
+    "Samsung AVPlay",
+    "Samsung AVPlay"
+  ],
+  "@v.engine.html5": [
+    "Standard HTML5",
+    "HTML5 padrão",
+    "HTML5 estándar"
+  ],
+  "@v.q.1080": [
+    "1080p",
+    "1080p",
+    "1080p"
+  ],
+  "@v.q.2160": [
+    "4K",
+    "4K",
+    "4K"
+  ],
+  "@v.q.480": [
+    "480p",
+    "480p",
+    "480p"
+  ],
+  "@v.q.720": [
+    "720p",
+    "720p",
+    "720p"
+  ],
+  "@v.q.auto": [
+    "Auto",
+    "Auto",
+    "Auto"
+  ],
+  "@w.auto": [
+    "Auto",
+    "Auto",
+    "Auto"
+  ],
+  "@w.best": [
+    "best available",
+    "melhor disponível",
+    "mejor disponible"
+  ],
+  "@w.cancel": [
+    "Cancel",
+    "Cancelar",
+    "Cancelar"
+  ],
+  "@w.hide": [
+    "Hide",
+    "Ocultar",
+    "Ocultar"
+  ],
+  "@w.nothing": [
+    "Nothing selected",
+    "Nada selecionado",
+    "Nada seleccionado"
+  ],
+  "@w.off": [
+    "Off",
+    "Desligado",
+    "No"
+  ],
+  "@w.on": [
+    "On",
+    "Ligado",
+    "Sí"
+  ],
+  "@w.rotate": [
+    "Rotate",
+    "Girar",
+    "Girar"
+  ],
+  "@w.saved": [
+    "Saved",
+    "Salvo",
+    "Guardado"
+  ],
+  "@w.show": [
+    "Show",
+    "Mostrar",
+    "Mostrar"
+  ],
+  "@waiting.for.you.to.sign.in": [
+    "Waiting for you to sign in.",
+    "Esperando você entrar.",
+    "Esperando a que inicies sesión."
+  ],
+  "@xtream.playlists.find.their.guide.automatically": [
+    "Xtream playlists find their guide automatically",
+    "Playlists Xtream encontram o guia automaticamente",
+    "Las listas Xtream encuentran su guía automáticamente"
+  ],
+  " eps": [
+    " eps",
+    " eps"
+  ],
+  " · OpenSubtitles #": [
+    " · OpenSubtitles #",
+    " · OpenSubtitles #"
+  ],
+  "(AniList)": [
+    "(AniList)",
+    "(AniList)"
+  ],
+  "(press Back to return)": [
+    "(pressione Voltar para voltar)",
+    "(pulsa Atrás para volver)"
+  ],
+  ". Episodes you finish here update your AniList progress.": [
+    ". Os episódios que você terminar aqui atualizam seu progresso no AniList.",
+    ". Los episodios que termines aquí actualizan tu progreso en AniList."
+  ],
+  "Add-on removed": [
+    "Add-on removido",
+    "Complemento eliminado"
+  ],
+  "Add-on saved — movies and shows now play in our own player": [
+    "Add-on salvo — filmes e séries agora tocam no nosso player",
+    "Complemento guardado — las películas y series ahora se reproducen en nuestro reproductor"
+  ],
+  "Add-on: ": [
+    "Add-on: ",
+    "Complemento: "
+  ],
+  "All channels": [
+    "Todos os canais",
+    "Todos los canales"
+  ],
+  "AniList is busy — retrying in ": [
+    "AniList está ocupado — tentando de novo em ",
+    "AniList está ocupado — reintentando en "
+  ],
+  "AniList linked": [
+    "AniList vinculado",
+    "AniList vinculado"
+  ],
+  "AniList refreshed": [
+    "AniList atualizado",
+    "AniList actualizado"
+  ],
+  "AniList unlinked": [
+    "AniList desvinculado",
+    "AniList desvinculado"
+  ],
+  "AniList updated: EP ": [
+    "AniList atualizado: EP ",
+    "AniList actualizado: EP "
+  ],
+  "Auto (up to 4K)": [
+    "Auto (até 4K)",
+    "Auto (hasta 4K)"
+  ],
+  "Auto-update: ": [
+    "Atualização automática: ",
+    "Actualización automática: "
+  ],
+  "Blocked a popup ad from ": [
+    "Bloqueei um anúncio em popup de ",
+    "Bloqueé un anuncio emergente de "
+  ],
+  "Clear all history": [
+    "Limpar todo o histórico",
+    "Borrar todo el historial"
+  ],
+  "Could not load that subtitle": [
+    "Não consegui carregar essa legenda",
+    "No se pudo cargar ese subtítulo"
+  ],
+  "Could not load the episode list: ": [
+    "Não consegui carregar a lista de episódios: ",
+    "No se pudo cargar la lista de episodios: "
+  ],
+  "Could not update: ": [
+    "Não consegui atualizar: ",
+    "No se pudo actualizar: "
+  ],
+  "Create account": [
+    "Criar conta",
+    "Crear cuenta"
+  ],
+  "Currently using: ": [
+    "Usando atualmente: ",
+    "Usando ahora: "
+  ],
+  "Custom player removed": [
+    "Player personalizado removido",
+    "Reproductor personalizado eliminado"
+  ],
+  "Custom player saved — pick it under Source on a movie page": [
+    "Player personalizado salvo — escolha em Fonte na página de um filme",
+    "Reproductor personalizado guardado — elígelo en Fuente en la página de una película"
+  ],
+  "Enter the add-on address first (it starts with https://)": [
+    "Informe primeiro o endereço do add-on (começa com https://)",
+    "Introduce primero la dirección del complemento (empieza por https://)"
+  ],
+  "Enter the add-on address, for example https://example.com/manifest.json": [
+    "Informe o endereço do add-on, por exemplo https://example.com/manifest.json",
+    "Introduce la dirección del complemento, por ejemplo https://example.com/manifest.json"
+  ],
+  "Episode finished": [
+    "Episódio finalizado",
+    "Episodio finalizado"
+  ],
+  "Episodes": [
+    "Episódios",
+    "Episodios"
+  ],
+  "Fetching OpenSubtitles…": [
+    "Buscando no OpenSubtitles…",
+    "Buscando en OpenSubtitles…"
+  ],
+  "History cleared": [
+    "Histórico limpo",
+    "Historial borrado"
+  ],
+  "Link AniList": [
+    "Vincular AniList",
+    "Vincular AniList"
+  ],
+  "Linked to AniList as ": [
+    "Vinculado ao AniList como ",
+    "Vinculado a AniList como "
+  ],
+  "Lite mode ": [
+    "Modo leve ",
+    "Modo ligero "
+  ],
+  "Loading episodes…": [
+    "Carregando episódios…",
+    "Cargando episodios…"
+  ],
+  "Mbps link": [
+    "Mbps de link",
+    "Mbps de enlace"
+  ],
+  "Mbps stream": [
+    "Mbps de stream",
+    "Mbps de flujo"
+  ],
+  "More Info": [
+    "Mais informações",
+    "Más información"
+  ],
+  "No English dub for this episode — using Japanese audio": [
+    "Sem dublagem em inglês para este episódio — usando áudio em japonês",
+    "Sin doblaje en inglés para este episodio — usando el audio en japonés"
+  ],
+  "No channel ": [
+    "Nenhum canal ",
+    "Ningún canal "
+  ],
+  "No episodes listed for this show yet.": [
+    "Ainda não há episódios listados para esta série.",
+    "Todavía no hay episodios listados para esta serie."
+  ],
+  "No other audio tracks": [
+    "Nenhuma outra trilha de áudio",
+    "No hay otras pistas de audio"
+  ],
+  "No previous channel yet": [
+    "Ainda sem canal anterior",
+    "Todavía no hay un canal anterior"
+  ],
+  "Nothing watched yet.": [
+    "Você ainda não assistiu a nada.",
+    "Todavía no has visto nada."
+  ],
+  "OpenSubtitles auto-aligned (": [
+    "OpenSubtitles alinhado automaticamente (",
+    "OpenSubtitles alineado automáticamente ("
+  ],
+  "PIN removed": [
+    "PIN removido",
+    "PIN eliminado"
+  ],
+  "PIN set": [
+    "PIN definido",
+    "PIN definido"
+  ],
+  "Player not responding? Press Up, then Source, to try another player": [
+    "O player não respondeu? Pressione Para cima e depois Fonte para tentar outro player",
+    "¿El reproductor no responde? Pulsa Arriba y luego Fuente para probar otro reproductor"
+  ],
+  "Player selected — press Back to exit": [
+    "Player selecionado — pressione Voltar para sair",
+    "Reproductor seleccionado — pulsa Atrás para salir"
+  ],
+  "Position: ": [
+    "Posição: ",
+    "Posición: "
+  ],
+  "Quality: ": [
+    "Qualidade: ",
+    "Calidad: "
+  ],
+  "Recently watched": [
+    "Assistido recentemente",
+    "Visto recientemente"
+  ],
+  "Refresh": [
+    "Atualizar",
+    "Actualizar"
+  ],
+  "Refreshing the link…": [
+    "Atualizando o link…",
+    "Actualizando el enlace…"
+  ],
+  "Refreshing…": [
+    "Atualizando…",
+    "Actualizando…"
+  ],
+  "Removed from Continue Watching": [
+    "Removido de Continue Assistindo",
+    "Eliminado de Continuar viendo"
+  ],
+  "Removed from history": [
+    "Removido do histórico",
+    "Eliminado del historial"
+  ],
+  "Reset to default": [
+    "Restaurar padrão",
+    "Restaurar valores por defecto"
+  ],
+  "Search failed: ": [
+    "A busca falhou: ",
+    "La búsqueda falló: "
+  ],
+  "Searching…": [
+    "Buscando…",
+    "Buscando…"
+  ],
+  "Seasons & episodes": [
+    "Temporadas e episódios",
+    "Temporadas y episodios"
+  ],
+  "Settings reset (playlists, favorites and progress are kept)": [
+    "Configurações restauradas (playlists, favoritos e progresso são mantidos)",
+    "Ajustes restaurados (se conservan las listas, favoritos y progreso)"
+  ],
+  "Sign in": [
+    "Entrar",
+    "Iniciar sesión"
+  ],
+  "Sign out": [
+    "Sair da conta",
+    "Cerrar sesión"
+  ],
+  "Signed out": [
+    "Saiu da conta",
+    "Sesión cerrada"
+  ],
+  "Single stream": [
+    "Stream único",
+    "Flujo único"
+  ],
+  "Size: ": [
+    "Tamanho: ",
+    "Tamaño: "
+  ],
+  "Skip Intro": [
+    "Pular abertura",
+    "Saltar intro"
+  ],
+  "Skip Outro": [
+    "Pular encerramento",
+    "Saltar outro"
+  ],
+  "Sleep timer: goodbye": [
+    "Timer de sono: tchau",
+    "Temporizador de sueño: adiós"
+  ],
+  "Slow connection — switching route": [
+    "Conexão lenta — trocando de rota",
+    "Conexión lenta — cambiando de ruta"
+  ],
+  "Slow source — switching route": [
+    "Fonte lenta — trocando de rota",
+    "Fuente lenta — cambiando de ruta"
+  ],
+  "Sort: ": [
+    "Ordenar: ",
+    "Ordenar: "
+  ],
+  "Sorted: ": [
+    "Ordenado: ",
+    "Ordenado: "
+  ],
+  "Source: ": [
+    "Fonte: ",
+    "Fuente: "
+  ],
+  "Subscription valid until ": [
+    "Assinatura válida até ",
+    "Suscripción válida hasta "
+  ],
+  "Subtitle file": [
+    "Arquivo de legenda",
+    "Archivo de subtítulos"
+  ],
+  "Subtitle position": [
+    "Posição da legenda",
+    "Posición de los subtítulos"
+  ],
+  "Subtitle position: ": [
+    "Posição da legenda: ",
+    "Posición de los subtítulos: "
+  ],
+  "Subtitle sync": [
+    "Sincronia da legenda",
+    "Sincronización de subtítulos"
+  ],
+  "Subtitle sync ": [
+    "Sincronia da legenda ",
+    "Sincronización de subtítulos "
+  ],
+  "Subtitles off": [
+    "Legendas desligadas",
+    "Subtítulos desactivados"
+  ],
+  "Sync failed: ": [
+    "Falha na sincronia: ",
+    "Error de sincronización: "
+  ],
+  "Sync now": [
+    "Sincronizar agora",
+    "Sincronizar ahora"
+  ],
+  "Test streams": [
+    "Testar streams",
+    "Probar flujos"
+  ],
+  "Testing every scraper (can take ~30s)…": [
+    "Testando todos os extractors (pode levar ~30s)…",
+    "Probando todos los extractores (puede tardar ~30s)…"
+  ],
+  "That source did not play — trying the next one": [
+    "Essa fonte não tocou — tentando a próxima",
+    "Esa fuente no se reprodujo — probando la siguiente"
+  ],
+  "The address must start with http(s):// and contain {imdb} or {tmdb}": [
+    "O endereço deve começar com http(s):// e conter {imdb} ou {tmdb}",
+    "La dirección debe empezar por http(s):// y contener {imdb} o {tmdb}"
+  ],
+  "The code expired — try again": [
+    "O código expirou — tente de novo",
+    "El código ha caducado — inténtalo de nuevo"
+  ],
+  "The code expired. Go back and try again.": [
+    "O código expirou. Volte e tente de novo.",
+    "El código ha caducado. Vuelve e inténtalo de nuevo."
+  ],
+  "The custom player needs a TMDB id this title does not have — using another source": [
+    "O player personalizado precisa de um id do TMDB que este título não tem — usando outra fonte",
+    "El reproductor personalizado necesita un id de TMDB que este título no tiene — usando otra fuente"
+  ],
+  "The player has not reported its position yet — try again in a moment": [
+    "O player ainda não informou a posição — tente de novo em instantes",
+    "El reproductor aún no ha informado de la posición — inténtalo en un momento"
+  ],
+  "The player has not started — press Down for controls, Up for Source, Back to exit": [
+    "O player não começou — pressione Para baixo para controles, Para cima para Fonte, Voltar para sair",
+    "El reproductor no ha arrancado — pulsa Abajo para los controles, Arriba para Fuente, Atrás para salir"
+  ],
+  "This channel has one quality": [
+    "Este canal tem uma única qualidade",
+    "Este canal tiene una sola calidad"
+  ],
+  "This source has a single quality": [
+    "Essa fonte tem uma única qualidade",
+    "Esta fuente tiene una sola calidad"
+  ],
+  "Tips hidden — turn them back on in Settings": [
+    "Dicas ocultas — ligue de novo em Configurações",
+    "Consejos ocultos — vuelve a activarlos en Ajustes"
+  ],
+  "Use Left / Right to seek 10s": [
+    "Use Esquerda / Direita para avançar 10s",
+    "Usa Izquierda / Derecha para avanzar 10s"
+  ],
+  "Use player's CC": [
+    "Use o CC do player",
+    "Usa los subtítulos del reproductor"
+  ],
+  "Waiting for you to sign in.": [
+    "Esperando você entrar.",
+    "Esperando a que inicies sesión."
+  ],
+  "Xtream playlists find their guide automatically": [
+    "Playlists Xtream encontram o guia automaticamente",
+    "Las listas Xtream encuentran su guía automáticamente"
+  ],
+  "channel": [
+    "canal",
+    "canal"
+  ],
+  "channels": [
+    "canais",
+    "canales"
+  ],
+  "channels loaded in ": [
+    "canais carregados em ",
+    "canales cargados en "
+  ],
+  "days ago": [
+    "dias atrás",
+    "días atrás"
+  ],
+  "dropped": [
+    "o caiu",
+    "se cayó"
+  ],
+  "h ago": [
+    "h atrás",
+    "h atrás"
+  ],
+  "has its own subtitle button inside the player": [
+    "tem o próprio botão de legenda dentro do player",
+    "tiene su propio botón de subtítulos dentro del reproductor"
+  ],
+  "in use": [
+    "em uso",
+    "en uso"
+  ],
+  "is not following remote commands — press OK to use its own controls, or pick another source in ⚙ Settings": [
+    "não está seguindo os comandos do controle — pressione OK para usar os controles dele, ou escolha outra fonte em ⚙ Configurações",
+    "no sigue los comandos del mando — pulsa OK para usar sus propios controles, o elige otra fuente en ⚙ Ajustes"
+  ],
+  "lines": [
+    "linhas",
+    "líneas"
+  ],
+  "min ago": [
+    "min atrás",
+    "min atrás"
+  ],
+  "picks quality automatically": [
+    "escolhe a qualidade automaticamente",
+    "elige la calidad automáticamente"
+  ],
+  "player selected — use its own controls; press Back to leave": [
+    "player selecionado — use os controles dele; pressione Voltar para sair",
+    "reproductor seleccionado — usa sus propios controles; pulsa Atrás para salir"
+  ],
+  "skipped": [
+    "pulado",
+    "omitido"
+  ],
+  "· plays in our own player · works on every TV": [
+    "· toca no nosso player · funciona em qualquer TV",
+    "· se reproduce en nuestro reproductor · funciona en cualquier TV"
+  ],
+  "☾ ": [
+    "☾ ",
+    "☾ "
+  ],
+  "⚙ Settings": [
+    "⚙ Configurações",
+    "⚙ Ajustes"
+  ],
+  "⚠ Ads": [
+    "⚠ Ads",
+    "⚠ Ads"
+  ],
+  "✕ Remove from Continue Watching": [
+    "✕ Remover de Continue Assistindo",
+    "✕ Quitar de Continuar viendo"
+  ],
+  "⟳ Refresh": [
+    "⟳ Atualizar",
+    "⟳ Actualizar"
+  ],
+  "@n.title": [
+    "Welcome to B1XtreamPlayer",
+    "Bem-vindo ao B1XtreamPlayer",
+    "Bienvenido a B1XtreamPlayer"
+  ],
+  "@n.sub": [
+    "Quick controls — everything below also works with the mouse / Magic Remote.",
+    "Controles rápidos — tudo abaixo também funciona com o mouse / Magic Remote.",
+    "Controles rápidos — todo lo de abajo también funciona con el ratón / Magic Remote."
+  ],
+  "@n.remote": [
+    "Remote",
+    "Controle",
+    "Mando"
+  ],
+  "@n.remoteD": [
+    "◄ ► ▲ ▼ move · <b>OK</b> select / play · <b>Return</b> back",
+    "◄ ► ▲ ▼ mover · <b>OK</b> seleciona / toca · <b>Voltar</b> sai",
+    "◄ ► ▲ ▼ mover · <b>OK</b> selecciona / reproduce · <b>Atrás</b> sale"
+  ],
+  "@n.player": [
+    "In the player",
+    "No player",
+    "En el reproductor"
+  ],
+  "@n.playerD": [
+    "<b>▲ Up</b> opens Settings: Quality, Audio (Japanese / English dub / Portuguese), Subtitles (English, others) + sync, Speed, Source",
+    "<b>▲ Para cima</b> abre Configurações: Qualidade, Áudio (japonês / dublado em inglês / português), Legendas (inglês, outras) + sincronia, Velocidade, Fonte",
+    "<b>▲ Arriba</b> abre Ajustes: Calidad, Audio (japonés / doblaje en inglés / portugués), Subtítulos (inglés, otros) + sincronización, Velocidad, Fuente"
+  ],
+  "@n.seek": [
+    "Seek & skip",
+    "Avançar e pular",
+    "Avanzar y saltar"
+  ],
+  "@n.seekD": [
+    "◄ ► jump 10s · <b>OK</b> pause · ▼ show controls · <b>Skip Intro</b> button appears automatically",
+    "◄ ► pula 10s · <b>OK</b> pausa · ▼ mostra os controles · o botão <b>Pular abertura</b> aparece sozinho",
+    "◄ ► avanza 10s · <b>OK</b> pausa · ▼ muestra los controles · el botón <b>Saltar intro</b> aparece solo"
+  ],
+  "@n.colour": [
+    "Colour keys",
+    "Teclas de cor",
+    "Teclas de color"
+  ],
+  "@n.colourD": [
+    "<b>Red</b> settings (or remove a Continue Watching card) · <b>Green</b> subtitles on/off",
+    "<b>Vermelho</b> configurações (ou remove um card de Continue Assistindo) · <b>Verde</b> legenda liga/desliga",
+    "<b>Rojo</b> ajustes (o quita una tarjeta de Continuar viendo) · <b>Verde</b> subtítulos on/off"
+  ],
+  "@n.laptop": [
+    "Laptop",
+    "Notebook",
+    "Portátil"
+  ],
+  "@n.laptopD": [
+    "Space pause · ←/→ 10s · <b>Q</b> or <b>S</b> settings · <b>C</b> subtitles · <b>F</b> fullscreen · <b>/</b> search",
+    "Espaço pausa · ←/→ 10s · <b>Q</b> ou <b>S</b> configurações · <b>C</b> legendas · <b>F</b> tela cheia · <b>/</b> buscar",
+    "Espacio pausa · ←/→ 10s · <b>Q</b> o <b>S</b> ajustes · <b>C</b> subtítulos · <b>F</b> pantalla completa · <b>/</b> buscar"
+  ],
+  "@n.movies": [
+    "Movies & TV",
+    "Filmes e séries",
+    "Películas y series"
+  ],
+  "@n.moviesD": [
+    "Pick <b>Source</b> and <b>Quality</b> on the movie or show page before pressing Play",
+    "Escolha <b>Fonte</b> e <b>Qualidade</b> na página do filme ou da série antes de tocar em Play",
+    "Elige <b>Fuente</b> y <b>Calidad</b> en la página de la película o serie antes de pulsar Reproducir"
+  ],
+  "@n.gotit": [
+    "Got it",
+    "Entendi",
+    "Entendido"
+  ],
+  "@n.never": [
+    "Don't show again",
+    "Não mostrar de novo",
+    "No mostrar más"
+  ],
+  "@n.liteOn": [
+    "✓ Lite mode: On",
+    "✓ Modo leve: Ligado",
+    "✓ Modo ligero: Sí"
+  ],
+  "@n.liteOff": [
+    "✕ Lite mode: Off",
+    "✕ Modo leve: Desligado",
+    "✕ Modo ligero: No"
+  ],
+  "@n.tipsOn": [
+    "✔ Startup tips: On",
+    "✔ Dicas iniciais: Ligadas",
+    "✔ Consejos iniciales: activados"
+  ],
+  "@n.tipsOff": [
+    "✕ Startup tips: Off",
+    "✕ Dicas iniciais: Desligadas",
+    "✕ Consejos iniciales: desactivados"
+  ],
+  "@n.resetall": [
+    "Reset all settings",
+    "Restaurar todas as configurações",
+    "Restaurar todos los ajustes"
+  ]
 }

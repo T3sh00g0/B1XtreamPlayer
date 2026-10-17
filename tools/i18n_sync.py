@@ -18,7 +18,12 @@ APP = ['public/main.js', 'public/live.js', 'public/iptv.js']
 CHECK = '--check' in sys.argv
 
 def slug(text):
-    """A dictionary key derived from the English, so key and text cannot disagree."""
+    """A dictionary key derived from the English, so key and text cannot disagree.
+
+    Long sentences slug into unreadable keys, so a JSON key may start with '@' to name the entry itself: the
+    value is then [english, portuguese, spanish] instead of [portuguese, spanish]. Used by the welcome box,
+    whose strings are whole sentences but need short stable ids like n.title."""
+    if text.startswith('@'): return text[1:]
     s = text.lower()
     s = re.sub(r"['‘’]", '', s)                       # Add-on's / player’s -> addons
     s = re.sub(r'[^a-z0-9]+', '.', s).strip('.')
@@ -30,30 +35,43 @@ def js_str(s):
 by_slug = {}
 for en in STRINGS: by_slug.setdefault(slug(en), []).append(en)
 # "Subtitle position" and "Subtitle position: " slug to the same key: break the tie with a hash of the text
-# so the key stays derived from the English and the choice comes out the same on every run
-keys = {}                                              # dictionary key -> English text
+# so the key stays derived from the English and the choice comes out the same on every run.
+# PAIRS is the single answer to "which key does this JSON entry become", used for both the merge and the values,
+# because resolving it twice gave the merge hashed keys and the values un-hashed ones.
+PAIRS = []                                             # [(dictionary key, JSON entry name)]
 for sl, ens in by_slug.items():
-    if len(ens) == 1: keys[sl] = ens[0]
+    if len(ens) == 1: PAIRS.append((sl, ens[0]))
     else:
-        for en in ens: keys[sl + '.' + hashlib.sha1(en.encode('utf-8')).hexdigest()[:4]] = en
+        for en in ens: PAIRS.append((sl + '.' + hashlib.sha1(en.encode('utf-8')).hexdigest()[:4], en))
+keys = dict(PAIRS)
 
-# ---- 1. merge the dictionary in public/i18n.js -----------------------------------------------
+# values[lang][key] -> text, resolved once so the merge loop stays readable
+values = {'en': {}, 'pt': {}, 'es': {}}
+for k, name in PAIRS:
+    src = STRINGS[name]
+    if name.startswith('@'): values['en'][k], values['pt'][k], values['es'][k] = src[0], src[1], src[2]
+    else: values['en'][k], values['pt'][k], values['es'][k] = name, src[0], src[1]
+
+# ---- 1. rebuild the dictionary in public/i18n.js ----------------------------------------------
+# The block is REGENERATED from the JSON rather than edited in place. Diffing it meant parsing entry by
+# entry, and the dictionary puts several entries on one line ('set.lang': ..., 'set.engine': ...), which a
+# line-anchored match silently skipped. Regenerating makes the JSON the single source of truth: a key that
+# leaves the JSON leaves the dictionary, and a stale entry cannot survive.
+# tools/i18n_seed.py moved the hand-written half of the dictionary into the JSON, so nothing is lost here.
 ip = os.path.join(root, 'public/i18n.js')
 i18n = open(ip, encoding='utf-8').read()
-added = missing = 0
-for var, idx in (('EN', None), ('PT', 0), ('ES', 1)):
+missing = 0
+for var, lang in (('EN', 'en'), ('PT', 'pt'), ('ES', 'es')):
     head = 'var %s = {' % var
     start = i18n.index(head) + len(head)
     end = i18n.index('\n  };', start)
-    block = i18n[start:end]
-    for k, en in keys.items():
-        if "'%s':" % k in block: continue
-        val = en if idx is None else STRINGS[en][idx]
-        if not val.strip(): missing += 1; continue
-        block += "\n    %s: %s," % (js_str(k), js_str(val))
-        added += 1
-    i18n = i18n[:start] + block + i18n[end:]
-if not CHECK and added: open(ip, 'w', encoding='utf-8').write(i18n)
+    lines = []
+    for k in sorted(keys):
+        v = values[lang][k]
+        if not str(v).strip(): missing += 1; continue
+        lines.append('    %s: %s,' % (js_str(k), js_str(v)))
+    i18n = i18n[:start] + '\n' + '\n'.join(lines) + i18n[end:]
+open(ip, 'w', encoding='utf-8').write(i18n)
 
 # ---- 2. replace the literals in the app -------------------------------------------------------
 # a string we can safely swap: no markup and no concatenation artefacts. Apostrophes are fine as long as we look
@@ -86,7 +104,7 @@ for rel in APP:
     for en in keys.values():
         if not safe(en) and any(l in src for l in lits(en)): skipped.append('%s  %s' % (rel, en[:70]))
 
-print('dictionary: %d entries merged into %s' % (added, 'i18n.js' if not CHECK else 'i18n.js (check only)'))
+print('dictionary: %d entries in %s' % (len(keys), 'i18n.js'))
 print('replaced:   %s' % (', '.join(done) or 'nothing (already done?)'))
 if missing: print('WARNING: %d empty translations' % missing)
 if skipped:

@@ -1,0 +1,53 @@
+"""One-off fix: give the welcome-box entries real English text.
+
+The batch that added the welcome box wrote the key name into i18n_strings.json where the English text goes
+("n.remoteD": [...]), so the English value ended up as the literal string "n.remoteD" and an English TV rendered
+those names in the welcome box. Portuguese and Spanish had been written correctly, which is why it only showed
+up on a device set to English. tools/i18n_seed.py carried the broken values into the JSON when it migrated the
+hand-written half of the dictionary.
+
+Run:  python tools/i18n_fix_english.py
+"""
+import io, json, os, sys
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+jp = os.path.join(root, 'tools/i18n_strings.json')
+d = json.load(io.open(jp, encoding='utf-8'))
+
+# full [english, portuguese, spanish] for the welcome box: this file is the authority for these 21 strings
+STRINGS = {
+    'n.title': ['Welcome to B1XtreamPlayer', 'Bem-vindo ao B1XtreamPlayer', 'Bienvenido a B1XtreamPlayer'],
+    'n.sub': ['Quick controls — everything below also works with the mouse / Magic Remote.', 'Controles rápidos — tudo abaixo também funciona com o mouse / Magic Remote.', 'Controles rápidos — todo lo de abajo también funciona con el ratón / Magic Remote.'],
+    'n.remote': ['Remote', 'Controle', 'Mando'],
+    'n.remoteD': ['◄ ► ▲ ▼ move · <b>OK</b> select / play · <b>Return</b> back', '◄ ► ▲ ▼ mover · <b>OK</b> seleciona / toca · <b>Voltar</b> sai', '◄ ► ▲ ▼ mover · <b>OK</b> selecciona / reproduce · <b>Atrás</b> sale'],
+    'n.player': ['In the player', 'No player', 'En el reproductor'],
+    'n.playerD': ['<b>▲ Up</b> opens Settings: Quality, Audio (Japanese / English dub / Portuguese), Subtitles (English, others) + sync, Speed, Source', '<b>▲ Para cima</b> abre Configurações: Qualidade, Áudio (japonês / dublado em inglês / português), Legendas (inglês, outras) + sincronia, Velocidade, Fonte', '<b>▲ Arriba</b> abre Ajustes: Calidad, Audio (japonés / doblaje en inglés / portugués), Subtítulos (inglés, otros) + sincronización, Velocidad, Fuente'],
+    'n.seek': ['Seek & skip', 'Avançar e pular', 'Avanzar y saltar'],
+    'n.seekD': ['◄ ► jump 10s · <b>OK</b> pause · ▼ show controls · <b>Skip Intro</b> button appears automatically', '◄ ► pula 10s · <b>OK</b> pausa · ▼ mostra os controles · o botão <b>Pular abertura</b> aparece sozinho', '◄ ► avanza 10s · <b>OK</b> pausa · ▼ muestra los controles · el botón <b>Saltar intro</b> aparece solo'],
+    'n.colour': ['Colour keys', 'Teclas de cor', 'Teclas de color'],
+    'n.colourD': ['<b>Red</b> settings (or remove a Continue Watching card) · <b>Green</b> subtitles on/off', '<b>Vermelho</b> configurações (ou remove um card de Continue Assistindo) · <b>Verde</b> legenda liga/desliga', '<b>Rojo</b> ajustes (o quita una tarjeta de Continuar viendo) · <b>Verde</b> subtítulos on/off'],
+    'n.laptop': ['Laptop', 'Notebook', 'Portátil'],
+    'n.laptopD': ['Space pause · ←/→ 10s · <b>Q</b> or <b>S</b> settings · <b>C</b> subtitles · <b>F</b> fullscreen · <b>/</b> search', 'Espaço pausa · ←/→ 10s · <b>Q</b> ou <b>S</b> configurações · <b>C</b> legendas · <b>F</b> tela cheia · <b>/</b> buscar', 'Espacio pausa · ←/→ 10s · <b>Q</b> o <b>S</b> ajustes · <b>C</b> subtítulos · <b>F</b> pantalla completa · <b>/</b> buscar'],
+    'n.movies': ['Movies & TV', 'Filmes e séries', 'Películas y series'],
+    'n.moviesD': ['Pick <b>Source</b> and <b>Quality</b> on the movie or show page before pressing Play', 'Escolha <b>Fonte</b> e <b>Qualidade</b> na página do filme ou da série antes de tocar em Play', 'Elige <b>Fuente</b> y <b>Calidad</b> en la página de la película o serie antes de pulsar Reproducir'],
+    'n.gotit': ['Got it', 'Entendi', 'Entendido'],
+    'n.never': ["Don't show again", 'Não mostrar de novo', 'No mostrar más'],
+    'n.liteOn': ['✓ Lite mode: On', '✓ Modo leve: Ligado', '✓ Modo ligero: Sí'],
+    'n.liteOff': ['✕ Lite mode: Off', '✕ Modo leve: Desligado', '✕ Modo ligero: No'],
+    'n.tipsOn': ['✔ Startup tips: On', '✔ Dicas iniciais: Ligadas', '✔ Consejos iniciales: activados'],
+    'n.tipsOff': ['✕ Startup tips: Off', '✕ Dicas iniciais: Desligadas', '✕ Consejos iniciales: desactivados'],
+    'n.resetall': ['Reset all settings', 'Restaurar todas as configurações', 'Restaurar todos los ajustes'],
+}
+
+fixed, dropped = 0, []
+for k, triple in STRINGS.items():
+    d['@' + k] = triple                                   # explicit key, so the key stays n.title, not n.title
+    fixed += 1
+    if k in d: dropped.append(k)                           # the broken derived-key form, removed below
+for k in dropped: d.pop(k, None)
+
+with io.open(jp, 'w', encoding='utf-8') as fh:
+    json.dump(d, fh, ensure_ascii=False, indent=2)
+    fh.write('\n')
+print('rewrote %d welcome-box entries as explicit keys with real English' % fixed)

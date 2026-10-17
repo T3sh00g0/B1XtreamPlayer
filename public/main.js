@@ -1931,12 +1931,12 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     return true;
   }
 
-  // ----- first-run notice (controls) with "Don't show again" -----
+  // ----- first-run notice (controls) with T('dont.show.again') -----
   // The welcome box is static markup in index.html; the text lives in the dictionary like everything else.
   // Descriptions are set as HTML on purpose: they keep the bold key names in the middle of the sentence.
   function paintNotice() {
-    var set = { ntTitle: 'n.title', ntSub: 'n.sub', ntRemote: 'n.remote', ntPlayer: 'n.player', ntSeek: 'n.seek',
-                ntColour: 'n.colour', ntLaptop: 'n.laptop', ntMovies: 'n.movies', noticeOk: 'n.gotit', noticeNever: 'n.never' };
+    var set = { ntTitle: T(T('n.title')), ntSub: T(T('n.sub')), ntRemote: T(T('n.remote')), ntPlayer: T(T('n.player')), ntSeek: T(T('n.seek')),
+                ntColour: T(T('n.colour')), ntLaptop: T(T('n.laptop')), ntMovies: T(T('n.movies')), noticeOk: T(T('n.gotit')), noticeNever: T(T('n.never')) };
     for (var id in set) { var e = $(id); if (e) e.textContent = T(set[id]); }
     var desc = { ntRemoteD: 'n.remoted', ntPlayerD: 'n.playerd', ntSeekD: 'n.seekd', ntColourD: 'n.colourd', ntLaptopD: 'n.laptopd', ntMoviesD: 'n.moviesd' };
     for (var id2 in desc) { var e2 = $(id2); if (e2) e2.innerHTML = T(desc[id2]); }
@@ -2136,7 +2136,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   }
   initPlayerIcons();
   applySubStyle(); applyAccent();
-  $('setResetAll').textContent = T('n.resetall');      // static markup with no text of its own, like the welcome box
+  $('setResetAll').textContent = T(T(T('n.resetall')));      // static markup with no text of its own, like the welcome box
   if (window.__PROBE__ || /[?&]probe=1/.test(location.search)) runProbe();   // ?probe=1 answers the open webOS questions from a real TV
   buildChips();
   paintTabs();
