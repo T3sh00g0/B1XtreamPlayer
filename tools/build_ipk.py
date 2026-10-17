@@ -45,6 +45,12 @@ app = {
     # ACG = the Luna Bus APIs this app may call. Empty for now because we call none; the Magic Remote
     # service (media and colour keys) will need its ACG here, or webOS TV 24+ rejects the call.
     'requiredACG': [],
+    # webOS handles the remote's Back button itself, through the DOM history stack. Our app is a single page
+    # that never calls pushState, so the stack is always empty and the platform reads every Back press as
+    # "back at the entry page" and asks whether to exit. Disabling that hands us the press instead: keyCode 461,
+    # which public/main.js already treats as Back, so goBack() runs and the app navigates normally.
+    # https://webostv.developer.lge.com/develop/guides/back-button
+    'disableBackHistoryAPI': True,
 }
 if len(app['appDescription']) > 60:
     sys.exit('appinfo.json appDescription must be 60 characters or fewer')

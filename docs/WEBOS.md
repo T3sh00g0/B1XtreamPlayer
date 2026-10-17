@@ -120,6 +120,30 @@ without it there is no `platformBack()` to leave the app and no way to reach a L
 single most important thing this platform taught us. `tools/build_ipk.py` injects it into the webOS copy;
 `tools/build_wgt.py` and `tools/build_apk.py` keep it out of the Samsung and Android bundles.
 
+## The Back button (found on the Simulator)
+
+webOS does **not** deliver the remote's Back button as a `keydown`. It consumes the press itself, through the
+DOM **history stack**, and only raises `popstate` when something is in that stack. Since this app is a single
+page that never calls `history.pushState()`, the stack is always empty, so **every Back press was read as
+"back at the entry page"** and webOS raised its own *"Do you want to exit the app?"* popup — even in the middle
+of a movie page, where there was plainly somewhere to go back to.
+
+Measured, not guessed: with the probe open, pressing Back on the Magic Remote produced **`keys_seen: []`** — not
+a wrong key code, no event at all.
+
+The fix is one line in `appinfo.json`, and LG documents it as the option for exactly this kind of app:
+
+```json
+"disableBackHistoryAPI": true
+```
+
+The press then arrives as an ordinary `keydown` with key code **461**, which `public/main.js` already treats as
+Back, so `goBack()` runs and the app navigates. `webOS.platformBack()` stays as the last resort at the root,
+where the platform's exit popup is the right behaviour anyway.
+
+**The Simulator caches the manifest.** Changing `appinfo.json` needs the app to be relaunched, not just
+reloaded, or the old value is still in effect and the fix looks like it did nothing.
+
 ## Still open
 
 1. **The Magic Remote key codes.** LG publishes no table for its remote and `webOSTV.js` has no

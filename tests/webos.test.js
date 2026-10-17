@@ -79,3 +79,15 @@ test('the measured webOS findings are recorded, not just claimed', () => {
   assert.ok(b.includes('webostv.js'), 'build_ipk.py injects webOSTV.js');
   assert.ok(read('tools/build_wgt.py').includes('LG_ONLY'), 'the Samsung build excludes it');
 });
+
+test('webOS hands us the Back button instead of eating it', () => {
+  // Found on the Simulator: webOS consumes the remote's Back through the DOM history stack. This app is a
+  // single page that never calls pushState, so the stack is always empty and every Back read as "entry page",
+  // which raised the exit popup instead of going back a screen. LG documents disableBackHistoryAPI for
+  // exactly this case, after which keyCode 461 arrives as an ordinary keydown.
+  const b = read('tools/build_ipk.py');
+  assert.match(b, /'disableBackHistoryAPI': True/, 'the manifest asks webOS for the key press');
+  // and the app already treats 461 as Back, which is what makes this a one-line fix
+  assert.match(read('public/main.js'), /var BACKS = \[[^\]]*461/, 'main.js treats keyCode 461 as Back');
+  assert.match(read('docs/WEBOS.md'), /disableBackHistoryAPI/, 'the reason is written down');
+});
