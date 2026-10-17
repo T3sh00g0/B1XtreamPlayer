@@ -35,6 +35,18 @@ function spoof(ua) {
 
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
+  if (u.pathname === '/probe') {
+    // the app runs this when loaded with ?probe=1 on a real TV or Simulator: it cannot be read from outside,
+    // because neither exposes a debug port we can attach to, so it reports back over the network instead
+    if (req.method !== 'POST') { res.statusCode = 405; return res.end('POST only'); }
+    let body = '';
+    for await (const c of req) body += c;
+    let r; try { r = JSON.parse(body); } catch (e) { r = { error: 'bad json: ' + e.message }; }
+    console.log('\n=== PROBE (' + (r.ua || '?').slice(0, 60) + ') ===');
+    console.log(JSON.stringify(r, null, 1));
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return res.end('ok');
+  }
   if (u.pathname === '/api') {
     // Vercel-style shims so the serverless handler runs unchanged
     req.query = Object.fromEntries(u.searchParams);

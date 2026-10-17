@@ -2075,9 +2075,69 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   } catch (e) {}
   // Tizen's hardware back event (fires when the key is pressed while an embedded iframe has focus); ignore it if keydown already handled the same press
   document.addEventListener('tizenhwkey', function (e) { if (e.keyName === 'back' && Date.now() - (state.lastBack || 0) > 500) { e.preventDefault && e.preventDefault(); goBack(); } });
+  // Answers, on the engine that is actually running, the questions docs/WEBOS.md could not: does localStorage
+  // work on the file: scheme, is there a CORS bypass, does webOSTV.js exist, what keyCodes does the remote send.
+  // Loaded with ?probe=1; posts the result to the dev server, because a TV or Simulator exposes no debug port
+  // we can attach to from outside.
+  function runProbe() {
+    var keys = [], hlsTrack = function () {
+      var tr = [];
+      try {
+        var v = document.createElement('video');
+        if (window.Hls) { tr = ['(hls.js presente)']; }
+      } catch (e) {}
+      return tr;
+    };
+    document.addEventListener('keydown', function (e) {
+      if (keys.indexOf(e.keyCode) < 0) { keys.push(e.keyCode); post(); }
+    }, true);
+    function post() {
+      var ls = 'falhou';
+      try { localStorage.setItem('__probe', '1'); ls = localStorage.getItem('__probe') === '1' ? 'funciona' : 'escreve mas nao le'; localStorage.removeItem('__probe'); }
+      catch (e) { ls = 'lanca: ' + (e && e.name); }
+      var r = {
+        ua: navigator.userAgent,
+        webOS_global: !!window.webOS,
+        webOSTV_js: typeof webOS === 'undefined' ? 'ausente' : (webOS && webOS.fetchAppId ? 'presente' : 'presente (parcial)'),
+        platformBack: typeof webOS === 'undefined' ? 'n/a' : typeof webOS.platformBack,
+        service_request: typeof webOS === 'undefined' ? 'n/a' : typeof webOS.service,
+        platform_tv: typeof webOS === 'undefined' ? 'n/a' : String(!!(webOS.platform && webOS.platform.tv)),
+        localStorage_file: ls,
+        origin: String(location.origin),
+        cookies_enabled: navigator.cookieEnabled,
+        IntersectionObserver: typeof IntersectionObserver,
+        fetch: typeof fetch,
+        Promise: typeof Promise,
+        CSS_gap: !!(window.CSS && CSS.supports && CSS.supports('gap', '1px')),
+        CSS_inset: !!(window.CSS && CSS.supports && CSS.supports('inset', '0')),
+        hlsjs: !!window.Hls,
+        lang: window.I18N && I18N.lang(),
+        keys_seen: keys.slice()
+      };
+      // a real cross-origin read: does webOS let a page fetch a provider that sends no CORS header?
+      fetch('http://127.0.0.1:9/nope', { mode: 'cors', cache: 'no-store' }).then(
+        function () { r.cors_offsite = 'permitiu (inesperado)'; send(r); },
+        function (e) { r.cors_offsite = 'bloqueou (' + (e && e.name) + ') - como esperado'; send(r); }
+      );
+    }
+    function send(r) {
+      var b = JSON.stringify(r);
+      try { var x = new XMLHttpRequest(); x.open('POST', 'http://127.0.0.1:3000/probe', true); x.send(b); }
+      catch (e) {}
+      // a corner panel, not a full-screen cover: the point is to watch the app while reading the report
+      var pre = document.createElement('pre');
+      pre.style.cssText = 'position:fixed;right:0;bottom:0;width:34em;max-height:52vh;overflow:auto;z-index:99999;'
+        + 'background:#000;color:#0f0;padding:10px;border:2px solid #0f0;margin:0;'
+        + 'font:11px/1.35 monospace;white-space:pre-wrap;word-break:break-word;opacity:.94';
+      pre.textContent = 'PROBE  (envie para fechar)\n' + JSON.stringify(r, null, 1);
+      document.body.appendChild(pre);
+    }
+    post();
+  }
   initPlayerIcons();
   applySubStyle(); applyAccent();
   $('setResetAll').textContent = T('n.resetall');      // static markup with no text of its own, like the welcome box
+  if (window.__PROBE__ || /[?&]probe=1/.test(location.search)) runProbe();   // ?probe=1 answers the open webOS questions from a real TV
   buildChips();
   paintTabs();
   setFocus($('heroPlay'));

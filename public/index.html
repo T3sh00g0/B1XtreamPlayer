@@ -339,6 +339,12 @@
   <div id="toast"></div>
 </div>
 <script async src="hls.min.js"></script>   <!-- hls.js 1.5.15 (Apache-2.0), bundled: no CDN needed, and async so the UI never waits for it -->
+<script>
+// LG's platform bridge, for platformBack() (leaving the app) and any Luna service call later.
+// It is injected by tools/build_ipk.py into the webOS copy only, as a blocking <script>: added here instead it
+// would either ship 13.5 KB of LG code to Samsung and Android, or load async and arrive after the app has
+// already asked whether window.webOS exists.
+</script>
 <script src="i18n.js"></script>
 <script src="avp.js"></script>
 <script src="iq.js"></script>

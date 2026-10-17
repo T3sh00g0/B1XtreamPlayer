@@ -8,7 +8,7 @@ The same public/ files feed the Samsung .wgt and the Android .apk; webOS needs i
 appinfo.json is written from package.json here, so there is a single version number to bump.
 build/webos/ is the staging folder and stays on disk:  ares-launch -s 26 build/webos
 """
-import json, os, re, shutil, subprocess, sys, tempfile
+import io, json, os, re, shutil, subprocess, sys, tempfile
 
 try:
     from PIL import Image
@@ -60,6 +60,20 @@ for size in (80, 130):
     src.resize((size, size), Image.LANCZOS).save(os.path.join(stage, 'icon-%d.png' % size))
 with open(os.path.join(stage, 'appinfo.json'), 'w', encoding='utf-8') as fh:
     json.dump(app, fh, indent=2)
+# --probe injects the capability reporter into the STAGED copy only. The Simulator launches an app by its
+# entry point, so there is no way to pass ?probe=1 to it the way a browser can. It sets a global rather than
+# touching location.search: assigning to location.search navigates, which on file: reloads the page in a loop
+# and leaves the app as a flickering shell with no JavaScript ever running.
+# LG's platform bridge also goes in here, as a blocking tag before i18n.js, so window.webOS exists by the time
+# the app decides which platform it is on.
+p = os.path.join(stage, 'index.html')
+html = io.open(p, encoding='utf-8').read()
+inject = '<script src="webostv.js"></script>\n'
+if '--probe' in sys.argv:
+    inject = '<script>window.__PROBE__=1;</script>\n' + inject
+    print('probe injected into build/webos/index.html')
+html = html.replace('<script src="i18n.js"></script>', inject + '<script src="i18n.js"></script>', 1)
+io.open(p, 'w', encoding='utf-8').write(html)
 print('staged %d files + appinfo.json (version %s, from %s) in %s' % (n, wver, ver, os.path.relpath(stage, root)))
 
 if '--stage' in sys.argv:
