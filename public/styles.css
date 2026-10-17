@@ -22,7 +22,24 @@ svg.ic{width:1.3em;height:1.3em;fill:currentColor;vertical-align:-.25em;flex:non
 .brand b{color:var(--accent);font-weight:800}
 #tabs{display:flex;gap:.6rem;overflow-x:auto;scrollbar-width:none}
 #tabs::-webkit-scrollbar{display:none}
-.tab{display:flex;align-items:center;gap:.45rem;padding:.55rem .95rem;font-size:1.05rem;white-space:nowrap;flex:none;font-weight:600;color:var(--muted);border-radius:2rem;background:rgba(255,255,255,.06)}
+/* ======================= Menu: so o icone ate o foco =======================
+   Por padrao o menu mostra apenas o icone; o texto aparece no hover ou
+   no foco. Na TV nao existe hover, entao o que realmente funciona ali e'
+   o foco — os dois estao no seletor de proposito.
+
+   gap:0 no .tab, e o espaco do texto virou margin no .tl. O `gap` de
+   flexbox nao existe no Chromium 56 (Tizen 4) e o app cai na classe
+   `nogap`, mas essa regra so cobre o espaco ENTRE as abas — nao o espaco
+   entre o icone e o texto dentro da aba. Com o gap no lugar, cada botao
+   ficaria com um buraco de .45rem mesmo recolhido.
+
+   A excecao pedida: a aba de conta mostra o nome do usuario sempre, porque
+   e' ali que a pessoa ve que esta logada. */
+.tab{display:flex;align-items:center;gap:0;padding:.55rem .95rem;font-size:1.05rem;white-space:nowrap;flex:none;font-weight:600;color:var(--muted);border-radius:2rem;background:rgba(255,255,255,.06)}
+.tab .tl{margin-left:.45rem;max-width:0;opacity:0;overflow:hidden;
+  transition:max-width .18s ease,opacity .18s ease}
+.tab:hover .tl,.tab.focused .tl{max-width:22rem;opacity:1}
+.tab[data-tab=account] .tl{max-width:22rem;opacity:1}
 .tab.active{color:#fff;background:rgba(var(--accent-rgb),.28)}
 .tab.focused{background:#1d2b3a;color:#fff}
 
@@ -180,7 +197,6 @@ video::cue{font-size:1.9rem;background:rgba(0,0,0,.6);color:#fff}
 .pagehead{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem}
 .pagehead #typeChips,.pagehead #searchInput,.pagehead #chips{flex-basis:100%}
 .pagehead h2{margin-right:auto}
-.tab .tl{white-space:nowrap}
 .cx{position:absolute;top:.4rem;left:.4rem;width:1.9rem;height:1.9rem;border-radius:50%;background:rgba(0,0,0,.78);color:#fff;font-size:1rem;line-height:1.9rem;text-align:center;opacity:0;transition:opacity .15s;z-index:3}
 .card:hover .cx,.card.focused .cx{opacity:1}
 .cx:hover{background:var(--accent)}
