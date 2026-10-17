@@ -83,7 +83,7 @@ if PLAT_KEY:
             return src, False
         return pat.sub(lambda m: m.group(1) + value + m.group(2), src, count=1), True
     _raw, _b = _swap(_raw, 'PLATFORM_ANON_KEY', PLAT_KEY)
-    if _a or _b:
+    if _b:
         open(_mp, 'w', encoding='utf-8', newline='\n').write(_raw)
     print('plataforma: PLATFORM_ANON_KEY %s | %d trocas de marca' % (
         'trocada' if _b else 'NAO ACHADA no main.js', total))
