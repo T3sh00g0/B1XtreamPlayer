@@ -2,7 +2,7 @@
 Run:  python3 tools/check_compat.py"""
 import re, os, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-css = re.sub(r'/\*.*?\*/', '', open(os.path.join(root, 'public', 'styles.css')).read(), flags=re.S)   # comments out
+css = re.sub(r'/\*.*?\*/', '', open(os.path.join(root, 'public', 'styles.css'), encoding='utf-8').read(), flags=re.S)   # comments out
 # Old-engine marker survives comment stripping through the generated selectors below it
 JS_FILES = ['main.js', 'avp.js', 'iptv.js', 'live.js', 'iq.js']
 def strip_js(raw):
@@ -10,7 +10,7 @@ def strip_js(raw):
     raw = re.sub(r'(?m)(^|[^:\'"\\])//[^\n]*', r'\1', raw)                                  # line comments out (not http:// in strings)
     return re.sub(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"", "''", raw)           # string literals out (e.g. GraphQL '{...F}')
 bad = []
-css_full = open(os.path.join(root, 'public', 'styles.css')).read()
+css_full = open(os.path.join(root, 'public', 'styles.css'), encoding='utf-8').read()
 base = re.sub(r'/\*.*?\*/', '', css_full.split('Old-engine compatibility')[0], flags=re.S)                     # everything before the generated fallbacks
 for name, pat in [('inset:', r'(?<![\w-])inset\s*:'), ('min()/max()/clamp()', r'(?<![\w-])(min|max|clamp)\('), (':is()/:where()/:has()', r':(is|where|has)\('),
                   ('content-visibility', r'content-visibility'), ('backdrop-filter', r'backdrop-filter')]:
@@ -26,7 +26,7 @@ for name, pat in [('?. optional chaining', r'\?\.[A-Za-z_\[(]'), ('?? nullish', 
                   ('object spread', r'\{\s*\.\.\.[A-Za-z_]'), ('Object.fromEntries', r'fromEntries'), ('.flat()', r'\.flat(Map)?\('), ('replaceAll', r'replaceAll'),
                   ('element.scrollBy/scrollTo(options)', r'\.scroll(By|To)\(\{'), ('arrow function', r'=>'), ('template literal', r'`')]:
     for f in JS_FILES:
-        js = strip_js(open(os.path.join(root, 'public', f)).read())
+        js = strip_js(open(os.path.join(root, 'public', f), encoding='utf-8').read())
         if re.search(pat, js): bad.append(f + ': ' + name)
 if bad:
     print('\n'.join(bad)); sys.exit(1)
