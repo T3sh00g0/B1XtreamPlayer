@@ -10,6 +10,8 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
               PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412 };
   var GENRES = ['Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 'Mystery', 'Romance', 'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural'];
   var IS_TV = /Tizen|SMART-?TV|Web0S|NetCast|AniUltimatiumTV|AFT[A-Z]/i.test(navigator.userAgent);      // AniUltimatiumTV = the Android TV / Fire TV app
+  var IS_TIZEN = /Tizen/i.test(navigator.userAgent);      // AVPlay, tizen.tvinputdevice and tizen.application are Samsung-only
+  var IS_WEBOS = !!window.webOS || /Web0?S/i.test(navigator.userAgent);      // LG: window.webOS comes from webOSTV.js; the UA says Web0S
   var ICONS = {
     play: 'M8 5v14l11-7z', pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
     back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
@@ -1448,7 +1450,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     ['ea_hero', 'Rotate the home banner', true, [[true, 'On'], [false, 'Off']]],
     ['ea_adwarn', 'Show an “Ads” tag on sources with popups', true, [[true, 'Show'], [false, 'Hide']]],
     ['ea_noads', 'Movies and TV: try ad-free sources first', false, [[false, 'Off'], [true, 'On']]]
-  ];
+  ].filter(function (r) { return r[0] !== 'ea_engine' || IS_TIZEN; });      // AVPlay is the Samsung TV's own player: on LG and Android there is no such choice to offer
   function setLabel(row) { var cur = store.get(row[0], row[2]), o = row[3].filter(function (x) { return String(x[0]) === String(cur); })[0]; return o ? o[1] : String(cur); }
   function paintSettingsApp() {
     var box = $('setApp'); if (!box) return; box.innerHTML = '';
@@ -1939,12 +1941,14 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     if (state.view === 'player') closePlayer();
     else if (state.view === 'detail') closeDetail();
     else if (state.tab !== 'home') showTab('home', true);
-    else if (IS_TV && window.tizen && tizen.application) tizen.application.getCurrentApplication().exit();
+    else if (IS_TIZEN && window.tizen && tizen.application) tizen.application.getCurrentApplication().exit();
+    else if (IS_WEBOS && window.webOS && webOS.platformBack) webOS.platformBack();                    // LG: pops the TV's own "leave the app?" dialog from webOS 6.0 on
     else if (window.AniNative && AniNative.exit) AniNative.exit();                                   // Android TV / Fire TV app
   }
 
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode;
+    if (IS_WEBOS && window.console && console.log) console.log('webOS keydown', k, e.key || '');        // LG publishes no keyCode table: read it off the Simulator's Web Inspector instead of guessing
     if (EA.live && EA.live.key(e)) return;                                            // Live TV: its own lists, zapping and player keys
     if (state.view === 'player' && state.oldEng) { oldEngKey(e); return; }
     if (state.view === 'player') {
@@ -2036,7 +2040,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
 
   // ======================= Bridge for public/live.js (Live TV) =======================
   var EA = window.EA = { state: state, $: $, el: el, esc: esc, ic: ic, fmt: fmt, store: store, toast: toast, setFocus: setFocus, KEY: KEY, isBackKey: isBackKey, apiBase: apiBase, video: video,
-    hasCls: hasCls, up: up, IS_TV: IS_TV, OLD_ENGINE: OLD_ENGINE, CHROME_V: CHROME_V, lite: function () { return LITE; }, showTab: showTab, paintTabs: paintTabs, live: null };
+    hasCls: hasCls, up: up, IS_TV: IS_TV, IS_TIZEN: IS_TIZEN, IS_WEBOS: IS_WEBOS, OLD_ENGINE: OLD_ENGINE, CHROME_V: CHROME_V, lite: function () { return LITE; }, showTab: showTab, paintTabs: paintTabs, live: null };
 
   // ======================= Init =======================
   try {
