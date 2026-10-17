@@ -72,7 +72,16 @@ http.createServer(async (req, res) => {
       const html = data.toString('utf8').replace(/<script src="/, spoof(TV_UA[preset]) + '<script src="');
       data = Buffer.from(html, 'utf8');
     }
-    res.setHeader('Content-Type', MIME[path.extname(file)] || 'application/octet-stream');
+    // charset no tipo: o HTML ja mandava `text/html; charset=utf-8`, mas o CSS e
+      // o JS saiam crus. O navegador costuma herdar a codificacao do documento,
+      // mas nao e' garantido em script externo — e sem isso um acento vira lixo
+      // na tela sem nenhum erro no console. Explicito resolve.
+      var mime = MIME[path.extname(file)] || 'application/octet-stream';
+      // nao duplica: o index.html ja traz charset no proprio tipo
+      res.setHeader('Content-Type',
+        (mime.indexOf('charset=') < 0 && /text\/|javascript|json|css/.test(mime))
+          ? mime + '; charset=utf-8'
+          : mime);
     res.setHeader('Accept-Ranges', 'bytes');
     // no-store: this is the dev server for the build you just edited, and Chromium will otherwise cache
     // index.html/main.js heuristically and quietly show you the previous version
