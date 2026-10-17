@@ -2141,7 +2141,8 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var set = { ntTitle: T(T('n.title')), ntSub: T(T('n.sub')), ntRemote: T(T('n.remote')), ntPlayer: T(T('n.player')), ntSeek: T(T('n.seek')),
                 ntColour: T(T('n.colour')), ntLaptop: T(T('n.laptop')), ntMovies: T(T('n.movies')), noticeOk: T(T('n.gotit')), noticeNever: T(T('n.never')) };
     for (var id in set) { var e = $(id); if (e) e.textContent = T(set[id]); }
-    var desc = { ntRemoteD: 'n.remoted', ntPlayerD: 'n.playerd', ntSeekD: 'n.seekd', ntColourD: 'n.colourd', ntLaptopD: 'n.laptopd', ntMoviesD: 'n.moviesd' };
+    // the n.* keys are declared with @ in tools/i18n_strings.json, so they keep their capital D exactly as written
+    var desc = { ntRemoteD: 'n.remoteD', ntPlayerD: 'n.playerD', ntSeekD: 'n.seekD', ntColourD: 'n.colourD', ntLaptopD: 'n.laptopD', ntMoviesD: 'n.moviesD' };
     for (var id2 in desc) { var e2 = $(id2); if (e2) e2.innerHTML = T(desc[id2]); }
   }
   function showNotice() {

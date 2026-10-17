@@ -56,12 +56,19 @@ test('no English value is left being a key name', () => {
     assert.ok(!/^[a-z][a-z0-9]*\.[a-z][a-z0-9]*$/.test(v), `English value of ${k} looks like a key name: "${v}"`);
   }
   // and the welcome box must resolve in all three languages, not just the one we happened to test in
-  for (const k of ['n.title', 'n.sub', 'n.remote', 'n.remoted', 'n.player', 'n.playerd', 'n.seek', 'n.seekd',
-                   'n.colour', 'n.colourd', 'n.laptop', 'n.laptopd', 'n.movies', 'n.moviesd', 'n.gotit', 'n.never',
-                   'n.liteon', 'n.liteoff', 'n.tipson', 'n.tipsoff', 'n.resetall']) {
+  for (const k of ['n.title', 'n.sub', 'n.remote', 'n.remoteD', 'n.player', 'n.playerD', 'n.seek', 'n.seekD',
+                   'n.colour', 'n.colourD', 'n.laptop', 'n.laptopD', 'n.movies', 'n.moviesD', 'n.gotit', 'n.never',
+                   'n.liteOn', 'n.liteOff', 'n.tipsOn', 'n.tipsOff', 'n.resetall']) {
     for (const l of ['en', 'pt', 'es']) assert.ok(I18N.DICT[l][k], l + ' has ' + k);
   }
   assert.match(I18N.DICT.en['n.title'], /^Welcome /, 'the English welcome title is a sentence, not a key');
+  // every key the welcome box asks for must exist under the exact spelling it asks for: they are declared with
+  // @ in the JSON precisely so n.remoteD keeps its capital D, and a caller using n.remoted gets the key back
+  const main = fs.readFileSync(path.join(root, 'public/main.js'), 'utf8');
+  for (const m of main.matchAll(/'n\.[A-Za-z.]+'/g)) {
+    const k = m[0].slice(1, -1);
+    assert.ok(I18N.DICT.en[k] !== undefined, `main.js asks for "${k}", which is not a key in the dictionary`);
+  }
 });
 
 test('a BCP-47 tag maps to one of our three languages', () => {
