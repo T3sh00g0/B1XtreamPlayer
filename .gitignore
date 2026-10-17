@@ -1,5 +1,7 @@
 app.wgt
 app.apk
+*.ipk
+build/
 node_modules/
 data/
 .wrangler/
