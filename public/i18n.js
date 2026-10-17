@@ -9,7 +9,9 @@
   var EN = {
       'login.title': 'Sign in',
       'login.hint': 'Sign in with your B1Streaming account. It works on every device, and your Continue Watching, My List and History follow you.',
-      'login.email': 'E-mail',
+      'login.user': 'Username',
+        'login.need.fields': 'Enter your username and password',
+        'welcome': 'Welcome',
       'login.password': 'Password',
       'add.on': 'Add-on: ',
       'add.on.removed': 'Add-on removed',
@@ -416,7 +418,9 @@
   var PT = {
       'login.title': 'Entrar',
       'login.hint': 'Entre com a sua conta B1Streaming. Funciona em qualquer aparelho, e o Continue Watching, a Minha Lista e o Histórico seguem com você.',
-      'login.email': 'Seu e-mail',
+      'login.user': 'Seu usuário',
+        'login.need.fields': 'Digite seu usuario e senha',
+        'welcome': 'Bem-vindo',
       'login.password': 'Senha',
       'add.on': 'Add-on: ',
       'add.on.removed': 'Add-on removido',
@@ -823,7 +827,9 @@
   var ES = {
       'login.title': 'Iniciar sesión',
       'login.hint': 'Inicia sesión con tu cuenta de B1Streaming. Funciona en cualquier dispositivo, y Continuar viendo, Mi lista e Historial te acompañan.',
-      'login.email': 'Correo',
+      'login.user': 'Usuario',
+        'login.need.fields': 'Escribe tu usuario y contrasena',
+        'welcome': 'Bienvenido',
       'login.password': 'Contraseña',
       'add.on': 'Complemento: ',
       'add.on.removed': 'Complemento eliminado',

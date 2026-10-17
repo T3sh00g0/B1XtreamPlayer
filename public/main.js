@@ -156,7 +156,12 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     // (lib/accounts.js), que so servia para o sync opcional. O formato e'
     // preservado em {token, username} porque oito call sites ja leem
     // `au.username` e `au.token` Ã¢â‚¬â€ mudar isso em bloco seria risco sem ganho.
-    function auth() { var a = platAuth(); return a ? { token: a.access, username: a.email } : null; }
+    function auth() {
+    var a = platAuth();
+    if (!a) return null;
+    // `email` e' o nome antigo, gravado por versoes anteriores.
+    return { token: a.access, username: a.usuario || a.email || '' };
+  }
   function localData() { return { progress: getProg(), list: store.get('ea_list', []), history: getHist(), deleted: getDel() }; }
   function mergeData(L, R) {
     L = L || {}; R = R || {};
@@ -393,17 +398,21 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   // tela evita mostrar json para quem so queria entrar na TV.
   function platHumaniza(status, j) {
     var e = (j && (j.error_description || j.msg)) || '';
-    if (/user_not_found|invalid_grant|Invalid login/i.test(e)) return 'E-mail or password is wrong.';
+    if (/user_not_found|invalid_grant|Invalid login/i.test(e)) return 'Username or password is wrong.';
     if (/not confirmed|Email not confirmed/i.test(e)) return 'This account was never confirmed. Ask the owner.';
     if (status === 401) return 'Session expired. Sign in again.';
     return e || ('HTTP ' + status);
   }
-  function platLogin(email, senha) {
+  function platLogin(usuario, senha) {
     if (PLATFORM_ANON_KEY.indexOf('YOUR_PLATFORM') === 0) return Promise.reject(new Error('Platform not configured in this build.'));
-    return platPost('/auth/v1/token', { email: email, password: senha }).then(function (r) {
+    // `username` e' o nome do campo. O backend tambem aceita `email`, que e' o
+    // nome antigo do mesmo campo — brands.go mantem os dois de proposito, e o
+    // valor dos dois e' o USUARIO, nunca um endereco de e-mail
+    // (validSubscriberIdentifier recusa '@').
+    return platPost('/auth/v1/token', { username: usuario, password: senha }).then(function (r) {
       if (!r || !r.access_token) throw new Error('Login returned no token.');
       var exp = Date.now() + (r.expires_in ? r.expires_in * 1000 : 30 * 86400 * 1000) - 60000;
-      store.set('ea_plat', { access: r.access_token, refresh: r.refresh_token || '', email: email, exp: exp });
+      store.set('ea_plat', { access: r.access_token, refresh: r.refresh_token || '', usuario: usuario, exp: exp });
       store.set('ea_auth', null);          // a conta antiga deste app deixa de valer
       return r;
     });
@@ -736,7 +745,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   // login em ingles num app com pt/es nao passa.
   if ($('loginTitle')) $('loginTitle').textContent = T('login.title');
   if ($('loginHint')) $('loginHint').textContent = T('login.hint');
-  if ($('accUser')) $('accUser').placeholder = T('login.email');
+  if ($('accUser')) $('accUser').placeholder = T('login.user');
   if ($('accPass')) $('accPass').placeholder = T('login.password');
   $('accLogin').innerHTML = ic('check') + T('sign.in');
     if (msg !== undefined) accMsg(msg, bad);
@@ -816,13 +825,13 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   }
   function accMsg(t, bad) { $('accMsg').textContent = t || ''; $('accMsg').className = 'accmsg' + (bad ? ' bad' : ''); }
   function doAuth() {
-    var email = $('accUser').value.trim(), pw = $('accPass').value;
-    if (!email || !pw) { accMsg('Enter your e-mail and password', true); return; }
+    var usuario = $('accUser').value.trim(), pw = $('accPass').value;
+    if (!usuario || !pw) { accMsg(T('login.need.fields'), true); return; }
     accMsg('Signing in\u2026');
-    platLogin(email, pw).then(function () {
+    platLogin(usuario, pw).then(function () {
       $('accPass').value = '';
       accMsg('');
-      toast('Welcome, ' + email);
+      toast(T('welcome') + ', ' + usuario);   // t() nao interpola: chave sem {placeholder} + concatena
       syncNow(true);
       showTab(state.tab === 'login' ? 'home' : state.tab, true);
     }).catch(function (e) { accMsg(e.message, true); });
