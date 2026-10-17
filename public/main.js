@@ -335,7 +335,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
         // sincroniza nada.
         if (e && (e.status === 401 || /token|sign in|expired/i.test(e.message || ''))) {
           platLogout();
-          if (state.tab !== 'login') showLogin('Session expired. Sign in again.');
+          if (state.tab !== 'login') showLogin(T('session.expired'));
         }
         if (manual) toast(T('sync.failed') + (e.message || ''));
       });
@@ -406,13 +406,13 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   // tela evita mostrar json para quem so queria entrar na TV.
   function platHumaniza(status, j) {
     var e = (j && (j.error_description || j.msg)) || '';
-    if (/user_not_found|invalid_grant|Invalid login/i.test(e)) return 'Username or password is wrong.';
-    if (/not confirmed|Email not confirmed/i.test(e)) return 'This account was never confirmed. Ask the owner.';
-    if (status === 401) return 'Session expired. Sign in again.';
+    if (/user_not_found|invalid_grant|Invalid login/i.test(e)) return T('login.wrong.credenciais');
+    if (/not confirmed|Email not confirmed/i.test(e)) return T('login.not.confirmed');
+    if (status === 401) return T('session.expired');
     return e || ('HTTP ' + status);
   }
   function platLogin(usuario, senha) {
-    if (PLATFORM_ANON_KEY.indexOf('YOUR_PLATFORM') === 0) return Promise.reject(new Error('Platform not configured in this build.'));
+    if (PLATFORM_ANON_KEY.indexOf('YOUR_PLATFORM') === 0) return Promise.reject(new Error(T('login.not.configured')));
     // `username` e' o nome do campo. O backend tambem aceita `email`, que e' o
     // nome antigo do mesmo campo — brands.go mantem os dois de proposito, e o
     // valor dos dois e' o USUARIO, nunca um endereco de e-mail
@@ -859,7 +859,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function doAuth() {
     var usuario = $('accUser').value.trim(), pw = $('accPass').value;
     if (!usuario || !pw) { accMsg(T('login.need.fields'), true); return; }
-    accMsg('Signing in\u2026');
+    accMsg(T('login.signing.in'));
     platLogin(usuario, pw).then(function () {
       $('accPass').value = '';
       accMsg('');
