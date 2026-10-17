@@ -1,0 +1,95 @@
+"""Apply tools/i18n_strings.json: write the translations into public/i18n.js and replace the English literals
+in the app with T('key'), so a string is translated in one place instead of at every call site.
+
+    python tools/i18n_sync.py            -> merge the dictionary, then rewrite the call sites
+    python tools/i18n_sync.py --check    -> report only: what is untranslated, missing or stale
+
+The JSON maps the English text to [Portuguese, Spanish]; the dictionary key is derived from the English, so a
+new string only has to be written once and can never drift between a key and its text.
+"""
+import hashlib, json, os, re, sys
+
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+try: sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+except AttributeError: pass
+
+STRINGS = json.load(open(os.path.join(root, 'tools/i18n_strings.json'), encoding='utf-8'))
+APP = ['public/main.js', 'public/live.js', 'public/iptv.js']
+CHECK = '--check' in sys.argv
+
+def slug(text):
+    """A dictionary key derived from the English, so key and text cannot disagree."""
+    s = text.lower()
+    s = re.sub(r"['‘’]", '', s)                       # Add-on's / player’s -> addons
+    s = re.sub(r'[^a-z0-9]+', '.', s).strip('.')
+    return re.sub(r'\.{2,}', '.', s)[:70]
+
+def js_str(s):
+    return "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
+
+by_slug = {}
+for en in STRINGS: by_slug.setdefault(slug(en), []).append(en)
+# "Subtitle position" and "Subtitle position: " slug to the same key: break the tie with a hash of the text
+# so the key stays derived from the English and the choice comes out the same on every run
+keys = {}                                              # dictionary key -> English text
+for sl, ens in by_slug.items():
+    if len(ens) == 1: keys[sl] = ens[0]
+    else:
+        for en in ens: keys[sl + '.' + hashlib.sha1(en.encode('utf-8')).hexdigest()[:4]] = en
+
+# ---- 1. merge the dictionary in public/i18n.js -----------------------------------------------
+ip = os.path.join(root, 'public/i18n.js')
+i18n = open(ip, encoding='utf-8').read()
+added = missing = 0
+for var, idx in (('EN', None), ('PT', 0), ('ES', 1)):
+    head = 'var %s = {' % var
+    start = i18n.index(head) + len(head)
+    end = i18n.index('\n  };', start)
+    block = i18n[start:end]
+    for k, en in keys.items():
+        if "'%s':" % k in block: continue
+        val = en if idx is None else STRINGS[en][idx]
+        if not val.strip(): missing += 1; continue
+        block += "\n    %s: %s," % (js_str(k), js_str(val))
+        added += 1
+    i18n = i18n[:start] + block + i18n[end:]
+if not CHECK and added: open(ip, 'w', encoding='utf-8').write(i18n)
+
+# ---- 2. replace the literals in the app -------------------------------------------------------
+# a string we can safely swap: no markup and no concatenation artefacts. Apostrophes are fine as long as we look
+# for the quoting the source actually used ("Use player's CC" is double-quoted in main.js).
+def safe(en):
+    return not re.search(r"[<>\\+]", en) and en.strip() != ''
+
+def lits(en):
+    """Every quoting the source might have used for this text."""
+    out = []
+    for q in ("'", '"'):
+        v = en.replace('\\', '\\\\').replace(q, '\\' + q)
+        out.append(q + v + q)
+    return out
+
+done, skipped = [], []
+for rel in APP:
+    p = os.path.join(root, rel)
+    if not os.path.exists(p): continue
+    src = open(p, encoding='utf-8').read()
+    n = 0
+    for k, en in sorted(keys.items(), key=lambda kv: -len(kv[1])):
+        if not safe(en): continue
+        for lit in lits(en):
+            if lit not in src: continue
+            n += src.count(lit)
+            src = src.replace(lit, "T(%s)" % js_str(k))
+    if n and not CHECK: open(p, 'w', encoding='utf-8').write(src)
+    if n: done.append('%s: %d' % (rel, n))
+    for en in keys.values():
+        if not safe(en) and any(l in src for l in lits(en)): skipped.append('%s  %s' % (rel, en[:70]))
+
+print('dictionary: %d entries merged into %s' % (added, 'i18n.js' if not CHECK else 'i18n.js (check only)'))
+print('replaced:   %s' % (', '.join(done) or 'nothing (already done?)'))
+if missing: print('WARNING: %d empty translations' % missing)
+if skipped:
+    print('\nnot replaced (markup or quotes inside the string - do these by hand):')
+    for s in sorted(set(skipped)): print('  ' + s)
+sys.exit(1 if CHECK and (skipped or not done) else 0)

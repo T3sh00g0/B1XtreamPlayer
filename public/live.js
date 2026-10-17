@@ -350,8 +350,8 @@
   function buildRailItems() {
     var items = [], i;
     items.push({ k: 'fav', label: 'Favorites', count: D.favList.length, icon: EA.ic('heart') });
-    items.push({ k: 'recent', label: 'Recently watched', count: D.rec.length, icon: '<svg class="ic" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 1 1 2.1 5l-1.4 1.4A9 9 0 1 0 13 3zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8z"/></svg>' });
-    items.push({ k: 'all', label: 'All channels', count: D.total - hiddenCount(), icon: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>' });
+    items.push({ k: 'recent', label: T('recently.watched'), count: D.rec.length, icon: '<svg class="ic" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 1 1 2.1 5l-1.4 1.4A9 9 0 1 0 13 3zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8z"/></svg>' });
+    items.push({ k: 'all', label: T('all.channels'), count: D.total - hiddenCount(), icon: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>' });
     var gs = []; for (i = 0; i < D.groups.length; i++) if (D.gc[i] > 0) gs.push(i);
     gs.forEach(function (g) { items.push({ k: 'g', g: g, label: D.groups[g], count: D.gc[g], sub: true }); });
     RAIL = items;
@@ -395,7 +395,7 @@
   function paintStatus() {
     var s = $('liveStatus'), pl = D && D.pl, html = '';
     if (!pl || !D) { s.innerHTML = ''; return; }
-    var cat = C.q ? 'Search “' + esc(C.q) + '”' : C.kind === 'fav' ? 'Favorites' : C.kind === 'recent' ? 'Recently watched' : C.kind === 'g' ? esc(D.groups[C.g]) : 'All channels';
+    var cat = C.q ? 'Search “' + esc(C.q) + '”' : C.kind === 'fav' ? 'Favorites' : C.kind === 'recent' ? T('recently.watched') : C.kind === 'g' ? esc(D.groups[C.g]) : T('all.channels');
     html = '<b>' + cat + '</b><span>' + num(V.idx.length) + ' channel' + (V.idx.length === 1 ? '' : 's') + '</span>';
     if (LOAD.busy) html += '<span class="ld">' + esc(LOAD.msg) + '</span>';
     else {
@@ -446,8 +446,8 @@
     var pl = curPl(); if (!pl) return;
     $('livePlAv').textContent = initials(pl.name); $('livePlName').textContent = pl.name;
     $('livePlSub').textContent = (pl.count ? num(pl.count) + ' channels · ' : '') + (pl.type === 'xtream' ? 'Xtream' : pl.free ? 'Free' : 'M3U');
-    $('liveSort').innerHTML = 'Sort: ' + (SET.sort === 'az' ? 'A–Z' : SET.sort === 'num' ? 'Number' : 'Provider');
-    $('liveRefresh').innerHTML = '⟳ Refresh'; $('liveSet').innerHTML = '⚙ Settings';
+    $('liveSort').innerHTML = T('sort') + (SET.sort === 'az' ? 'A–Z' : SET.sort === 'num' ? 'Number' : 'Provider');
+    $('liveRefresh').innerHTML = T('refresh'); $('liveSet').innerHTML = T('settings');
   }
   function openPlaylist(pl, focus, offline) {
     var tk = ++loadTk; act = pl.id; store.set('ea_live_act', act);
@@ -509,7 +509,7 @@
       if (tk !== loadTk) return;
       LOAD.busy = false; db.dropChannels(key);
       if (quiet) return;                                                           // background update failed: keep what we have
-      if (pl.gen) { openPlaylist(pl, false, true); toast('Could not update: ' + err.message); return; }      // an older saved copy exists: show that
+      if (pl.gen) { openPlaylist(pl, false, true); toast(T('could.not.update') + err.message); return; }      // an older saved copy exists: show that
       showLoadError(pl, err);
     });
     return p;
@@ -563,7 +563,7 @@
     return false;
   }
   function buildRailCounts() { if (!D || !RL || !RAIL.length) return; RAIL[0].count = D.favList.length; RAIL[1].count = D.rec.length; RL.paintAll(); }
-  function cycleSort() { SET.sort = SET.sort === 'provider' ? 'az' : SET.sort === 'az' ? 'num' : 'provider'; saveSet(); paintHeader(); var cc = curCi(); rebuildView(0, cc >= 0 ? cc : null); toast('Sorted: ' + (SET.sort === 'az' ? 'A–Z' : SET.sort === 'num' ? 'by number' : 'provider order')); }
+  function cycleSort() { SET.sort = SET.sort === 'provider' ? 'az' : SET.sort === 'az' ? 'num' : 'provider'; saveSet(); paintHeader(); var cc = curCi(); rebuildView(0, cc >= 0 ? cc : null); toast(T('sorted') + (SET.sort === 'az' ? 'A–Z' : SET.sort === 'num' ? 'by number' : 'provider order')); }
 
   // ====================================================================== player
   var P = { on: false, ci: -1, list: null, pos: 0, hls: null, token: 0, route: 0, routes: [], timer: 0, hudT: 0, startT: 0, numBuf: '', numT: 0, menu: false, side: false, prev: -1, sleepT: 0, sleepAt: 0, msgT: 0, stallT: 0, retries: 0, started: false, hud: true, menuIdx: 0, cat: null };
@@ -737,7 +737,7 @@
     clearTimeout(P.numT); var n = P.numBuf; P.numBuf = ''; $('liveNum').className = 'hidden';
     if (!n) return;
     var ci = numMap()['$' + parseInt(n, 10)];
-    if (ci === undefined) { toast('No channel ' + n); return; }
+    if (ci === undefined) { toast(T('no.channel') + n); return; }
     goChannel(ci);
   }
 
@@ -753,7 +753,7 @@
     SL.layout(); SL.setN(P.sideView.length);
     var p = findIn(P.sideView, P.ci); SL.active = true; SL.select(p >= 0 ? p : 0); SL.paintAll();
   }
-  function sideTitle() { var c = P.sideCat; return c.kind === 'fav' ? 'Favorites' : c.kind === 'recent' ? 'Recently watched' : c.kind === 'g' ? D.groups[c.g] : 'All channels'; }
+  function sideTitle() { var c = P.sideCat; return c.kind === 'fav' ? 'Favorites' : c.kind === 'recent' ? T('recently.watched') : c.kind === 'g' ? D.groups[c.g] : T('all.channels'); }
   function sideCycle(dir) {
     var cats = [{ kind: 'fav' }, { kind: 'recent' }, { kind: 'all' }], g;
     for (g = 0; g < D.groups.length; g++) if (D.gc[g] > 0) cats.push({ kind: 'g', g: g });
@@ -773,9 +773,9 @@
   function menuRows() {
     var rows = [], lv = levelsOf(), q = store.get('ea_live_q', 'auto'), h = P.hls, ci = P.ci;
     var heights = []; if (lv) lv.forEach(function (l) { if (l.height && heights.indexOf(l.height) < 0) heights.push(l.height); }); heights.sort(function (a, b) { return b - a; });
-    rows.push({ l: 'Quality', v: lv ? (q === 'auto' ? 'Auto' : q + 'p') : 'Single stream', ch: function (d) { if (!lv) { toast('This channel has one quality'); return; } var opts = ['auto'].concat(heights), i = Math.max(0, opts.indexOf(q)); var n = opts[(i + d + opts.length) % opts.length]; store.set('ea_live_q', n); if (n === 'auto') h.currentLevel = -1; else applyQuality(); } });
+    rows.push({ l: 'Quality', v: lv ? (q === 'auto' ? 'Auto' : q + 'p') : T('single.stream'), ch: function (d) { if (!lv) { toast(T('this.channel.has.one.quality')); return; } var opts = ['auto'].concat(heights), i = Math.max(0, opts.indexOf(q)); var n = opts[(i + d + opts.length) % opts.length]; store.set('ea_live_q', n); if (n === 'auto') h.currentLevel = -1; else applyQuality(); } });
     var at = h && h.audioTracks && h.audioTracks.length > 1 ? h.audioTracks : null;
-    rows.push({ l: 'Audio', v: at ? (at[h.audioTrack] && (at[h.audioTrack].name || at[h.audioTrack].lang) || 'Track ' + (h.audioTrack + 1)) : 'Default', ch: function (d) { if (!at) { toast('No other audio tracks'); return; } h.audioTrack = (h.audioTrack + d + at.length) % at.length; } });
+    rows.push({ l: 'Audio', v: at ? (at[h.audioTrack] && (at[h.audioTrack].name || at[h.audioTrack].lang) || 'Track ' + (h.audioTrack + 1)) : 'Default', ch: function (d) { if (!at) { toast(T('no.other.audio.tracks')); return; } h.audioTrack = (h.audioTrack + d + at.length) % at.length; } });
     var AS = { fit: 'Fit', fill: 'Fill (crop)', stretch: 'Stretch', zoom: 'Zoom' }, order = ['fit', 'fill', 'stretch', 'zoom'];
     rows.push({ l: 'Picture', v: AS[SET.aspect], ch: function (d) { SET.aspect = order[(order.indexOf(SET.aspect) + d + 4) % 4]; saveSet(); applyAspect(); } });
     var SLP = [0, 15, 30, 45, 60, 90, 120], sv = P.sleepMin || 0;
@@ -803,10 +803,10 @@
   function setSleep(min) {
     clearTimeout(P.sleepT); P.sleepMin = min; $('lhSleep').textContent = '';
     if (!min) { P.sleepAt = 0; return; }
-    P.sleepAt = Date.now() + min * 60000; $('lhSleep').textContent = '☾ ' + min + ' min';
-    P.sleepT = setTimeout(function () { if (P.on) { toast('Sleep timer: goodbye'); leavePlayer(); } }, min * 60000);
+    P.sleepAt = Date.now() + min * 60000; $('lhSleep').textContent = T('') + min + ' min';
+    P.sleepT = setTimeout(function () { if (P.on) { toast(T('sleep.timer.goodbye')); leavePlayer(); } }, min * 60000);
   }
-  setInterval(function () { if (P.on && P.sleepAt) { var m = Math.ceil((P.sleepAt - Date.now()) / 60000); $('lhSleep').textContent = '☾ ' + Math.max(1, m) + ' min'; } }, 20000);
+  setInterval(function () { if (P.on && P.sleepAt) { var m = Math.ceil((P.sleepAt - Date.now()) / 60000); $('lhSleep').textContent = T('') + Math.max(1, m) + ' min'; } }, 20000);
 
   // ---- player keys ----
   function digitOf(k) { return k >= 48 && k <= 57 ? k - 48 : k >= 96 && k <= 105 ? k - 96 : -1; }
@@ -840,7 +840,7 @@
     else if (k === kk.RIGHT || k === 81 || k === 83 || k === K.RED || k === K.INFO || k === 457) openMenu();
     else if (k === kk.ENTER) { if (P.numBuf) commitNumber(); else if ($('liveMsg').className === 'err') startStream(true); else if (P.hud) { $('liveHud').className = 'idle'; P.hud = false; } else { paintHud(); showHud(6000); } }
     else if (k === kk.PLAYPAUSE || k === kk.PLAY || k === kk.PAUSE || k === kk.SPACE) { if (video.paused) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } else video.pause(); showHud(3000); }
-    else if (k === K.GREEN) { if (P.prev >= 0) goChannel(P.prev); else toast('No previous channel yet'); }
+    else if (k === K.GREEN) { if (P.prev >= 0) goChannel(P.prev); else toast(T('no.previous.channel.yet')); }
     else if (k === K.YELLOW) { toggleFav(P.ci); paintHud(); buildRailCounts(); showHud(3000); }
     else if (k === K.BLUE) { var SLP = [0, 15, 30, 45, 60, 90, 120], i = SLP.indexOf(P.sleepMin || 0); setSleep(SLP[(i + 1) % SLP.length]); toast(P.sleepMin ? 'Sleep timer: ' + P.sleepMin + ' min' : 'Sleep timer off'); }
     else if (k === kk.FF || k === kk.RW) { /* live: no seeking */ }
@@ -920,10 +920,10 @@
         info.querySelector('.pw').textContent = p.persistent ? 'Waiting for your phone…' : 'Waiting… (this server stores codes in memory only: if it never completes, use Xtream or M3U instead)';
         var until = Date.now() + p.expiresIn * 1000;
         M.pairT = setInterval(function () {
-          if (Date.now() > until) { clearInterval(M.pairT); info.querySelector('.pw').textContent = 'The code expired. Go back and try again.'; return; }
+          if (Date.now() > until) { clearInterval(M.pairT); info.querySelector('.pw').textContent = T('the.code.expired.go.back.and.try.again'); return; }
           EA.api({ action: 'pair_poll', code: p.code }).then(function (x) {
             if (x.status === 'ok') { clearInterval(M.pairT); closeModal(); addPlaylist(x.playlist); }
-            else if (x.status === 'expired') { clearInterval(M.pairT); info.querySelector('.pw').textContent = 'The code expired. Go back and try again.'; }
+            else if (x.status === 'expired') { clearInterval(M.pairT); info.querySelector('.pw').textContent = T('the.code.expired.go.back.and.try.again'); }
           }).catch(function () {});
         }, 3000);
       }).catch(function (e) { info.querySelector('.pw').textContent = e.message; });
@@ -956,7 +956,7 @@
       var sc = el('div', 'mscroll'); box.appendChild(sc);
       PLS.forEach(function (pl) {
         var row = el('div', 'plrow' + (pl.id === act ? ' cur' : ''), '<span class="plav">' + esc(initials(pl.name)) + '</span><span class="plt"><b>' + esc(pl.name) + '</b><i>' + (pl.type === 'xtream' ? 'Xtream · ' + esc(pl.server.replace(/^https?:\/\//, '')) : pl.free ? 'Free public list' : 'M3U') + ' · ' + (pl.count ? num(pl.count) + ' channels' : 'not loaded') + ' · updated ' + ago(pl.updated) + '</i></span>');
-        var bs = el('span', 'plb'); bs.appendChild(mkBtn(pl.id === act ? 'Open ✓' : 'Open', 'pl-open', 'sm', pl.id)); bs.appendChild(mkBtn('Refresh', 'pl-refresh', 'sm', pl.id));
+        var bs = el('span', 'plb'); bs.appendChild(mkBtn(pl.id === act ? 'Open ✓' : 'Open', 'pl-open', 'sm', pl.id)); bs.appendChild(mkBtn(T('refresh.56e3'), 'pl-refresh', 'sm', pl.id));
         if (pl.type === 'xtream') bs.appendChild(mkBtn('Account', 'pl-info', 'sm', pl.id));
         bs.appendChild(mkBtn('Delete', 'pl-del', 'sm bad', pl.id)); row.appendChild(bs); sc.appendChild(row);
       });
@@ -970,7 +970,7 @@
       var onoff = function (v) { return v ? 'On' : 'Off'; };
       row('Stream format (Xtream)', (SET.ext === 'ts' ? 'TS (MPEG-TS)' : 'HLS (m3u8)') + (curPl() && curPl().extLearned ? ' · this provider uses ' + curPl().extLearned : ''), 'set-ext');
       row('Sort channels', SET.sort === 'az' ? 'A–Z' : SET.sort === 'num' ? 'By number' : 'Provider order', 'set-sort');
-      row('Open on', { all: 'All channels', fav: 'Favorites', last: 'Last group used' }[SET.start], 'set-start');
+      row('Open on', { all: T('all.channels'), fav: 'Favorites', last: 'Last group used' }[SET.start], 'set-start');
       row('Open the last channel on start', onoff(SET.autoplay), 'set-auto');
       row('TV guide (now / next)', onoff(SET.guide), 'set-guide');
       row('Guide time shift', (SET.shift > 0 ? '+' : '') + SET.shift + ' h', 'set-shift');
@@ -1048,7 +1048,7 @@
     switch (a) {
       case 'livePlBtn': if (PLS.length) modal('manage'); else modal('add'); break;
       case 'liveSort': cycleSort(); break;
-      case 'liveRefresh': pl = curPl(); if (pl) { toast('Refreshing…'); loadTk++; showView('wrap'); refresh(pl, false, loadTk, false).catch(function () {}); } else modal('add'); break;
+      case 'liveRefresh': pl = curPl(); if (pl) { toast(T('refreshing')); loadTk++; showView('wrap'); refresh(pl, false, loadTk, false).catch(function () {}); } else modal('add'); break;
       case 'liveSet': modal('settings'); break;
       case 'close': closeModal(); break;
       case 'go-add': modal('add'); break;
@@ -1067,7 +1067,7 @@
         fmsg('Checking the login…');
         var nm = val('liveFName'), server = IPTV.normServer(sv), probe = { type: 'xtream', server: server, user: us, pass: pw, name: nm };
         getClient().run({ kind: 'auth', server: server, user: us, pass: pw, tries: tries(probe, server, false) }).then(function (info) {
-          closeModal(); addPlaylist(probe); if (info.exp) toast('Subscription valid until ' + new Date(info.exp * 1000).toLocaleDateString());
+          closeModal(); addPlaylist(probe); if (info.exp) toast(T('subscription.valid.until') + new Date(info.exp * 1000).toLocaleDateString());
         }, function (err) { fmsg(err.message, true); });
         break;
       }
@@ -1095,9 +1095,9 @@
       case 'set-pin': modal('pin', { mode: SET.pin ? 'clear' : 'set' }); break;
       case 'do-pin': {
         var pv = val('liveFPin'); if (!/^\d{4}$/.test(pv)) { fmsg('Enter exactly 4 digits', true); break; }
-        if (d === 'set') { SET.pin = pv; saveSet(); modal('settings'); toast('PIN set'); break; }
+        if (d === 'set') { SET.pin = pv; saveSet(); modal('settings'); toast(T('pin.set')); break; }
         if (pv !== SET.pin) { fmsg('Wrong PIN', true); break; }
-        if (d === 'clear') { SET.pin = ''; saveSet(); modal('settings'); toast('PIN removed'); break; }
+        if (d === 'clear') { SET.pin = ''; saveSet(); modal('settings'); toast(T('pin.removed')); break; }
         SET.adult = true; saveSet(); modal('settings');
         if (D && D.ready) finalize(undefined, undefined, function () { buildRailItems(); RL.setN(RAIL.length); RL.select(railIndexOfCur()); rebuildView(0); });
         break;
@@ -1109,7 +1109,7 @@
         SET.adult = !SET.adult; saveSet(); if (D && D.ready) { finalize(undefined, undefined, function () { buildRailItems(); RL.setN(RAIL.length); RL.select(railIndexOfCur()); rebuildView(0); }); } again(); break;
       case 'set-auto': SET.autoplay = !SET.autoplay; saveSet(); again(); break;
       case 'set-aspect': { var o = ['fit', 'fill', 'stretch', 'zoom']; SET.aspect = o[(o.indexOf(SET.aspect) + 1) % 4]; saveSet(); again(); break; }
-      case 'set-guideurl': pl = curPl(); if (pl && pl.type !== 'xtream') modal('guideurl', { url: pl.epgUrl || '' }); else toast('Xtream playlists find their guide automatically'); break;
+      case 'set-guideurl': pl = curPl(); if (pl && pl.type !== 'xtream') modal('guideurl', { url: pl.epgUrl || '' }); else toast(T('xtream.playlists.find.their.guide.automatically')); break;
       case 'do-guideurl': pl = curPl(); if (pl) { pl.epgUrl = val('liveFGuide'); pl.epgAt = 0; savePls(); closeModal(); if (D) { D.epgState = ''; loadGuide(true); } } break;
       case 'clear-data': ['fav', 'rec', 'last'].forEach(function (w) { PLS.forEach(function (p) { try { localStorage.removeItem(userKey(w, p)); } catch (x) { /* ignore */ } }); }); PLS.forEach(function (p) { p.epgAt = 0; db.dropEpg(pid(p)); }); savePls(); if (D) { loadUserData(); buildRailItems(); RL.setN(RAIL.length); RL.select(railIndexOfCur()); rebuildView(0); } fmsg('Favorites, recent channels and saved guides cleared'); break;
       case 'input': break;

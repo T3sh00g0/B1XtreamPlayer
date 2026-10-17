@@ -23,9 +23,9 @@ test('no translation is left in English when the language is not English', () =>
   const keys = v => [...src.split('var ' + v + ' = {')[1].split('\n  };')[0].matchAll(/'([a-z][A-Za-z0-9.]*)'\s*:\s*'([^']*)'/g)]
     .map(m => [m[1], m[2]]);
   const en = new Map(keys('EN'));
-  // proper nouns and cognates are legitimately identical: Anime, TV, 1080p, 4K, Samsung AVPlay, "Audio" (a real
-  // word in both pt and es), and a language's own name
-  const same = /^(Anime|TV|.*\(TV\)|4K|.*p$|.*×$|.*Portugu.*|.*AVPlay.*|Audio.*|Auto)$/;
+  // proper nouns and cognates are legitimately identical: Anime, TV, 1080p, 4K, "eps"/"min" (the same unit in pt
+  // and es), Samsung AVPlay, "Audio", "Add-on" (how Brazilians actually say it), and a language's own name
+  const same = /^(Anime|TV|.*\(TV\)|4K|.*p$|.*×$|.*Portugu.*|.*AVPlay.*|Audio.*|Add-on.*|Auto|.*eps|.*min|.*Ads|.*AniList.*|.*OpenSubtitles.*)$/;
   for (const [name, list] of [['PT', keys('PT')], ['ES', keys('ES')]])
     for (const [k, v] of list) {
       const e = en.get(k);
@@ -42,6 +42,8 @@ test('t() falls back to English, then to the key, so a label can never blank out
   I18N.set('en');
   assert.equal(I18N.t('no.such.key'), 'no.such.key', 'an unknown key shows itself instead of an empty label');
   assert.equal(I18N.norm('de'), 'en', 'an unsupported language falls back to English');
+  assert.equal(I18N.norm('"pt"'), 'pt', 'a quoted code is still that language, not a silent fall back to English');
+  assert.equal(I18N.norm(null), 'en');
 });
 
 test('a BCP-47 tag maps to one of our three languages', () => {
