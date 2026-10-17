@@ -20,7 +20,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 /**
- * Android TV / Fire TV / tablet wrapper for the Aniultimatium web app.
+ * Android TV / Fire TV / tablet wrapper for the B1XtreamPlayer web app.
  * The whole app (the same files as the Samsung .wgt) is bundled in assets/ and runs in a WebView. What the wrapper adds:
  *  - the TV launcher entry (leanback banner), a D-pad friendly full-screen window, Back and Menu handling;
  *  - popup blocking: window.open() from the movie players and ad redirects of the top page are stopped, and counted so the app can tag the source;

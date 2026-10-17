@@ -8,7 +8,7 @@
   <content src="index.html"/>
   <feature name="http://tizen.org/feature/screen.size.all"/>
   <icon src="icon.png"/>
-  <name>Aniultimatium</name>
+  <name>B1XtreamPlayer</name>
   <tizen:profile name="tv"/>
   <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto"/>
   <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>

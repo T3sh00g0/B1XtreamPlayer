@@ -1,4 +1,4 @@
-# Aniultimatium — crawlers are welcome on the public pages; the API and the account link page are not for indexing.
+# B1XtreamPlayer — crawlers are welcome on the public pages; the API and the account link page are not for indexing.
 User-agent: *
 Allow: /
 Disallow: /api
