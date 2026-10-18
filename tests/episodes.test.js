@@ -85,3 +85,29 @@ test('a card without artwork still shows its episode number', () => {
   assert.ok(css.includes('.epc .thumb.none'), 'a card with no image needs its own shape');
   assert.ok(css.includes('#dEps.cards'), 'the card grid has to exist in CSS');
 });
+
+test('anime episode artwork comes from Kitsu, reached by the MAL id AniList already gave us', () => {
+  // AniList cannot serve this: Media.episodes is an Int now and AiringSchedule carries no picture. Its
+  // streamingEpisodes has artwork but never a synopsis (measured on Naruto: 26 entries, 0 descriptions).
+  assert.ok(js.includes('/mappings?filter[externalSite]=myanimelist/anime&filter[externalId]='), 'MAL -> Kitsu lookup');
+  assert.ok(js.includes('relationships.item'), 'the mapping points at the Kitsu item through a relationship');
+  assert.ok(js.includes("desc: String(a.description || a.synopsis || '')"), 'Kitsu is the only source of a synopsis');
+  assert.ok(js.includes("if (bag.kitsu || !a || !a.mal) return;"), 'no MAL id, nothing to look up');
+  assert.ok(js.includes("Accept: 'application/vnd.api+json'"), 'Kitsu answers 406 to a plain application/json');
+});
+
+test('the Kitsu page size stays at 20', () => {
+  // measured: page[limit]=20 is the maximum - 21 and 50 both answer HTTP 400 - and page[number] is ignored,
+  // pages 1, 2 and 3 all return episodes 1-20. Raising this number silently empties the whole grid.
+  assert.ok(js.includes("'/episodes?page[limit]=20'"), 'the Kitsu request must ask for 20');
+  assert.ok(!/page\[limit\]='?\s*\+?\s*EP_PER/.test(js), 'EP_PER is 50 and Kitsu refuses it');
+});
+
+test('Kitsu wins on picture, title and text; AniList keeps the air date', () => {
+  // AniList is the only one of the two with an airing date, and skipping Kitsu whenever AniList already had a
+  // thumbnail is what left Naruto with 26 pictures and no descriptions at all.
+  assert.ok(js.includes('if (e.thumb) b.thumb = e.thumb;'), 'Kitsu fills the thumbnail');
+  assert.ok(js.includes('if (e.desc) b.desc = e.desc;'), 'Kitsu fills the synopsis');
+  assert.ok(js.includes('var e = m[k], b = bag.map[k] || {};'), 'the AniList entry is kept, not replaced');
+  assert.ok(!js.includes('function hasThumb('), 'the early-out that skipped Kitsu is gone');
+});
