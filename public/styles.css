@@ -1,5 +1,5 @@
 /* Everything is sized in rem; main.js scales the root font-size to the window (TV, laptop, desktop). */
-:root{--bg:#0b0b12;--bg2:#14141f;--card:#1a1a28;--text:#f4f4f8;--muted:#a0a0b8;--accent:#ff3d7f;--accent-rgb:255,61,127;--glow:#00e5ff;--nav:4.6rem;--cw:11.5rem}
+:root{--bg:#0b0b12;--bg2:#14141f;--card:#1a1a28;--text:#f4f4f8;--muted:#a0a0b8;--accent:#ff3d7f;--accent-rgb:255,61,127;--glow:#ff3d7f;--nav:4.6rem;--cw:11.5rem}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Segoe UI",Roboto,Arial,Helvetica,sans-serif;font-size:16px}
 body{-webkit-font-smoothing:antialiased}
@@ -15,9 +15,9 @@ svg.ic{width:1.3em;height:1.3em;fill:currentColor;vertical-align:-.25em;flex:non
    invadia o vizinho e fazia varios cartoes parecerem acesos de uma vez.
    O anel branco continua do mesmo tamanho: e' ele que diz 'voce esta
    aqui', e na TV quem navega e' o controle remoto, que precisa ver. */
-.focused{z-index:6;box-shadow:0 0 0 .2rem #fff,0 0 .5rem .15rem var(--glow),0 0 1.1rem .2rem rgba(0,229,255,.22)}
+.focused{z-index:6;box-shadow:0 0 0 .2rem #fff,0 0 .5rem .15rem var(--glow),0 0 1.1rem .2rem rgba(var(--accent-rgb),.22)}
 .card.focused{box-shadow:none;transform:scale(1.04)}
-.card.focused .poster{box-shadow:0 0 0 .2rem #fff,0 0 .5rem .15rem var(--glow),0 0 1.2rem .25rem rgba(0,229,255,.24)}
+.card.focused .poster{box-shadow:0 0 0 .2rem #fff,0 0 .5rem .15rem var(--glow),0 0 1.2rem .25rem rgba(var(--accent-rgb),.24)}
 .card.focused .ct{color:#fff}
 
 /* ---------- Nav ---------- */
@@ -63,6 +63,12 @@ svg.ic{width:1.3em;height:1.3em;fill:currentColor;vertical-align:-.25em;flex:non
 .tab .tl{margin-left:.45rem;max-width:0;opacity:0;overflow:hidden;
   transition:max-width .18s ease,opacity .18s ease}
 .tab:hover .tl,.tab.focused .tl{max-width:22rem;opacity:1}
+/* Avatar do menu de perfil: circulo com a inicial, na cor gerada do usuario.
+   Fica no lugar do icone de pessoa. flex:none porque o .tab e' flex, e um item
+   flex encolhe antes de trocar de linha — sem isso o circulo vira uma bolha. */
+.tab .avatar{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.9rem;font-weight:800;color:#fff;line-height:1}
 .tab[data-tab=account] .tl{max-width:22rem;opacity:1}
 .tab.active{color:#fff;background:rgba(var(--accent-rgb),.28)}
 .tab.focused{background:#1d2b3a;color:#fff}
@@ -213,7 +219,7 @@ video::cue{font-size:1.9rem;background:rgba(0,0,0,.6);color:#fff}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;margin-bottom:.45rem;border-radius:.7rem;background:var(--card);font-size:1.15rem;cursor:pointer}
 .mrow .ml{color:var(--muted);font-weight:600}
 .mrow .mv{font-weight:800;color:#fff;text-align:right}
-.mrow.sel{background:#1d2b3a;box-shadow:0 0 0 .16rem #fff,0 0 .45rem .12rem var(--glow),0 0 1rem .2rem rgba(0,229,255,.2)}
+.mrow.sel{background:#1d2b3a;box-shadow:0 0 0 .16rem #fff,0 0 .45rem .12rem var(--glow),0 0 1rem .2rem rgba(var(--accent-rgb),.2)}
 .mhint{font-size:.9rem;color:var(--muted);margin-top:.6rem}
 
 /* ---------- Movies / accounts / history / skip ---------- */
@@ -366,7 +372,7 @@ body.lite #nav,body.lite #nav.solid{box-shadow:none}
 .railrow.cur{color:#fff;background:rgba(var(--accent-rgb),.20)}
 .railrow.cur .rli{color:var(--accent)}
 .railrow.sel{background:rgba(255,255,255,.07)}
-.railrow.focused{background:#1d2b3a;color:#fff;box-shadow:inset 0 0 0 .2rem #fff,inset 0 0 1.4rem rgba(0,229,255,.35)}
+.railrow.focused{background:#1d2b3a;color:#fff;box-shadow:inset 0 0 0 .2rem #fff,inset 0 0 1.4rem rgba(var(--accent-rgb),.35)}
 #liveTools{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
 .lsearch{flex:1 1 auto;min-width:0}
 #liveSearch{width:100%;height:3.4rem;padding:0 1.3rem;font-size:1.2rem;background:var(--card);border:.15rem solid #33334a;border-radius:.9rem;outline:none}
@@ -392,7 +398,7 @@ body.lite #nav,body.lite #nav.solid{box-shadow:none}
 .chfav{flex:none;width:1.8rem;color:var(--accent)}
 .chrow.on{box-shadow:inset .3rem 0 0 var(--accent)}
 .chrow.sel{background:rgba(255,255,255,.07)}
-.chrow.focused{background:#1d2b3a;box-shadow:inset 0 0 0 .2rem #fff,inset 0 0 1.6rem rgba(0,229,255,.35)}
+.chrow.focused{background:#1d2b3a;box-shadow:inset 0 0 0 .2rem #fff,inset 0 0 1.6rem rgba(var(--accent-rgb),.35)}
 .chrow.focused .chs{color:#cfe}
 .chrow.side{padding-left:.2rem}
 #liveInfo{padding:1.5rem 1.5rem;border-radius:1.2rem;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:.1rem solid rgba(255,255,255,.06)}

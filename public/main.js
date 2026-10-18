@@ -758,11 +758,25 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   // ======================= Tabs =======================
   var VIEW_OF = { home: 'viewHome', movies: 'viewHome', tv: 'viewHome', live: 'viewLive', search: 'viewSearch', list: 'viewList', history: 'viewHistory', account: 'viewAccount', settings: 'viewSettings' };
   var TAB_ICON = { home: 'home', movies: 'film', tv: 'tv', live: 'live', search: 'search', list: 'list', history: 'history', account: 'person', settings: 'gear' };
+  // Avatar do menu de perfil. A plataforma NAO tem imagem: avatar_url esta
+  // vazio em 100% dos perfis e nao existe endpoint que o devolva (medido).
+  // O que existe e' avatar_color_hex e um avatar_id symbolic. Entao isto e'
+  // um avatar GERADO do usuario: a mesma pessoa recebe sempre a mesma cor,
+  // porque a matematica nao depende de nada externo.
+  function avatarDoUsuario(nome) {
+    var n = String(nome || '').trim() || '?';
+    var h = 0, i;
+    for (i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
+    return '<span class="avatar" style="background:hsl(' + h + ',62%,42%)">' + esc(n.charAt(0).toUpperCase()) + '</span>';
+  }
   function paintTabs() {
     var tabs = document.querySelectorAll('.tab'), names = { home: T('nav.anime'), movies: T('nav.movies'), tv: T('nav.tv'), live: T('nav.live'), search: T('nav.search'), list: T('nav.list'), history: T('nav.history'), account: auth() ? auth().username : T('nav.account'), settings: T('nav.settings') };
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i].getAttribute('data-tab');
-      tabs[i].innerHTML = ic(TAB_ICON[t]) + '<span class="tl">' + esc(names[t]) + '</span>';
+      // Na conta, o boneco vira avatar. Nas outras, o icone segue como esta.
+      var marca = t === 'account' ? avatarDoUsuario(auth() && auth().username)
+                                : ic(TAB_ICON[t]);
+      tabs[i].innerHTML = marca + '<span class="tl">' + esc(names[t]) + '</span>';
       tabs[i].className = 'tab focusable' + (t === state.tab ? ' active' : '') + (tabs[i] === state.focusEl ? ' focused' : '');
       tabs[i].__tab = t;
     }
@@ -1766,7 +1780,13 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   var ACCENTS = { pink: '255,61,127', cyan: '0,200,230', violet: '150,110,255', green: '61,220,151', orange: '255,150,50' };
   function applyAccent() {
     var k = store.get('ea_accent', 'pink'), rgb = ACCENTS[k] || ACCENTS.pink, p = rgb.split(',');
-    var r = document.documentElement.style; r.setProperty('--accent-rgb', rgb); r.setProperty('--accent', 'rgb(' + rgb + ')');
+    var r = document.documentElement.style;
+    r.setProperty('--accent-rgb', rgb);
+    r.setProperty('--accent', 'rgb(' + rgb + ')');
+    // O brilho acompanha a cor de destaque. Sem isto, `--glow` ficava no
+    // ciano do :root para sempre: trocar a cor trocava os botoes e nao
+    // tocava borda de campo focado, spinner, halo do menu e dos cards.
+    r.setProperty('--glow', 'rgb(' + rgb + ')');
   }
   var QOPTS = [['auto', T('v.q.auto')], ['1080', T('v.q.1080')], ['720', T('v.q.720')], ['480', T('v.q.480')]];
   var APPSET = [
