@@ -8,8 +8,8 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
 // errada o sintoma e' silencioso: o login responde 200, o /auth/v1/user
 // responde 200 e cada /rest/v1/rpc/* volta 401 — o app entra e nao
 // sincroniza nada, sem mensagem dizendo o porque.
-const PLATFORM_URL = "http://localhost:18010";
-const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzkwMjg4Mjk1LCJleHAiOjE5NDc5NjgyOTV9.Me5TiuXooOF5gF2DNS1M2aDj01_yuyb3yzr7L1NPXDw";
+const PLATFORM_URL = "https://streaming.b1nar.app";
+const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
 
 (function () {
   'use strict';
