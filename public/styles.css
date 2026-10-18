@@ -10,9 +10,14 @@ button{cursor:pointer;border:0;background:none}
 svg.ic{width:1.3em;height:1.3em;fill:currentColor;vertical-align:-.25em;flex:none}
 
 /* ---------- Focus: bright, glowing, impossible to miss ---------- */
-.focused{z-index:6;box-shadow:0 0 0 .2rem #fff,0 0 1rem .3rem var(--glow),0 0 2.6rem .7rem rgba(0,229,255,.55)}
-.card.focused{box-shadow:none;transform:scale(1.07)}
-.card.focused .poster{box-shadow:0 0 0 .22rem #fff,0 0 1rem .35rem var(--glow),0 0 2.8rem .8rem rgba(0,229,255,.55)}
+/* Brilho bem mais discreto. O que enchia a tela era a 3a camada:
+   2.6rem de blur com .7rem de espalhamento e' mancha, nao brilho — ela
+   invadia o vizinho e fazia varios cartoes parecerem acesos de uma vez.
+   O anel branco continua do mesmo tamanho: e' ele que diz 'voce esta
+   aqui', e na TV quem navega e' o controle remoto, que precisa ver. */
+.focused{z-index:6;box-shadow:0 0 0 .2rem #fff,0 0 .5rem .15rem var(--glow),0 0 1.1rem .2rem rgba(0,229,255,.22)}
+.card.focused{box-shadow:none;transform:scale(1.04)}
+.card.focused .poster{box-shadow:0 0 0 .2rem #fff,0 0 .5rem .15rem var(--glow),0 0 1.2rem .25rem rgba(0,229,255,.24)}
 .card.focused .ct{color:#fff}
 
 /* ---------- Nav ---------- */
@@ -96,7 +101,7 @@ svg.ic{width:1.3em;height:1.3em;fill:currentColor;vertical-align:-.25em;flex:non
 .btn{display:inline-flex;align-items:center;gap:.6rem;height:3.4rem;padding:0 1.8rem;font-size:1.25rem;font-weight:700;border-radius:.8rem;background:rgba(255,255,255,.16);color:#fff;transition:transform .12s}
 .btn.primary{background:var(--accent)}
 .btn.ghost{background:rgba(0,0,0,.45)}
-.btn.focused{transform:scale(1.06);background:#fff;color:#0b0b12}
+.btn.focused{transform:scale(1.03);background:#fff;color:#0b0b12}
 .btn.primary.focused{background:var(--accent);color:#fff}
 #heroDots{position:absolute;right:3rem;bottom:4.5rem;display:flex;gap:.5rem}
 #heroDots i{width:.7rem;height:.7rem;border-radius:50%;background:rgba(255,255,255,.3)}
@@ -208,7 +213,7 @@ video::cue{font-size:1.9rem;background:rgba(0,0,0,.6);color:#fff}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;margin-bottom:.45rem;border-radius:.7rem;background:var(--card);font-size:1.15rem;cursor:pointer}
 .mrow .ml{color:var(--muted);font-weight:600}
 .mrow .mv{font-weight:800;color:#fff;text-align:right}
-.mrow.sel{background:#1d2b3a;box-shadow:0 0 0 .18rem #fff,0 0 .9rem .25rem var(--glow),0 0 2.2rem .6rem rgba(0,229,255,.5)}
+.mrow.sel{background:#1d2b3a;box-shadow:0 0 0 .16rem #fff,0 0 .45rem .12rem var(--glow),0 0 1rem .2rem rgba(0,229,255,.2)}
 .mhint{font-size:.9rem;color:var(--muted);margin-top:.6rem}
 
 /* ---------- Movies / accounts / history / skip ---------- */
