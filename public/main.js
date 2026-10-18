@@ -8,8 +8,8 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
 // errada o sintoma e' silencioso: o login responde 200, o /auth/v1/user
 // responde 200 e cada /rest/v1/rpc/* volta 401 — o app entra e nao
 // sincroniza nada, sem mensagem dizendo o porque.
-const PLATFORM_URL = "https://streaming.b1nar.app";
-const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
+const PLATFORM_URL = "http://localhost:18010";
+const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzkwMjg4Mjk1LCJleHAiOjE5NDc5NjgyOTV9.Me5TiuXooOF5gF2DNS1M2aDj01_yuyb3yzr7L1NPXDw";
 
 (function () {
   'use strict';
@@ -185,7 +185,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function scheduleSync() { if (!auth()) return; clearTimeout(syncTimer); syncTimer = setTimeout(function () { syncNow(false); }, 2500); }
 
     // O content_type da plataforma e' movie | series | anime | tv. Nao existe
-    // 'live' nem 'channel' no projeto: o token de IPTV ao vivo e' 'tv'.
+    // 'live' nem T('channel') no projeto: o token de IPTV ao vivo e' 'tv'.
     // O app ja sabe qual e' cada um — `isVid()` le `kind`, e o progresso guarda
     // o `anime` enxuto ao lado do episodio.
     function contentTypeDe(a) {
@@ -911,7 +911,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     if (t === 'list') renderList();
     if (t === 'history') renderHistory();
     if (t === 'account') renderAccount();
-    if (t === 'settings') { paintTipsBtn(); paintSetSubs(); paintSettingsApp(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = T('currently.using') + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + T('test.streams'); $('setReset').innerHTML = 'Reset'; if (focusContent !== false) setFocus($('serverInput')); }
+    if (t === 'settings') { paintTipsBtn(); paintSetCards(); paintSetSubs(); paintSettingsApp(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = T('currently.using') + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + T('test.streams'); $('setReset').innerHTML = 'Reset'; if (focusContent !== false) setFocus($('setApp').firstChild || $('setAppLang').firstChild); }
     if (focusContent && isHomeTab(t)) setFocus($('heroPlay'));
     if (focusContent && t === 'list') { var f = $('listGrid').firstChild; if (f) setFocus(f); }
     if (focusContent && t === 'history') { var hb = $('clearHist'); setFocus($('histGrid').firstChild || hb); }
@@ -1597,14 +1597,19 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     return { off: Math.round(off * 10) / 10, share: best.c / diffs.length };
   }
   function itemsOf(lang, kind) { var out = []; state.os.items.forEach(function (it, i) { if (it.lang === lang && (!kind || it.kind === kind)) out.push(i); }); return out; }
-  // Automatic choice, no clicks needed: OpenSubtitles in the remembered language (English by default).
-  // When the stream carries its own English track, every OpenSubtitles candidate is scored against it and the best-aligned one wins
+  function anyOf(kind) { var out = []; state.os.items.forEach(function (it, i) { if (it.kind === kind) out.push(i); }); return out; }
+  // Automatic choice, no clicks needed: OpenSubtitles in the remembered language (the stream's own track by default).
+  // When the stream carries its own reference track, every OpenSubtitles candidate is scored against it and the best-aligned one wins
   // (its offset is applied), so the text is OpenSubtitles' but the timing is locked to this exact release.
   function subAuto() {
-    var o = state.os, pref = store.get('ea_sublang', 'en'), kind = store.get('ea_subkind', 'os');
-    if (pref === 'off') pref = 'en';                                    // legacy value: "Off" is per-title now
+    var o = state.os, pref = store.get('ea_sublang', 'auto'), kind = store.get('ea_subkind', 'os');
+    if (pref === 'off') pref = 'auto';                                    // legacy value: "Off" is per-title now
     if (o.userPick) return;
-    var key = o.key, st = itemsOf(pref, 'stream'), os = itemsOf(pref, 'os'), hard = state.src && state.src.hardsub;
+    // "auto" (the default) takes whichever subtitle track the stream itself carries, in any language: on a multi-audio anime
+    // that track is usually already the one the viewer wants. Only when the stream carries none do we fall back to
+    // OpenSubtitles in English, which is what this used to do unconditionally.
+    var auto = pref === 'auto';
+    var key = o.key, st = auto ? anyOf('stream') : itemsOf(pref, 'stream'), os = itemsOf(auto ? 'en' : pref, 'os'), hard = state.src && state.src.hardsub;
     if (hard && !st.length) return;                                    // picture already has burned-in subtitles
     if (kind === 'stream' && st.length) { if (o.idx < 0) { subSelect(st[0], true); o.auto = true; } return; }   // you explicitly prefer the stream's own track
     if (!os.length) {                                                  // OpenSubtitles not (yet) available: show the stream track meanwhile
@@ -1840,36 +1845,56 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     r.setProperty('--glow', 'rgb(' + rgb + ')');
   }
   var QOPTS = [['auto', T('v.q.auto')], ['1080', T('v.q.1080')], ['720', T('v.q.720')], ['480', T('v.q.480')]];
+  // Subtitles: a curated short list, because a settings row cycles on OK and the full 24-language list is in the
+  // player's Subtitle menu. "auto" follows the stream's own track when it has one.
+  var SUBLANG = [['auto', T('w.auto')], ['en', 'English'], ['pt', 'Portuguese'], ['es', 'Spanish'], ['ja', 'Japanese']];
   var APPSET = [
     ['ea_lang', T('set.lang'), I18N.detect(), I18N.opts(), function (v) {
       I18N.set(v);
       location.reload();                             // labels are baked when a view is painted, so the cheapest correct change is a reload
-    }],
-    ['ea_engine', T('set.engine'), 'auto', [['auto', T('v.engine.auto')], ['avplay', T('v.engine.avplay')], ['html5', T('v.engine.html5')]]],
-    ['ea_start', T('set.start'), 'home', [['home', T('nav.anime')], ['movies', T('nav.movies')], ['tv', T('nav.tv')], ['live', T('nav.live')]]],
-    ['ea_accent', T('set.accent'), 'pink', [['pink', T('v.accent.pink')], ['cyan', T('v.accent.cyan')], ['violet', T('v.accent.violet')], ['green', T('v.accent.green')], ['orange', T('v.accent.orange')]], applyAccent],
-    ['ea_autonext', T('set.autonext'), true, [[true, T('w.on')], [false, T('w.off')]]],
-    ['ea_autoskip', T('set.autoskip'), false, [[false, T('w.off')], [true, T('w.on')]]],
-    ['ea_audio', T('set.audio'), 'sub', [['sub', T('v.audio.sub')], ['dub', T('v.audio.dub')], ['ptbr', T('v.audio.ptbr')]], function (v) { state.audioPref = v; }],
-    ['ea_q', T('set.qanime'), 'auto', QOPTS],
-    ['ea_mq', T('set.qmovie'), 'auto', [['auto', T('v.q.auto')], ['2160', T('v.q.2160')], ['1080', T('v.q.1080')], ['720', T('v.q.720')], ['480', T('v.q.480')]], function (v) { state.mq = v; }],
-    ['ea_hero', T('set.hero'), true, [[true, T('w.rotate')], [false, T('w.off')]]],
-    ['ea_adwarn', T('set.adwarn'), true, [[true, T('w.show')], [false, T('w.hide')]]],
-    ['ea_noads', T('set.noads'), false, [[false, T('w.off')], [true, T('w.on')]]]
+    }, 'lang'],
+    ['ea_sublang', T('set.sublang'), 'auto', SUBLANG, function (v) { store.set('ea_sublang', v); }, 'lang'],
+    ['ea_audio', T('set.audio'), 'sub', [['sub', T('v.audio.sub')], ['dub', T('v.audio.dub')], ['ptbr', T('v.audio.ptbr')]], function (v) { state.audioPref = v; }, 'lang'],
+    ['ea_engine', T('set.engine'), 'auto', [['auto', T('v.engine.auto')], ['avplay', T('v.engine.avplay')], ['html5', T('v.engine.html5')]], '', 'app'],
+    ['ea_start', T('set.start'), 'home', [['home', T('nav.anime')], ['movies', T('nav.movies')], ['tv', T('nav.tv')], ['live', T('nav.live')]], '', 'app'],
+    ['ea_accent', T('set.accent'), 'pink', [['pink', T('v.accent.pink')], ['cyan', T('v.accent.cyan')], ['violet', T('v.accent.violet')], ['green', T('v.accent.green')], ['orange', T('v.accent.orange')]], applyAccent, 'app'],
+    ['ea_autonext', T('set.autonext'), true, [[true, T('w.on')], [false, T('w.off')]], '', 'app'],
+    ['ea_autoskip', T('set.autoskip'), false, [[false, T('w.off')], [true, T('w.on')]], '', 'app'],
+    ['ea_q', T('set.qanime'), 'auto', QOPTS, '', 'app'],
+    ['ea_mq', T('set.qmovie'), 'auto', [['auto', T('v.q.auto')], ['2160', T('v.q.2160')], ['1080', T('v.q.1080')], ['720', T('v.q.720')], ['480', T('v.q.480')]], function (v) { state.mq = v; }, 'app'],
+    ['ea_hero', T('set.hero'), true, [[true, T('w.rotate')], [false, T('w.off')]], '', 'app'],
+    ['ea_adwarn', T('set.adwarn'), true, [[true, T('w.show')], [false, T('w.hide')]], '', 'app'],
+    ['ea_noads', T('set.noads'), false, [[false, T('w.off')], [true, T('w.on')]], '', 'app']
   ].filter(function (r) { return r[0] !== 'ea_engine' || IS_TIZEN; });      // AVPlay is the Samsung TV's own player: on LG and Android there is no such choice to offer
-  function setLabel(row) { var cur = store.get(row[0], row[2]), o = row[3].filter(function (x) { return String(x[0]) === String(cur); })[0]; return o ? o[1] : String(cur); }
+  function setLabel(row) {
+    var cur = store.get(row[0], row[2]), o = row[3].filter(function (x) { return String(x[0]) === String(cur); })[0];
+    // the settings row offers a short list, but the player's own subtitle menu can store any of the 24 codes: name it, don't leak "ml"
+    return o ? o[1] : (LANG_NAMES[cur] || String(cur));
+  }
+  function setBox(row) { return $((row[5] === 'lang') ? 'setAppLang' : 'setApp'); }   // language gets its own card in the right column
+  function paintSetCards() {
+    var map = { setCardPlay: 'set.card.play', setCardServer: 'set.card.server', setCardSubs: 'set.card.subs',
+                setCardPerf: 'set.card.perf', setCardTips: 'set.card.tips', setCardLang: 'set.card.lang' };
+    for (var id in map) { var e = $(id); if (e) e.textContent = T(map[id]); }
+    var hint = $('setLangHint'); if (hint) hint.textContent = T('set.langhint');
+  }
   function paintSettingsApp() {
-    var box = $('setApp'); if (!box) return; box.innerHTML = '';
-    APPSET.forEach(function (row, i) { var b = el('button', 'setr focusable', '<span>' + esc(row[1]) + '</span><b>' + esc(setLabel(row)) + '</b>'); b.__set = i; box.appendChild(b); });
-    var ab = el('button', 'setr focusable', '<span>' + T('set.addon') + '</span><b>' + (addonUrl() ? esc(addonName()) : T('set.none')) + '</b>'); ab.__set = 'addon'; box.appendChild(ab);
-    var c = customSrc(), cb = el('button', 'setr focusable', '<span>' + T('set.custom') + '</span><b>' + (c ? esc(c.name) : T('set.none')) + '</b>'); cb.__set = 'custom'; box.appendChild(cb);
+    var a = $('setApp'); if (!a) return; a.innerHTML = '';
+    var b = $('setAppLang'); if (b) b.innerHTML = '';
+    APPSET.forEach(function (row, i) { var e = el('button', 'setr focusable', '<span>' + esc(row[1]) + '</span><b>' + esc(setLabel(row)) + '</b>'); e.__set = i; setBox(row).appendChild(e); });
+    var ab = el('button', 'setr focusable', '<span>' + T('set.addon') + '</span><b>' + (addonUrl() ? esc(addonName()) : T('set.none')) + '</b>'); ab.__set = 'addon'; a.appendChild(ab);
+    var c = customSrc(), cb = el('button', 'setr focusable', '<span>' + T('set.custom') + '</span><b>' + (c ? esc(c.name) : T('set.none')) + '</b>'); cb.__set = 'custom'; a.appendChild(cb);
     $('setCustomHelp').textContent = c ? c.url : addonUrl() ? T('add.on') + addonUrl() : 'Add a player of your own with an address like https://player.example/movie/{tmdb} ({imdb} {tmdb} {s} {e} are filled in).';
   }
   function cycleAppSetting(i) {
     var row = APPSET[i], cur = store.get(row[0], row[2]), opts = row[3], at = 0, k;
     for (k = 0; k < opts.length; k++) if (String(opts[k][0]) === String(cur)) at = k;
     var nv = opts[(at + 1) % opts.length][0]; store.set(row[0], nv); if (row[4]) row[4](nv);
-    paintSettingsApp(); var nb = $('setApp').children[i]; if (nb) setFocus(nb, true);
+    paintSettingsApp();
+    // the row may live in the other column now, so find it by its setting index rather than by child position
+    var box = setBox(row).children, nb = null;
+    for (var j = 0; j < box.length; j++) if (box[j].__set === i) { nb = box[j]; break; }
+    if (nb) setFocus(nb, true);
     if (row[0] === 'ea_hero' && state.hero.length > 1) setHeroList(state.hero);
   }
   function editCustomSource() {

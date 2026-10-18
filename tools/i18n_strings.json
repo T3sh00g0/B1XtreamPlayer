@@ -1543,5 +1543,45 @@
     "Reset all settings",
     "Restaurar todas as configurações",
     "Restaurar todos los ajustes"
+  ],
+  "@set.card.play": [
+    "Interface & playback",
+    "Interface e reprodução",
+    "Interfaz y reproducción"
+  ],
+  "@set.card.server": [
+    "Stream server",
+    "Servidor de streams",
+    "Servidor de flujos"
+  ],
+  "@set.card.subs": [
+    "Subtitles",
+    "Legendas",
+    "Subtítulos"
+  ],
+  "@set.card.perf": [
+    "Performance",
+    "Desempenho",
+    "Rendimiento"
+  ],
+  "@set.card.tips": [
+    "Tips",
+    "Dicas",
+    "Consejos"
+  ],
+  "@set.card.lang": [
+    "Language",
+    "Idioma",
+    "Idioma"
+  ],
+  "@set.langhint": [
+    "Interface text, anime audio and subtitles. Changing the interface language reloads the app.",
+    "Texto da interface, áudio do anime e legendas. Trocar o idioma da interface reinicia o app.",
+    "Texto de la interfaz, audio del anime y subtítulos. Cambiar el idioma de la interfaz reinicia la app."
+  ],
+  "@set.sublang": [
+    "Default subtitle language",
+    "Idioma padrão das legendas",
+    "Idioma predeterminado de los subtítulos"
   ]
 }

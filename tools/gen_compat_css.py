@@ -54,5 +54,5 @@ block += ['.noar .poster{height:0;padding-top:150%}', '.noar .poster img{positio
           '.nogrid #dEps{display:flex;flex-wrap:wrap}', '.nogrid #dEps .ep{width:8rem;margin:0 .9rem .9rem 0}',
           '.nogrid .ngrid{display:flex;flex-wrap:wrap}', '.nogrid .ngrid div{width:48.5%;margin:0 1% .8rem 0;box-sizing:border-box}',
           '@media (max-width:820px){.nogrid .ngrid div{width:100%}}']
-open(p, 'w').write(s + '\n'.join(block) + '\n')
+open(p, 'w', encoding='utf-8').write(s + '\n'.join(block) + '\n')   # must be utf-8: without it Windows writes cp1252 and re-encodes every em-dash in the CSS
 print(len(fb), 'flex-gap fallbacks;', {k: len(v) for k, v in med.items()})
