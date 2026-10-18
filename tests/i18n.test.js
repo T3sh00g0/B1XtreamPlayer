@@ -25,7 +25,7 @@ test('no translation is left in English when the language is not English', () =>
   const en = new Map(keys('EN'));
   // proper nouns and cognates are legitimately identical: Anime, TV, 1080p, 4K, "eps"/"min" (the same unit in pt
   // and es), Samsung AVPlay, "Audio", "Add-on" (how Brazilians actually say it), and a language's own name
-  const same = /^(Anime|TV|.*\(TV\)|4K|.*p$|.*×$|.*Portugu.*|.*AVPlay.*|Audio.*|Add-on.*|Auto|.*eps|.*min|.*Ads|.*AniList.*|.*OpenSubtitles.*)$/;
+  const same = /^(Anime|TV|.*\(TV\)|4K|.*p$|.*×$|.*Portugu.*|.*AVPlay.*|Audio.*|Add-on.*|Auto|Original|Interface|.*eps|.*min|.*Ads|.*AniList.*|.*OpenSubtitles.*)$/;
   for (const [name, list] of [['PT', keys('PT')], ['ES', keys('ES')]])
     for (const [k, v] of list) {
       const e = en.get(k);

@@ -207,65 +207,76 @@
     <div id="setPanel">
       <div id="setCols">
 
-        <div class="setcol">
+<div class="setcol">
 
-          <section class="setcard">
-            <h3 id="setCardPlay"></h3>
-            <p class="hint">OK changes a setting. Everything here is saved on this device.</p>
-            <div id="setApp" class="msets"></div>
-            <p class="hint" id="setCustomHelp"></p>
-            <div id="setAddonBox" class="hidden">
-              <input id="setAddonUrl" class="focusable" type="text" placeholder="https://your-addon.example/manifest.json" autocomplete="off" spellcheck="false">
-              <div class="setrow"><button id="setAddonSave" class="btn primary focusable">Save</button><button id="setAddonCancel" class="btn focusable">Cancel</button></div>
-            </div>
-            <div id="setCustomBox" class="hidden">
-              <input id="setCustomName" class="focusable" type="text" placeholder="Name (for example: My player)" autocomplete="off" spellcheck="false">
-              <input id="setCustomUrl" class="focusable" type="text" placeholder="https://player.example/movie/{tmdb}" autocomplete="off" spellcheck="false">
-              <div class="setrow"><button id="setCustomSave" class="btn primary focusable">Save</button><button id="setCustomCancel" class="btn focusable">Cancel</button></div>
-            </div>
-          </section>
+            <section class="setcard">
+              <h3 id="setCardUi"></h3>
+              <p class="hint">OK changes a setting. Everything here is saved on this device.</p>
+              <div id="setAppUi" class="msets"></div>
+            </section>
 
-          <section class="setcard">
-            <h3 id="setCardServer"></h3>
-            <p class="hint">Streaming sites block most cloud servers. If playback fails, run <b>npm start</b> on your computer
-              (it prints a TV address) and enter it here, e.g. <b>http://192.168.1.20:3000</b>. Leave empty to use the cloud backend.</p>
-            <input id="serverInput" class="focusable" type="text" placeholder="http://192.168.1.20:3000" autocomplete="off" spellcheck="false">
-            <div id="setBtns">
-              <button id="setSave" class="btn primary focusable"></button>
-              <button id="setTest" class="btn focusable"></button>
-              <button id="setReset" class="btn focusable"></button>
-            </div>
-            <div id="setUsing"></div>
-          </section>
+            <section class="setcard">
+              <h3 id="setCardPlay"></h3>
+              <div id="setApp" class="msets"></div>
+            </section>
 
-          <section class="setcard">
-            <h3 id="setCardSubs"></h3>
-            <p class="hint">Where subtitles sit on the screen (also in the player: Up, then Subtitle position).</p>
-            <div class="setrow"><button id="setSubPos" class="btn focusable"></button><button id="setSubSize" class="btn focusable"></button></div>
-          </section>
+            <section class="setcard">
+              <h3 id="setCardSrc"></h3>
+              <p class="hint" id="setCustomHelp"></p>
+              <div id="setAppSrc" class="msets"></div>
+              <div id="setAddonBox" class="hidden">
+                <input id="setAddonUrl" class="focusable" type="text" placeholder="https://your-addon.example/manifest.json" autocomplete="off" spellcheck="false">
+                <div class="setrow"><button id="setAddonSave" class="btn primary focusable">Save</button><button id="setAddonCancel" class="btn focusable">Cancel</button></div>
+              </div>
+              <div id="setCustomBox" class="hidden">
+                <input id="setCustomName" class="focusable" type="text" placeholder="Name (for example: My player)" autocomplete="off" spellcheck="false">
+                <input id="setCustomUrl" class="focusable" type="text" placeholder="https://player.example/movie/{tmdb}" autocomplete="off" spellcheck="false">
+                <div class="setrow"><button id="setCustomSave" class="btn primary focusable">Save</button><button id="setCustomCancel" class="btn focusable">Cancel</button></div>
+              </div>
+            </section>
 
-          <section class="setcard">
-            <h3 id="setCardPerf"></h3>
-            <p class="hint">Lite mode turns off animations and the rotating banner and loads smaller pictures. It is switched on automatically on 2018 (Tizen 4) TVs.</p>
-            <div class="setrow"><button id="setLite" class="btn focusable"></button></div>
-          </section>
+            <section class="setcard">
+              <h3 id="setCardServer"></h3>
+              <p class="hint">Streaming sites block most cloud servers. If playback fails, run <b>npm start</b> on your computer
+                (it prints a TV address) and enter it here, e.g. <b>http://192.168.1.20:3000</b>. Leave empty to use the cloud backend.</p>
+              <input id="serverInput" class="focusable" type="text" placeholder="http://192.168.1.20:3000" autocomplete="off" spellcheck="false">
+              <div id="setBtns">
+                <button id="setSave" class="btn primary focusable"></button>
+                <button id="setTest" class="btn focusable"></button>
+                <button id="setReset" class="btn focusable"></button>
+              </div>
+              <div id="setUsing"></div>
+            </section>
 
-          <section class="setcard">
-            <h3 id="setCardTips"></h3>
-            <div class="setrow"><button id="setTips" class="btn focusable"></button><button id="setResetAll" class="btn focusable"></button></div>
-          </section>
+          </div>
 
-        </div>
+          <div class="setcol">
 
-        <div class="setcol">
-          <section class="setcard">
-            <h3 id="setCardLang"></h3>
-            <p class="hint" id="setLangHint"></p>
-            <div id="setAppLang" class="msets"></div>
-          </section>
-        </div>
+            <section class="setcard">
+              <h3 id="setCardLang"></h3>
+              <p class="hint" id="setLangHint"></p>
+              <div id="setAppLang" class="msets"></div>
+            </section>
 
-      </div>
+            <section class="setcard">
+              <h3 id="setCardSubs"></h3>
+              <p class="hint">Where subtitles sit on the screen (also in the player: Up, then Subtitle position).</p>
+              <div class="setrow"><button id="setSubPos" class="btn focusable"></button><button id="setSubSize" class="btn focusable"></button></div>
+            </section>
+
+            <section class="setcard">
+              <h3 id="setCardPerf"></h3>
+              <p class="hint">Lite mode turns off animations and the rotating banner and loads smaller pictures. It is switched on automatically on 2018 (Tizen 4) TVs.</p>
+              <div class="setrow"><button id="setLite" class="btn focusable"></button></div>
+            </section>
+
+            <section class="setcard">
+              <h3 id="setCardTips"></h3>
+              <div class="setrow"><button id="setTips" class="btn focusable"></button><button id="setResetAll" class="btn focusable"></button></div>
+            </section>
+
+          </div>
+
       <pre id="setOut"></pre>
     </div>
   </main>

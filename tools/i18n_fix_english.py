@@ -17,13 +17,21 @@ d = json.load(io.open(jp, encoding='utf-8'))
 
 # full [english, portuguese, spanish] for the welcome box: this file is the authority for these 21 strings
 STRINGS = {
-    'set.card.play': ['Interface & playback', 'Interface e reprodução', 'Interfaz y reproducción'],
+    'set.card.ui': ['Interface', 'Interface', 'Interfaz'],
+    'set.card.play': ['Playback', 'Reprodução', 'Reproducción'],
+    'set.card.src': ['Sources', 'Fontes', 'Fuentes'],
+    'set.audio': ['Default audio', 'Áudio padrão', 'Audio predeterminado'],
+    'v.audio.sub': ['Original', 'Original', 'Original'],
+    'v.audio.dub': ['English', 'Inglês', 'Inglés'],
+    'a.sub': ['Original', 'Original', 'Original'],
+    'a.dub': ['English', 'Inglês', 'Inglés'],
+    'a.no.track': ['This source has no other audio track.', 'Esta fonte não tem outra trilha de áudio.', 'Esta fuente no tiene otra pista de audio.'],
+    'set.langhint': ['Interface text, audio and subtitles - for anime, films and series alike. Changing the interface language reloads the app.', 'Texto da interface, áudio e legendas - para animes, filmes e séries. Trocar o idioma da interface reinicia o app.', 'Texto de la interfaz, audio y subtítulos: para animes, películas y series por igual. Cambiar el idioma de la interfaz reinicia la app.'],
     'set.card.server': ['Stream server', 'Servidor de streams', 'Servidor de flujos'],
     'set.card.subs': ['Subtitles', 'Legendas', 'Subtítulos'],
     'set.card.perf': ['Performance', 'Desempenho', 'Rendimiento'],
     'set.card.tips': ['Tips', 'Dicas', 'Consejos'],
     'set.card.lang': ['Language', 'Idioma', 'Idioma'],
-    'set.langhint': ['Interface text, anime audio and subtitles. Changing the interface language reloads the app.', 'Texto da interface, áudio do anime e legendas. Trocar o idioma da interface reinicia o app.', 'Texto de la interfaz, audio del anime y subtítulos. Cambiar el idioma de la interfaz reinicia la app.'],
     'set.sublang': ['Default subtitle language', 'Idioma padrão das legendas', 'Idioma predeterminado de los subtítulos'],
     'n.title': ['Welcome to B1XtreamPlayer', 'Bem-vindo ao B1XtreamPlayer', 'Bienvenido a B1XtreamPlayer'],
     'n.sub': ['Quick controls — everything below also works with the mouse / Magic Remote.', 'Controles rápidos — tudo abaixo também funciona com o mouse / Magic Remote.', 'Controles rápidos — todo lo de abajo también funciona con el ratón / Magic Remote.'],

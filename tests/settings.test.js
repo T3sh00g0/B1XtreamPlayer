@@ -16,31 +16,50 @@ const block = html.split('<main id="viewSettings"')[1].split('</main>')[0];
 test('settings renders as two columns with cards in both', () => {
   assert.ok(/id="setCols"/.test(block), 'the two-column wrapper is gone');
   assert.strictEqual((block.match(/class="setcol"/g) || []).length, 2, 'expected exactly two columns');
-  assert.ok((block.match(/class="setcard"/g) || []).length >= 6, 'every section is its own card');
+  assert.strictEqual((block.match(/class="setcard"/g) || []).length, 8, 'every section is its own card, four per side');
 });
 
 test('the card titles are empty in HTML and painted from the dictionary', () => {
   // a hardcoded <h3>Interface & playback</h3> would stay English in a Portuguese session
-  for (const id of ['setCardPlay', 'setCardServer', 'setCardSubs', 'setCardPerf', 'setCardTips', 'setCardLang']) {
-    assert.ok(ids.has(id), id + ' is missing from index.html');
+  const ids = ['setCardUi', 'setCardPlay', 'setCardSrc', 'setCardServer', 'setCardSubs', 'setCardPerf', 'setCardTips', 'setCardLang'];
+  for (const id of ids) {
+    assert.ok(ids.includes(id), id + ' is missing from index.html');
     assert.ok(new RegExp('<h3 id="' + id + '"></h3>').test(block), id + ' must ship empty, not with baked-in English');
   }
+  assert.ok(js.includes('setCardUi'), 'paintSetCards() must know about the new cards');
 });
 
 test('every setting row lands in the card paint actually renders', () => {
-  for (const id of ['setApp', 'setAppLang']) assert.ok(block.includes('id="' + id + '"'), id + ' container is missing');
-  assert.ok(js.includes("$((row[5] === 'lang') ? 'setAppLang' : 'setApp')"),
-    'setBox() must route a row by its group, otherwise the right column silently stays empty');
+  for (const id of ['setAppUi', 'setApp', 'setAppSrc', 'setAppLang']) assert.ok(block.includes('id="' + id + '"'), id + ' container is missing');
+  assert.ok(js.includes('function setBox(row) { return $(SET_BOX[row[5]] || SET_BOX.play); }'),
+    'setBox() must route a row by its group, otherwise a whole card silently stays empty');
+  assert.ok(js.includes('src.appendChild(ab)'), 'the add-on row belongs to the Sources card');
 });
 
 test('language settings are grouped together and nothing else is', () => {
-  // rows end in , 'lang'] or , 'app']; ea_lang spans several lines because it reloads the app on change
-  const rows = [...js.split('var APPSET = [')[1].split('].filter')[0].matchAll(/\['(\w+)',[^]*?,\s*'(lang|app)'\s*\]/g)].map(m => [m[1], m[2]]);
-  const lang = rows.filter(r => r[1] === 'lang').map(r => r[0]);
-  const app = rows.filter(r => r[1] === 'app').map(r => r[0]);
-  assert.deepStrictEqual(lang.sort(), ['ea_audio', 'ea_lang', 'ea_sublang'], 'the language card holds exactly the three language settings');
-  assert.ok(app.length > 5, 'the left column lost its rows');
-  assert.strictEqual(rows.length, lang.length + app.length, 'a setting row is missing its group and would not render at all');
+  // rows end in , 'ui'], , 'play'], ...; ea_lang spans several lines because it reloads the app on change
+  const rows = [...js.split('var APPSET = [')[1].split('].filter')[0].matchAll(/\['(\w+)',[^]*?,\s*'(ui|play|lang)'\s*\]/g)].map(m => [m[1], m[2]]);
+  const of = g => rows.filter(r => r[1] === g).map(r => r[0]).sort();
+  assert.deepStrictEqual(of('lang'), ['ea_audio', 'ea_lang', 'ea_sublang'], 'the language card holds exactly the three language settings');
+  assert.deepStrictEqual(of('ui'), ['ea_accent', 'ea_hero', 'ea_start'], 'the interface card lost or gained a row');
+  assert.ok(of('play').length >= 6, 'the playback card lost its rows');
+  assert.strictEqual(rows.length, of('lang').length + of('ui').length + of('play').length, 'a setting row is missing its group and would not render at all');
+});
+
+test('rows are found by tag, never by child position', () => {
+  // four cards means "the second to last child of setApp" is no longer the add-on row
+  assert.ok(js.includes('function setRowByTag(tag)'), 'the tag lookup helper is gone');
+  assert.ok(!/\$?\('setApp'\)\.children\[/.test(js) && !/\$?\('setApp'\)\.lastChild/.test(js), 'focus is still restored by child position');
+});
+
+test('the audio preference covers films and series, not just anime', () => {
+  // it used to be anime-only, so the row said so and the player menu hid it for a film
+  assert.ok(!/if \(!movie\) rows\.push\(\{ key: 'audio'/.test(js), 'the audio row is still hidden on films and series');
+  assert.ok(js.includes("if (isVid(state.anime)) { toast(T('a.no.track')); return; }"),
+    'a film has no other version to look up, so a missed track must not restart playback');
+  assert.ok(js.includes("return kind === 'sub' ? 0 : -1;"),
+    '"Original" must fall back to the manifest\'s first track, or it does nothing on a film');
+  assert.ok(js.includes("var i = hlsAudio(state.audioPref)"), 'the preference is still applied when the track list arrives');
 });
 
 test('the subtitle language preference can be honoured, not just stored', () => {

@@ -1,8 +1,8 @@
 {
   "@a.dub": [
-    "English (dub)",
-    "Inglês (dublado)",
-    "Inglés (doblaje)"
+    "English",
+    "Inglês",
+    "Inglés"
   ],
   "@a.lookup.dub": [
     "Looking for an English dub…",
@@ -35,9 +35,9 @@
     "Audio: "
   ],
   "@a.sub": [
-    "Japanese (sub)",
-    "Japonês (legendado)",
-    "Japonés (subtítulos)"
+    "Original",
+    "Original",
+    "Original"
   ],
   "@add.on": [
     "Add-on: ",
@@ -560,9 +560,9 @@
     "Mostrar la etiqueta \"Ads\" en fuentes con pop-ups"
   ],
   "@set.audio": [
-    "Default audio (anime)",
-    "Áudio padrão (anime)",
-    "Audio predeterminado (anime)"
+    "Default audio",
+    "Áudio padrão",
+    "Audio predeterminado"
   ],
   "@set.autonext": [
     "Play the next episode automatically",
@@ -845,9 +845,9 @@
     "Violeta"
   ],
   "@v.audio.dub": [
-    "English (dub)",
-    "Inglês (dublado)",
-    "Inglés (doblaje)"
+    "English",
+    "Inglês",
+    "Inglés"
   ],
   "@v.audio.ptbr": [
     "Português (Brasil)",
@@ -855,9 +855,9 @@
     "Portugués (Brasil)"
   ],
   "@v.audio.sub": [
-    "Japanese (sub)",
-    "Japonês (legendado)",
-    "Japonés (subtítulos)"
+    "Original",
+    "Original",
+    "Original"
   ],
   "@v.engine.auto": [
     "Auto (AVPlay on Tizen 4)",
@@ -1545,9 +1545,9 @@
     "Restaurar todos los ajustes"
   ],
   "@set.card.play": [
-    "Interface & playback",
-    "Interface e reprodução",
-    "Interfaz y reproducción"
+    "Playback",
+    "Reprodução",
+    "Reproducción"
   ],
   "@set.card.server": [
     "Stream server",
@@ -1575,13 +1575,28 @@
     "Idioma"
   ],
   "@set.langhint": [
-    "Interface text, anime audio and subtitles. Changing the interface language reloads the app.",
-    "Texto da interface, áudio do anime e legendas. Trocar o idioma da interface reinicia o app.",
-    "Texto de la interfaz, audio del anime y subtítulos. Cambiar el idioma de la interfaz reinicia la app."
+    "Interface text, audio and subtitles - for anime, films and series alike. Changing the interface language reloads the app.",
+    "Texto da interface, áudio e legendas - para animes, filmes e séries. Trocar o idioma da interface reinicia o app.",
+    "Texto de la interfaz, audio y subtítulos: para animes, películas y series por igual. Cambiar el idioma de la interfaz reinicia la app."
   ],
   "@set.sublang": [
     "Default subtitle language",
     "Idioma padrão das legendas",
     "Idioma predeterminado de los subtítulos"
+  ],
+  "@set.card.ui": [
+    "Interface",
+    "Interface",
+    "Interfaz"
+  ],
+  "@set.card.src": [
+    "Sources",
+    "Fontes",
+    "Fuentes"
+  ],
+  "@a.no.track": [
+    "This source has no other audio track.",
+    "Esta fonte não tem outra trilha de áudio.",
+    "Esta fuente no tiene otra pista de audio."
   ]
 }

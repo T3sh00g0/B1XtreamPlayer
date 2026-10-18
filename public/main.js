@@ -9,7 +9,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
 // responde 200 e cada /rest/v1/rpc/* volta 401 — o app entra e nao
 // sincroniza nada, sem mensagem dizendo o porque.
 const PLATFORM_URL = "https://streaming.b1nar.app";
-const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
+const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzkwMjg4Mjk1LCJleHAiOjE5NDc5NjgyOTV9.Me5TiuXooOF5gF2DNS1M2aDj01_yuyb3yzr7L1NPXDw";
 
 (function () {
   'use strict';
@@ -185,7 +185,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function scheduleSync() { if (!auth()) return; clearTimeout(syncTimer); syncTimer = setTimeout(function () { syncNow(false); }, 2500); }
 
     // O content_type da plataforma e' movie | series | anime | tv. Nao existe
-    // 'live' nem T('channel') no projeto: o token de IPTV ao vivo e' 'tv'.
+    // 'live' nem T(T('channel')) no projeto: o token de IPTV ao vivo e' 'tv'.
     // O app ja sabe qual e' cada um — `isVid()` le `kind`, e o progresso guarda
     // o `anime` enxuto ao lado do episodio.
     function contentTypeDe(a) {
@@ -911,7 +911,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     if (t === 'list') renderList();
     if (t === 'history') renderHistory();
     if (t === 'account') renderAccount();
-    if (t === 'settings') { paintTipsBtn(); paintSetCards(); paintSetSubs(); paintSettingsApp(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = T('currently.using') + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + T('test.streams'); $('setReset').innerHTML = 'Reset'; if (focusContent !== false) setFocus($('setApp').firstChild || $('setAppLang').firstChild); }
+    if (t === 'settings') { paintTipsBtn(); paintSetCards(); paintSetSubs(); paintSettingsApp(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = T('currently.using') + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + T('test.streams'); $('setReset').innerHTML = 'Reset'; if (focusContent !== false) setFocus($('setAppUi').firstChild); }
     if (focusContent && isHomeTab(t)) setFocus($('heroPlay'));
     if (focusContent && t === 'list') { var f = $('listGrid').firstChild; if (f) setFocus(f); }
     if (focusContent && t === 'history') { var hb = $('clearHist'); setFocus($('histGrid').firstChild || hb); }
@@ -1806,7 +1806,10 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var h = state.hls, tr = (h && h.audioTracks) || [], i, re = AUD_RE[kind] || AUD_RE.sub;
     if (tr.length < 2) return -1;
     for (i = 0; i < tr.length; i++) if (re.test(tr[i].lang || '') || re.test(tr[i].name || '')) return i;
-    return -1;
+    // Nothing matched "Original". On a film or series that is normal - there is no Japanese track to find - and the
+    // first track the manifest lists is the original mix. Falling back to it gives the same three choices the same
+    // meaning everywhere instead of the setting quietly doing nothing outside anime.
+    return kind === 'sub' ? 0 : -1;
   }
   function audioKindOf(s) { for (var k in AUD_RE) if (AUD_RE[k].test(s)) return k; return 'sub'; }
   function audioCur() {
@@ -1820,8 +1823,11 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function setAudio(kind) {
     store.set('ea_audio', kind); state.audioPref = kind;
     var i = hlsAudio(kind);
-    if (i >= 0) { state.hls.audioTrack = i; toast(T('a.set') + T('a.' + kind)); return; }
+    if (i >= 0) { if (state.hls) state.hls.audioTrack = i; toast(T('a.set') + T('a.' + kind)); return; }
     if (audioCur() === kind) return;
+    // Films and series have no version to look up: their audio lives in the manifest or nowhere at all, so a miss
+    // means this source simply does not carry that track. Only anime can ask the backend for another version.
+    if (isVid(state.anime)) { toast(T('a.no.track')); return; }
     toast(T('a.lookup.' + kind));
     var at = video.currentTime; closeMenu(); play(state.anime, state.ep, at > 5 ? at : 0, true);
   }
@@ -1855,35 +1861,45 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     }, 'lang'],
     ['ea_sublang', T('set.sublang'), 'auto', SUBLANG, function (v) { store.set('ea_sublang', v); }, 'lang'],
     ['ea_audio', T('set.audio'), 'sub', [['sub', T('v.audio.sub')], ['dub', T('v.audio.dub')], ['ptbr', T('v.audio.ptbr')]], function (v) { state.audioPref = v; }, 'lang'],
-    ['ea_engine', T('set.engine'), 'auto', [['auto', T('v.engine.auto')], ['avplay', T('v.engine.avplay')], ['html5', T('v.engine.html5')]], '', 'app'],
-    ['ea_start', T('set.start'), 'home', [['home', T('nav.anime')], ['movies', T('nav.movies')], ['tv', T('nav.tv')], ['live', T('nav.live')]], '', 'app'],
-    ['ea_accent', T('set.accent'), 'pink', [['pink', T('v.accent.pink')], ['cyan', T('v.accent.cyan')], ['violet', T('v.accent.violet')], ['green', T('v.accent.green')], ['orange', T('v.accent.orange')]], applyAccent, 'app'],
-    ['ea_autonext', T('set.autonext'), true, [[true, T('w.on')], [false, T('w.off')]], '', 'app'],
-    ['ea_autoskip', T('set.autoskip'), false, [[false, T('w.off')], [true, T('w.on')]], '', 'app'],
-    ['ea_q', T('set.qanime'), 'auto', QOPTS, '', 'app'],
-    ['ea_mq', T('set.qmovie'), 'auto', [['auto', T('v.q.auto')], ['2160', T('v.q.2160')], ['1080', T('v.q.1080')], ['720', T('v.q.720')], ['480', T('v.q.480')]], function (v) { state.mq = v; }, 'app'],
-    ['ea_hero', T('set.hero'), true, [[true, T('w.rotate')], [false, T('w.off')]], '', 'app'],
-    ['ea_adwarn', T('set.adwarn'), true, [[true, T('w.show')], [false, T('w.hide')]], '', 'app'],
-    ['ea_noads', T('set.noads'), false, [[false, T('w.off')], [true, T('w.on')]], '', 'app']
+    ['ea_start', T('set.start'), 'home', [['home', T('nav.anime')], ['movies', T('nav.movies')], ['tv', T('nav.tv')], ['live', T('nav.live')]], '', 'ui'],
+    ['ea_accent', T('set.accent'), 'pink', [['pink', T('v.accent.pink')], ['cyan', T('v.accent.cyan')], ['violet', T('v.accent.violet')], ['green', T('v.accent.green')], ['orange', T('v.accent.orange')]], applyAccent, 'ui'],
+    ['ea_hero', T('set.hero'), true, [[true, T('w.rotate')], [false, T('w.off')]], '', 'ui'],
+    ['ea_engine', T('set.engine'), 'auto', [['auto', T('v.engine.auto')], ['avplay', T('v.engine.avplay')], ['html5', T('v.engine.html5')]], '', 'play'],
+    ['ea_autonext', T('set.autonext'), true, [[true, T('w.on')], [false, T('w.off')]], '', 'play'],
+    ['ea_autoskip', T('set.autoskip'), false, [[false, T('w.off')], [true, T('w.on')]], '', 'play'],
+    ['ea_q', T('set.qanime'), 'auto', QOPTS, '', 'play'],
+    ['ea_mq', T('set.qmovie'), 'auto', [['auto', T('v.q.auto')], ['2160', T('v.q.2160')], ['1080', T('v.q.1080')], ['720', T('v.q.720')], ['480', T('v.q.480')]], function (v) { state.mq = v; }, 'play'],
+    ['ea_adwarn', T('set.adwarn'), true, [[true, T('w.show')], [false, T('w.hide')]], '', 'play'],
+    ['ea_noads', T('set.noads'), false, [[false, T('w.off')], [true, T('w.on')]], '', 'play']
   ].filter(function (r) { return r[0] !== 'ea_engine' || IS_TIZEN; });      // AVPlay is the Samsung TV's own player: on LG and Android there is no such choice to offer
   function setLabel(row) {
     var cur = store.get(row[0], row[2]), o = row[3].filter(function (x) { return String(x[0]) === String(cur); })[0];
     // the settings row offers a short list, but the player's own subtitle menu can store any of the 24 codes: name it, don't leak "ml"
     return o ? o[1] : (LANG_NAMES[cur] || String(cur));
   }
-  function setBox(row) { return $((row[5] === 'lang') ? 'setAppLang' : 'setApp'); }   // language gets its own card in the right column
+  var SET_BOX = { ui: 'setAppUi', play: 'setApp', src: 'setAppSrc', lang: 'setAppLang' };
+  function setBox(row) { return $(SET_BOX[row[5]] || SET_BOX.play); }   // every setting belongs to exactly one card
+  function setRowByTag(tag) {                                    // rows are split across four cards, so find one by its tag, never by child position
+    var boxes = [SET_BOX.ui, SET_BOX.play, SET_BOX.src, SET_BOX.lang], b, ch, i;
+    for (b = 0; b < boxes.length; b++) {
+      ch = $(boxes[b]) ? $(boxes[b]).children : [];
+      for (i = 0; i < ch.length; i++) if (ch[i].__set === tag) return ch[i];
+    }
+    return null;
+  }
   function paintSetCards() {
-    var map = { setCardPlay: 'set.card.play', setCardServer: 'set.card.server', setCardSubs: 'set.card.subs',
-                setCardPerf: 'set.card.perf', setCardTips: 'set.card.tips', setCardLang: 'set.card.lang' };
+    var map = { setCardUi: 'set.card.ui', setCardPlay: 'set.card.play', setCardSrc: 'set.card.src', setCardServer: 'set.card.server',
+                setCardSubs: 'set.card.subs', setCardPerf: 'set.card.perf', setCardTips: 'set.card.tips', setCardLang: 'set.card.lang' };
     for (var id in map) { var e = $(id); if (e) e.textContent = T(map[id]); }
     var hint = $('setLangHint'); if (hint) hint.textContent = T('set.langhint');
   }
   function paintSettingsApp() {
-    var a = $('setApp'); if (!a) return; a.innerHTML = '';
-    var b = $('setAppLang'); if (b) b.innerHTML = '';
+    var any = $('setApp'); if (!any) return;
+    for (var k in SET_BOX) { var box = $(SET_BOX[k]); if (box) box.innerHTML = ''; }
     APPSET.forEach(function (row, i) { var e = el('button', 'setr focusable', '<span>' + esc(row[1]) + '</span><b>' + esc(setLabel(row)) + '</b>'); e.__set = i; setBox(row).appendChild(e); });
-    var ab = el('button', 'setr focusable', '<span>' + T('set.addon') + '</span><b>' + (addonUrl() ? esc(addonName()) : T('set.none')) + '</b>'); ab.__set = 'addon'; a.appendChild(ab);
-    var c = customSrc(), cb = el('button', 'setr focusable', '<span>' + T('set.custom') + '</span><b>' + (c ? esc(c.name) : T('set.none')) + '</b>'); cb.__set = 'custom'; a.appendChild(cb);
+    var src = $(SET_BOX.src);
+    var ab = el('button', 'setr focusable', '<span>' + T('set.addon') + '</span><b>' + (addonUrl() ? esc(addonName()) : T('set.none')) + '</b>'); ab.__set = 'addon'; src.appendChild(ab);
+    var c = customSrc(), cb = el('button', 'setr focusable', '<span>' + T('set.custom') + '</span><b>' + (c ? esc(c.name) : T('set.none')) + '</b>'); cb.__set = 'custom'; src.appendChild(cb);
     $('setCustomHelp').textContent = c ? c.url : addonUrl() ? T('add.on') + addonUrl() : 'Add a player of your own with an address like https://player.example/movie/{tmdb} ({imdb} {tmdb} {s} {e} are filled in).';
   }
   function cycleAppSetting(i) {
@@ -1891,10 +1907,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     for (k = 0; k < opts.length; k++) if (String(opts[k][0]) === String(cur)) at = k;
     var nv = opts[(at + 1) % opts.length][0]; store.set(row[0], nv); if (row[4]) row[4](nv);
     paintSettingsApp();
-    // the row may live in the other column now, so find it by its setting index rather than by child position
-    var box = setBox(row).children, nb = null;
-    for (var j = 0; j < box.length; j++) if (box[j].__set === i) { nb = box[j]; break; }
-    if (nb) setFocus(nb, true);
+    setFocus(setRowByTag(i), true);
     if (row[0] === 'ea_hero' && state.hero.length > 1) setHeroList(state.hero);
   }
   function editCustomSource() {
@@ -1907,14 +1920,14 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     if (!u) { store.set('ea_addon', ''); if (state.mvia === 'addon') { state.mvia = 'auto'; store.set('ea_msrc', 'auto'); } toast(T('add.on.removed')); }
     else if (!/^(https?|stremio):\/\/\S+$/i.test(u)) { toast(T('enter.the.add.on.address.for.example.https.example.com.manifest.json')); return; }
     else { store.set('ea_addon', u); toast(T('add.on.saved.movies.and.shows.now.play.in.our.own.player')); }
-    $('setAddonBox').className = 'hidden'; paintSettingsApp(); setFocus($('setApp').children[$('setApp').children.length - 2]);
+    $('setAddonBox').className = 'hidden'; paintSettingsApp(); setFocus(setRowByTag('addon'));
   }
   function saveCustomSource() {
     var n = $('setCustomName').value.trim(), u = $('setCustomUrl').value.trim();
     if (!u) { store.set('ea_custom_src', null); if (state.mvia === 'custom') { state.mvia = 'auto'; store.set('ea_msrc', 'auto'); } toast(T('custom.player.removed')); }
     else if (!/^https?:\/\/\S+$/i.test(u) || !/\{(imdb|tmdb|id)\}/.test(u)) { toast(T('the.address.must.start.with.http.s.and.contain.imdb.or.tmdb')); return; }
     else { store.set('ea_custom_src', { name: n || 'Custom', url: u }); toast(T('custom.player.saved.pick.it.under.source.on.a.movie.page')); }
-    $('setCustomBox').className = 'hidden'; paintSettingsApp(); setFocus($('setApp').lastChild);
+    $('setCustomBox').className = 'hidden'; paintSettingsApp(); setFocus(setRowByTag('custom'));
   }
   function resetAppSettings() {
     APPSET.forEach(function (row) { try { localStorage.removeItem(row[0]); } catch (e) { /* ignore */ } });
@@ -1979,9 +1992,10 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
         change: function (dir) { if (opts.length < 2) { toast(T('this.source.has.a.single.quality')); return; }
           var n = (qi + dir + opts.length) % opts.length; opts[n].apply(); store.set(movie ? 'ea_mq' : 'ea_q', String(opts[n].pref)); setQualityLabel(); toast(T('quality') + opts[n].label); } }
     ];
-    // Japanese / English / Portuguese (BR). Portuguese is read off the manifest, so the backend is asked for a
-    // normal stream (audio: ''); only a real English dub changes what the backend looks for.
-    if (!movie) rows.push({ key: 'audio', label: T('set.audio'), value: T('a.' + audioCur()), change: function () {
+    // Original / English / Portuguese (BR), for anime, films and series alike. Portuguese and Original are read off the
+    // manifest, so the backend is asked for a normal stream (audio: ''); only a real English dub changes the lookup,
+    // and that lookup only exists for anime.
+    rows.push({ key: 'audio', label: T('set.audio'), value: T('a.' + audioCur()), change: function () {
       var order = ['sub', 'dub', 'ptbr'], i = order.indexOf(audioCur()); setAudio(order[(i + 1) % order.length]);
     } });
     rows.push(subRow());
@@ -2312,9 +2326,9 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     if (e.__season !== undefined) { state.tvSeason = e.__season; renderEpisodes(); setFocus($('dRanges').children[e.__season]); return; }
     if (e.__set !== undefined) { if (e.__set === 'custom') editCustomSource(); else if (e.__set === 'addon') editAddon(); else cycleAppSetting(e.__set); return; }
     if (e.id === 'setAddonSave') { saveAddon(); return; }
-    if (e.id === 'setAddonCancel') { $('setAddonBox').className = 'hidden'; setFocus($('setApp').children[$('setApp').children.length - 2]); return; }
+    if (e.id === 'setAddonCancel') { $('setAddonBox').className = 'hidden'; setFocus(setRowByTag('addon')); return; }
     if (e.id === 'setCustomSave') { saveCustomSource(); return; }
-    if (e.id === 'setCustomCancel') { $('setCustomBox').className = 'hidden'; setFocus($('setApp').lastChild); return; }
+    if (e.id === 'setCustomCancel') { $('setCustomBox').className = 'hidden'; setFocus(setRowByTag('custom')); return; }
     if (e.id === 'setResetAll') { resetAppSettings(); return; }
     if (e.id === 'setSubPos') { setSubPos((subPos() + 1) % SUBPOS.length); paintSetSubs(); return; }
     if (e.id === 'setSubSize') { var zs = SUBSIZE.map(function (x) { return x[0]; }); store.set('ea_subsize', zs[(zs.indexOf(subSize()) + 1) % zs.length]); applySubStyle(); paintSetSubs(); return; }
