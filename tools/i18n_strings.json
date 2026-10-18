@@ -460,9 +460,9 @@
     "Visto recientemente"
   ],
   "@refresh": [
-    "⟳ Refresh",
-    "⟳ Atualizar",
-    "⟳ Actualizar"
+    "Refresh",
+    "Atualizar",
+    "Actualizar"
   ],
   "@refresh.56e3": [
     "Refresh",
@@ -979,22 +979,6 @@
     "Mbps de stream",
     "Mbps de flujo"
   ],
-  "Refresh": [
-    "Atualizar",
-    "Actualizar"
-  ],
-  "Refreshing…": [
-    "Atualizando…",
-    "Actualizando…"
-  ],
-  "Sort: ": [
-    "Ordenar: ",
-    "Ordenar: "
-  ],
-  "Sorted: ": [
-    "Ordenado: ",
-    "Ordenado: "
-  ],
   "Subtitle position": [
     "Posição da legenda",
     "Posición de los subtítulos"
@@ -1011,21 +995,9 @@
     "Sincronia da legenda ",
     "Sincronización de subtítulos "
   ],
-  "The player has not started — press Down for controls, Up for Source, Back to exit": [
-    "O player não começou — pressione Para baixo para controles, Para cima para Fonte, Voltar para sair",
-    "El reproductor no ha arrancado — pulsa Abajo para los controles, Arriba para Fuente, Atrás para salir"
-  ],
   "Waiting for you to sign in.": [
     "Esperando você entrar.",
     "Esperando a que inicies sesión."
-  ],
-  "channel": [
-    "canal",
-    "canal"
-  ],
-  "channels": [
-    "canais",
-    "canales"
   ],
   "channels loaded in ": [
     "canais carregados em ",
@@ -1034,10 +1006,6 @@
   "days ago": [
     "dias atrás",
     "días atrás"
-  ],
-  "dropped": [
-    "o caiu",
-    "se cayó"
   ],
   "h ago": [
     "h atrás",
@@ -1051,14 +1019,6 @@
     "em uso",
     "en uso"
   ],
-  "is not following remote commands — press OK to use its own controls, or pick another source in ⚙ Settings": [
-    "não está seguindo os comandos do controle — pressione OK para usar os controles dele, ou escolha outra fonte em ⚙ Configurações",
-    "no sigue los comandos del mando — pulsa OK para usar sus propios controles, o elige otra fuente en ⚙ Ajustes"
-  ],
-  "lines": [
-    "linhas",
-    "líneas"
-  ],
   "min ago": [
     "min atrás",
     "min atrás"
@@ -1071,10 +1031,6 @@
     "player selecionado — use os controles dele; pressione Voltar para sair",
     "reproductor seleccionado — usa sus propios controles; pulsa Atrás para salir"
   ],
-  "skipped": [
-    "pulado",
-    "omitido"
-  ],
   "· plays in our own player · works on every TV": [
     "· toca no nosso player · funciona em qualquer TV",
     "· se reproduce en nuestro reproductor · funciona en cualquier TV"
@@ -1083,17 +1039,9 @@
     "☾ ",
     "☾ "
   ],
-  "⚙ Settings": [
-    "⚙ Configurações",
-    "⚙ Ajustes"
-  ],
   "⚠ Ads": [
     "⚠ Ads",
     "⚠ Ads"
-  ],
-  "⟳ Refresh": [
-    "⟳ Atualizar",
-    "⟳ Actualizar"
   ],
   "@n.title": [
     "Welcome to B1XtreamPlayer",
@@ -1324,5 +1272,200 @@
     "Welcome",
     "Bem-vindo",
     "Bienvenido"
+  ],
+  "@ads.2242": [
+    "⚠ Ads",
+    "⚠ Ads",
+    "⚠ Ads"
+  ],
+  "@ads.6583": [
+    "⚠ Ads",
+    "⚠ Ads",
+    "⚠ Ads"
+  ],
+  "@anilist.d221": [
+    "(AniList)",
+    "(AniList)",
+    "(AniList)"
+  ],
+  "@anilist.d518": [
+    "(AniList)",
+    "(AniList)",
+    "(AniList)"
+  ],
+  "@channel": [
+    "channel",
+    "canal",
+    "canal"
+  ],
+  "@channels": [
+    "channels",
+    "canais",
+    "canales"
+  ],
+  "@channels.loaded.in.0f96": [
+    "channels loaded in ",
+    "canais carregados em ",
+    "canales cargados en "
+  ],
+  "@channels.loaded.in.f4c3": [
+    "channels loaded in ",
+    "canais carregados em ",
+    "canales cargados en "
+  ],
+  "@create.account.9134": [
+    "Create account",
+    "Criar conta",
+    "Crear cuenta"
+  ],
+  "@create.account.aaf3": [
+    "Create account",
+    "Criar conta",
+    "Crear cuenta"
+  ],
+  "@days.ago.57f6": [
+    "days ago",
+    "dias atrás",
+    "días atrás"
+  ],
+  "@days.ago.b20b": [
+    "days ago",
+    "dias atrás",
+    "días atrás"
+  ],
+  "@dropped": [
+    "dropped",
+    "o caiu",
+    "se cayó"
+  ],
+  "@h.ago.761d": [
+    "h ago",
+    "h atrás",
+    "h atrás"
+  ],
+  "@h.ago.c39d": [
+    "h ago",
+    "h atrás",
+    "h atrás"
+  ],
+  "@has.its.own.subtitle.button.inside.the.player.2448": [
+    "has its own subtitle button inside the player",
+    "tem o próprio botão de legenda dentro do player",
+    "tiene su propio botón de subtítulos dentro del reproductor"
+  ],
+  "@has.its.own.subtitle.button.inside.the.player.f405": [
+    "has its own subtitle button inside the player",
+    "tem o próprio botão de legenda dentro do player",
+    "tiene su propio botón de subtítulos dentro del reproductor"
+  ],
+  "@in.use.096b": [
+    "in use",
+    "em uso",
+    "en uso"
+  ],
+  "@in.use.aff1": [
+    "in use",
+    "em uso",
+    "en uso"
+  ],
+  "@is.not.following.remote.commands.press.ok.to.use.its.own.controls.or.p.3703": [
+    "is not following remote commands — press OK to use its own controls, or pick another source in ⚙ Settings",
+    "não está seguindo os comandos do controle — pressione OK para usar os controles dele, ou escolha outra fonte em ⚙ Configurações",
+    "no sigue los comandos del mando — pulsa OK para usar sus propios controles, o elige otra fuente en ⚙ Ajustes"
+  ],
+  "@is.not.following.remote.commands.press.ok.to.use.its.own.controls.or.p.92f1": [
+    "is not following remote commands — press OK to use its own controls, or pick another source in ⚙ Settings",
+    "não está seguindo os comandos do controle — pressione OK para usar os controles dele, ou escolha outra fonte em ⚙ Configurações",
+    "no sigue los comandos del mando — pulsa OK para usar sus propios controles, o elige otra fuente en ⚙ Ajustes"
+  ],
+  "@lines": [
+    "lines",
+    "linhas",
+    "líneas"
+  ],
+  "@mbps.link.3568": [
+    "Mbps link",
+    "Mbps de link",
+    "Mbps de enlace"
+  ],
+  "@mbps.link.d727": [
+    "Mbps link",
+    "Mbps de link",
+    "Mbps de enlace"
+  ],
+  "@mbps.stream.3fe1": [
+    "Mbps stream",
+    "Mbps de stream",
+    "Mbps de flujo"
+  ],
+  "@mbps.stream.5fd7": [
+    "Mbps stream",
+    "Mbps de stream",
+    "Mbps de flujo"
+  ],
+  "@min.ago.ad86": [
+    "min ago",
+    "min atrás",
+    "min atrás"
+  ],
+  "@min.ago.cead": [
+    "min ago",
+    "min atrás",
+    "min atrás"
+  ],
+  "@picks.quality.automatically.3ac7": [
+    "picks quality automatically",
+    "escolhe a qualidade automaticamente",
+    "elige la calidad automáticamente"
+  ],
+  "@picks.quality.automatically.6f99": [
+    "picks quality automatically",
+    "escolhe a qualidade automaticamente",
+    "elige la calidad automáticamente"
+  ],
+  "@player.selected.use.its.own.controls.press.back.to.leave.3002": [
+    "player selected — use its own controls; press Back to leave",
+    "player selecionado — use os controles dele; pressione Voltar para sair",
+    "reproductor seleccionado — usa sus propios controles; pulsa Atrás para salir"
+  ],
+  "@player.selected.use.its.own.controls.press.back.to.leave.a9a6": [
+    "player selected — use its own controls; press Back to leave",
+    "player selecionado — use os controles dele; pressione Voltar para sair",
+    "reproductor seleccionado — usa sus propios controles; pulsa Atrás para salir"
+  ],
+  "@plays.in.our.own.player.works.on.every.tv.5be1": [
+    "· plays in our own player · works on every TV",
+    "· toca no nosso player · funciona em qualquer TV",
+    "· se reproduce en nuestro reproductor · funciona en cualquier TV"
+  ],
+  "@plays.in.our.own.player.works.on.every.tv.e597": [
+    "· plays in our own player · works on every TV",
+    "· toca no nosso player · funciona em qualquer TV",
+    "· se reproduce en nuestro reproductor · funciona en cualquier TV"
+  ],
+  "@press.back.to.return.104c": [
+    "(press Back to return)",
+    "(pressione Voltar para voltar)",
+    "(pulsa Atrás para volver)"
+  ],
+  "@press.back.to.return.2ba7": [
+    "(press Back to return)",
+    "(pressione Voltar para voltar)",
+    "(pulsa Atrás para volver)"
+  ],
+  "@skipped": [
+    "skipped",
+    "pulado",
+    "omitido"
+  ],
+  "@waiting.for.you.to.sign.in.2c40": [
+    "Waiting for you to sign in.",
+    "Esperando você entrar.",
+    "Esperando a que inicies sesión."
+  ],
+  "@waiting.for.you.to.sign.in.f718": [
+    "Waiting for you to sign in.",
+    "Esperando você entrar.",
+    "Esperando a que inicies sesión."
   ]
 }

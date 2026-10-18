@@ -62,15 +62,65 @@ function pedidas() {
 }
 
 test('toda chave que o codico pede existe nos tres idiomas', () => {
+  // Defeito meu na primeira versao: eu acusava a falta so quando a chave nao estava
+  // em EN **e** em PT. Uma chave que existia em PT e faltava em EN passava batido.
+  // A falta e' em qualquer idioma, nao em todos ao mesmo tempo.
   const en = new Set(chavesDe('EN'));
+  const pt = new Set(chavesDe('PT'));
+  const es = new Set(chavesDe('ES'));
   const falta = [];
   for (const chave of pedidas()) {
-    for (const v of ['PT', 'ES']) {
-      if (!en.has(chave) && !new Set(chavesDe(v)).has(chave)) falta.push(chave + ' (' + v + ')');
+    for (const [nome, tem] of [['EN', en], ['PT', pt], ['ES', es]]) {
+      if (!tem.has(chave)) falta.push(chave + ' (' + nome + ')');
     }
   }
   assert.deepStrictEqual([...new Set(falta)].sort(), [],
     'chave pedida pelo codigo e ausente no dicionario (vira texto cru na tela)');
+});
+
+test('chave montada por concatenacao tambem existe', () => {
+  // T('a.' + kind) nao fecha a aspa, entao a varredura literal nao pega — e a legenda
+  // some quando o tipo de audio muda. As duas familias que o codigo monta assim:
+  // audio (a.sub, a.dub, ...) e cor de destaque (v.accent.pink, ...).
+  const tem = new Set(chavesDe('EN'));
+  const todoCodigo = APP.map(f => fonte(f)).join('\n');
+  const familias = {
+    'a.': ['sub', 'dub', 'ptbr', 'add', 'lang', 'color', 'mode', 'play', 'set', 'no.track'],
+    'v.accent.': ['pink', 'cyan', 'violet', 'green', 'orange'],
+  };
+  const achouDinamica = [];
+  const faltando = [];
+  for (const m of todoCodigo.matchAll(/\bT\(\s*'([a-z][a-z0-9.]+\.)'\s*\+/g)) {
+    achouDinamica.push(m[1]);
+    const caudas = familias[m[1]];
+    if (!caudas) continue;                       // familia que nao conheco: nao invento exigencia
+    for (const c of caudas) {
+      const k = m[1] + c;
+      if (!tem.has(k)) faltando.push(k);
+    }
+  }
+  assert.ok(achouDinamica.length > 0, 'nenhuma T(prefixo + ...) encontrada — a varredura parou de ver');
+  assert.deepStrictEqual([...new Set(faltando)].sort(), [], 'chave montada por T(prefixo + ...) ausente');
+});
+
+test('nenhuma chave com hash que ninguem pede', () => {
+  // A colisao de slug do i18n_sync.py criava os dois nomes para a mesma frase
+  // ('all.channels' e 'all.channels.844d') e foi ela que deixou T('refresh'),
+  // T('settings') e T('sort') sem traducao. Mas hash NAO e' lixo por ser hash:
+  // refresh.56e3 e' chamada em main.js:987 e live.js:965, e eu a removi achando que
+  // era duplicata — o teste acima foi quem avisou. So e' lixo o que NINGUEM pede.
+  const codigo = APP.map(fonte).join('\n');
+  const citadas = new Set();
+  for (const m of codigo.matchAll(/'([a-z][a-z0-9._-]*\.[0-9a-f]{4})'/g)) citadas.add(m[1]);
+  const sujos = [];
+  for (const v of ['EN', 'PT', 'ES']) {
+    const tem = new Set(chavesDe(v));
+    for (const k of tem) {
+      const m = /^([a-z][a-z0-9._-]*)\.[0-9a-f]{4}$/.exec(k);
+      if (m && tem.has(m[1]) && !citadas.has(k)) sujos.push(v + ':' + k);
+    }
+  }
+  assert.deepStrictEqual([...new Set(sujos)].sort(), [], 'duplicata com hash que o codigo nao usa');
 });
 
 test('as chaves de login e sessao estao nos tres idiomas', () => {
