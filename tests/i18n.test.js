@@ -9,6 +9,35 @@ const root = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'public/i18n.js'), 'utf8');
 const I18N = require(path.join(root, 'public/i18n.js'));
 
+// every T('...') in the files the TV actually loads, plus the one dynamic key renderSubs builds per cue kind
+const SHIPPED = ['main.js', 'live.js'];
+function usedKeys(file) {
+  const s = fs.readFileSync(path.join(root, 'public', file), 'utf8');
+  const found = new Set();
+  // T('k') plus the two dynamic forms: T('a.' + kind) and T('b.' + i)
+  for (const m of s.matchAll(/\bT\('([a-z][A-Za-z0-9.]*)'\)/g)) found.add(m[1]);
+  for (const m of s.matchAll(/\bT\('([a-z][A-Za-z0-9.]*)\.'\s*\+/g)) {
+    for (const tail of ['sub', 'dub', 'ptbr']) found.add(m[1] + '.' + tail);
+  }
+  return found;
+}
+test('every key the interface asks for exists, in all three languages', () => {
+  // A key that is used but never defined is invisible here and on screen: t() hands the key straight back, so the
+  // label renders as "seasons.episodes". Found on a real detail page for a TV show.
+  const missing = [];
+  for (const file of SHIPPED) for (const k of usedKeys(file))
+    for (const l of ['en', 'pt', 'es']) if (I18N.DICT[l][k] === undefined) missing.push(file + ' ' + l + ' ' + k);
+  assert.deepStrictEqual([...new Set(missing)], [], 'these keys are asked for but never defined');
+});
+
+test('the keys the player builds at runtime are all defined', () => {
+  // renderSubs switches on the audio kind and renderMenu on the accent; both spell the key out in a string literal
+  for (const k of ['a.sub', 'a.dub', 'a.ptbr', 'a.set', 'a.no.track',
+                   'v.accent.pink', 'v.accent.cyan', 'v.accent.violet', 'v.accent.green', 'v.accent.orange']) {
+    for (const l of ['en', 'pt', 'es']) assert.notStrictEqual(I18N.DICT[l][k], undefined, `${l} is missing ${k}`);
+  }
+});
+
 test('all three languages carry exactly the same keys', () => {
   const keys = v => [...src.split('var ' + v + ' = {')[1].split('\n  };')[0].matchAll(/'([a-z][A-Za-z0-9.]*)'\s*:/g)].map(m => m[1]);
   const en = keys('EN'), pt = keys('PT'), es = keys('ES');
