@@ -24,15 +24,18 @@ svg.ic{width:1.3em;height:1.3em;fill:currentColor;vertical-align:-.25em;flex:non
    ate o fim: sem flex:1 o #tabs ocupa so o conteudo e o margin:auto
    vira 0. E min-width:0 para o item poder encolher, senao o
    overflow-x:auto deixa de rolar em janela estreita. */
-/* O padding vertical NAO existe pelo layout: ele cria espaco DENTRO da
-   caixa de rolagem para o brilho de foco, que e' de ~3.3rem
-   (`.focused` usa 0 0 2.6rem .7rem). Sem ele, o `overflow-x:auto` do
-   #tabs cortava o brilho rente as abas — e como o corte era em cima
-   delas, as abas pareciam recortadas.
-   A margin negativa de igual tamanho cancela a altura extra: o desenho
-   da tela nao muda em nada. */
+/* O padding NAO existe pelo layout: ele cria espaco DENTRO da caixa de
+   rolagem para o brilho de foco, que e' de ~3.3rem (`.focused` usa
+   0 0 2.6rem .7rem).
+   Precisa nos DOIS eixos. O `overflow-x:auto` do #tabs corta para os
+   dois lados: verticalmente porque, quando um eixo do overflow nao e'
+   `visible`, o outro calcula para `auto`; e nas pontas, porque a
+   primeira aba encosta na borda esquerda e a ultima na direita. Sem a
+   folga, o brilho aparecia cortado em cima e nas extremidades.
+   A margem negativa de igual tamanho mantem o CONTEUDO no mesmo pixel:
+   a borda puxou -1.5rem e o conteudo comeca 1.5rem depois dela. */
 #tabs{display:flex;gap:.6rem;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;
-  padding:1.5rem 0;margin:-1.5rem 0}
+  padding:1.5rem;margin:-1.5rem}
 /* Primeiro item do grupo da direita: o margin:auto joga ele e tudo que vem
    depois para o extremo. Especificidade (1,2,1) ganha do .nogap #tabs>*
    (1,1,0), que existe porque gap de flexbox nao roda no Chromium 56. */
