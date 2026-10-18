@@ -435,6 +435,9 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       var exp = Date.now() + (r.expires_in ? r.expires_in * 1000 : 30 * 86400 * 1000) - 60000;
       store.set('ea_plat', { access: r.access_token, refresh: r.refresh_token || '', usuario: usuario, exp: exp });
       store.set('ea_auth', null);          // a conta antiga deste app deixa de valer
+      // O avatar do catalogo: busca e redesenha o menu quando chega.
+      platLimparAvatar();
+      platBuscarAvatar().then(function () { paintTabs(); });
       return r;
     });
   }
@@ -458,7 +461,53 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
       return r;
     });
   }
+  // Avatar do menu. Medido antes de escrever:
+  //   sync_pull_profiles   -> perfis de quem esta logado, sem argumento, ja com
+  //                          avatar_id/avatar_url/avatar_color_hex (testei com
+  //                          token de assinante: HTTP 200)
+  //   /rest/v1/avatar_catalog -> 41 avatares, e ABRE SEM NENHUMA CHAVE
+  //   imagem               -> PLATFORM_URL + image_url = HTTP 200 image/png
+  //
+  // O host nao e' escolha: a imagem so responde no host do APP (o painel ja
+  // errou esse host duas vezes ate acertar), e aqui a PLATFORM_URL ja e' ele.
+  //
+  // O usuario tem varios perfis com avatares diferentes. O app nao tem o
+  // conceito de perfil, entao fica o de menor profile_index — o primario.
+  var AVATAR_MENU = { url: '', tentou: false };
+  function platBuscarAvatar() {
+    if (AVATAR_MENU.tentou) return Promise.resolve(AVATAR_MENU.url);
+    AVATAR_MENU.tentou = true;
+    var a = platAuth();
+    if (!a) return Promise.resolve('');
+    var base = platBase();
+    var h = { apikey: PLATFORM_ANON_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.access };
+    return fetch(base + '/rest/v1/rpc/sync_pull_profiles', { method: 'POST', headers: h, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (perfis) {
+        if (!perfis || !perfis.length) return;
+        // o primario: menor profile_index
+        perfis.sort(function (x, y) { return (x.profile_index || 0) - (y.profile_index || 0); });
+        var escolhido = perfis[0];
+        if (!escolhido) return;
+        // foto enviada pelo proprio usuario tem prioridade sobre o catalogo
+        if (escolhido.avatar_url) { AVATAR_MENU.url = escolhido.avatar_url; return; }
+        if (!escolhido.avatar_id) return;
+        return fetch(base + '/rest/v1/avatar_catalog', { method: 'GET' })
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (lista) {
+            for (var i = 0; i < lista.length; i++) {
+              if (lista[i] && lista[i].id === escolhido.avatar_id && lista[i].image_url) {
+                AVATAR_MENU.url = base + lista[i].image_url;
+                return;
+              }
+            }
+          });
+      })
+      .catch(function () { AVATAR_MENU.url = ''; });
+  }
+  function platLimparAvatar() { AVATAR_MENU.url = ''; AVATAR_MENU.tentou = false; }
   function platLogout() {
+    platLimparAvatar();
     var a = platAuth();
     store.set('ea_plat', null);
     if (a && a.refresh) {
@@ -774,8 +823,10 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i].getAttribute('data-tab');
       // Na conta, o boneco vira avatar. Nas outras, o icone segue como esta.
-      var marca = t === 'account' ? avatarDoUsuario(auth() && auth().username)
-                                : ic(TAB_ICON[t]);
+      var marca;
+      if (t === 'account' && AVATAR_MENU.url) marca = '<img class="avatar" src="' + esc(AVATAR_MENU.url) + '" alt="">';
+      else if (t === 'account') marca = avatarDoUsuario(auth() && auth().username);
+      else marca = ic(TAB_ICON[t]);
       tabs[i].innerHTML = marca + '<span class="tl">' + esc(names[t]) + '</span>';
       tabs[i].className = 'tab focusable' + (t === state.tab ? ' active' : '') + (tabs[i] === state.focusEl ? ' focused' : '');
       tabs[i].__tab = t;
@@ -2429,7 +2480,12 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     // A sessao guardada e' lida ANTES de platAuth(): essa chamada pode limpar
     // o store quando o token vence, e o refresh token mora nele.
     var a = store.get('ea_plat', null);
-    if (platAuth()) { showTab('home', false); return; }
+    if (platAuth()) {
+      showTab('home', false);
+      // sessao ja guardada: o avatar ainda precisa ser buscado
+      platBuscarAvatar().then(function () { paintTabs(); });
+      return;
+    }
     if (a && a.refresh) {
       // Token vencido mas refresh ainda vale: renova antes de pedir a senha.
       // O aviso Centralizado existe para NAO mostrar o login nesse caminho — um
