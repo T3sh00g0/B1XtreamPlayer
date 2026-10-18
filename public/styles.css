@@ -227,9 +227,13 @@ video::cue{font-size:1.9rem;background:rgba(0,0,0,.6);color:#fff}
     /* two columns of cards: the right one holds language. Flex gap has no .nogap fallback of its own, so the
        gutter is a real margin and the columns only share the vertical rhythm - see .setcol + .setcol. */
     #setCols{display:flex;align-items:flex-start}
-    #setCols .setcol{flex:1 1 0;min-width:0;margin-bottom:1.6rem}
+    #setCols .setcol{flex:1 1 0;min-width:0}
     #setCols .setcol + .setcol{margin-left:2rem}
-    .setcard{background:rgba(255,255,255,.02);border-radius:1.2rem;padding:.4rem 1.4rem 1.4rem}
+    /* Three surfaces, darkest first, so each level reads as a level: the page, the card, the row inside it. The card
+       used to be rgba(255,255,255,.02) over the page - two shades of the same black - and with no margin between
+       cards the sections ran together into one block. */
+    .setcard{background:var(--bg2);border:.1rem solid #26263a;border-radius:1.2rem;padding:.4rem 1.4rem 1.4rem;margin:0 0 1.4rem}
+    .setcard:last-child{margin-bottom:0}
     #setPanel .setcard h3{font-size:1.5rem;margin:1.2rem 0 .6rem}
     #setPanel .setcard .hint{margin-bottom:1rem}
 #setPanel h3{font-size:1.5rem;margin-bottom:.6rem}
@@ -496,7 +500,11 @@ body.lite #nav,body.lite #nav.solid{box-shadow:none}
 .pairbox .pc{margin:.7rem 0;font-size:5rem;font-weight:800;letter-spacing:.3em;padding-left:.3em;color:var(--accent);font-variant-numeric:tabular-nums}
 .pairbox .pw{font-size:1.1rem;color:var(--muted)}
 .msets{display:block}
-.setr{display:flex;align-items:center;justify-content:space-between;width:100%;height:3.6rem;margin-bottom:.5rem;padding:0 1.3rem;font-size:1.2rem;font-weight:600;border-radius:.8rem;background:var(--card)}
+/* A button centres its own text, so a label long enough to wrap came out centred while every shorter label sat on
+       the left. And with space-between and nothing in between, a wrapped label touched its value: "pop-upMostrar". */
+.setr{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:3.6rem;margin-bottom:.5rem;padding:.6rem 1.3rem;font-size:1.2rem;font-weight:600;border-radius:.8rem;background:var(--card)}
+.setr>span{text-align:left;min-width:0}
+.setr>b{flex:none;margin-left:1.2rem;text-align:right}
 .setr b{color:var(--glow)}
 .setr.focused{background:#fff;color:#0b0b12}.setr.focused b{color:#c0185a}
 .minfo .kv{display:flex;justify-content:space-between;padding:.7rem 1rem;margin-bottom:.4rem;border-radius:.7rem;background:var(--card);font-size:1.2rem}
