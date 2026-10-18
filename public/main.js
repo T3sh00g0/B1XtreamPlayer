@@ -1258,12 +1258,22 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     $('dRemove').innerHTML = T('remove.from.continue.watching');
     $('dRemove').style.display = p ? '' : 'none';
   }
-  function renderEpisodes() {
+  // n vem do AniList; quando ele nao diz quantos episodios tem (acontece com temporada nova: Overgeared e
+  // Dragon Ball Super: Beerus vieram com episodes = null), a tela usava um 12 fixo e mostrava "12 episodios"
+//  numa serie que tinha 2 no ar. Agora a contagem real vem do calendario (airingSchedule), que e' o que o AniList
+  // tem mesmo antes de a temporada fechar. Antes de chegar, a tela mostra 'carregando' em vez de um numero inventado.
+function epTotal(a) {
+    if (a.episodes) return a.episodes;
+    var bag = state.epInfo[a.id];
+    return (bag && bag.total) || 0;
+}
+function renderEpisodes() {
     var a = state.anime, ranges = $('dRanges'), box = $('dEps');
     ranges.innerHTML = ''; box.innerHTML = ''; box.className = '';
     if (a.kind === 'movie') return;
     if (isTv(a)) { renderTvEpisodes(a, ranges, box); return; }
-    var n = a.episodes || 12, per = 50;
+    var n = epTotal(a), per = 50;
+  if (!n) { box.appendChild(el('div', 'ep focusable', T('loading.episodes'))); return; }
     if (n > per) {
       for (var r = 0; r * per < n; r++) {
         var b = el('button', 'chip focusable' + (r === state.epRange ? ' on' : ''), (r * per + 1) + '–' + Math.min(n, (r + 1) * per));
@@ -1355,12 +1365,15 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
   function aniEpisodes(id, range, a) {
     var bag = epBag({ id: id });
     if (bag.busy[range]) return bag.busy[range];
-    var q = 'query($id:Int,$p:Int){Media(id:$id,type:ANIME){streamingEpisodes{title thumbnail site} airingSchedule(page:$p,perPage:' + EP_PER + '){nodes{episode airingAt}}}}';
+    var q = 'query($id:Int,$p:Int){Media(id:$id,type:ANIME){streamingEpisodes{title thumbnail site} airingSchedule(page:$p,perPage:' + EP_PER + '){pageInfo{total} nodes{episode airingAt}}}}';
     bag.busy[range] = aniQuery(q, { id: Number(id), p: range + 1 }).then(function (d) {
       delete bag.busy[range];
       var m = d && d.Media;
       if (!m) return;
       var sched = {};
+      // pageInfo.total e' a contagem real quando o AniList nao tem episodes (temporada nova): sem ela a tela
+      // chutava 12 e escrevia "12 episodios" numa serie com 2 no ar.
+      if (m.airingSchedule && m.airingSchedule.pageInfo && m.airingSchedule.pageInfo.total) bag.total = m.airingSchedule.pageInfo.total;
       ((m.airingSchedule && m.airingSchedule.nodes) || []).forEach(function (x) { if (x.episode) sched[x.episode] = epISO(x.airingAt); });
       (m.streamingEpisodes || []).forEach(function (x, i) {
         var p = epParse(x.title, range * EP_PER + i);
@@ -1548,10 +1561,18 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     });
   }
   function tmdbMonta(lista, totalAniList) {
+    // Nenhum episodio que ainda nao passou ganha imagem. O TMDB abre a temporada inteira assim que ela e'
+    // criada, com entrada vazia para o que vem depois: a tela do proprio dono mostrava Dragon Ball Super:
+    // Beerus com 2 episodios no ar e 19 listados no TMDB, e o 19º ja era o proximo a estrear. Uma imagem de
+    // episodio que nao aconteceu e' informacao errada na tela, e o app nao pode afirmar o que nao mediu.
+    // Episodio sem air_date tambem fica de fora: sem data nao ha como dizer que ja passou.
+    var hoje = Date.now();
     if (totalAniList && lista.length > totalAniList) lista = lista.slice(0, totalAniList);
     var out = {};
     lista.forEach(function (x) {
       if (!x.episode_number) return;
+      if (!x.air_date) return;
+      if (Date.parse(x.air_date + 'T00:00:00Z') > hoje) return;
       out[x.episode_number] = {
         thumb: x.still_path ? TMDB_IMG + x.still_path : '',
         title: x.name || '',
