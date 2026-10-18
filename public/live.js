@@ -8,6 +8,10 @@
 (function () {
   'use strict';
   var EA = window.EA, IPTV = window.IPTV;
+  // O tradutor mora no main.js e chega pela ponte `EA`. Sem esta linha o
+  // `T('...')` do arquivo inteiro resolveria para `window.T`, que e'
+  // undefined: o `var T` do main.js esta dentro do IIFE dele.
+  var T = EA && EA.T ? EA.T : function (k) { return k; };
   if (!EA || !IPTV) return;
   var $ = EA.$, el = EA.el, esc = EA.esc, KEY = EA.KEY, state = EA.state, store = EA.store, video = EA.video, toast = EA.toast;
   var K = { CH_UP: 427, CH_DOWN: 428, GREEN: 404, YELLOW: 405, BLUE: 406, RED: 403, INFO: 457, PGUP: 33, PGDN: 34 };
@@ -152,12 +156,14 @@
   function hiddenCount() { return D.hiddenN || 0; }
 
   // ====================================================================== TV guide (now / next)
-  var T = { now: nowSec() };
-  setInterval(function () { T.now = nowSec(); if (state.tab === 'live' && state.view === 'live' && LL) { LL.paintAll(); } if (P.on) paintHud(); }, 30000);
+  // `var` e' elevado: enquanto isso se chamasse `T`, o nome valeria para
+  // TUDO no escopo acima e as 28 chamadas `T('...')` cairiam num objeto.
+  var CLK = { now: nowSec() };
+  setInterval(function () { CLK.now = nowSec(); if (state.tab === 'live' && state.view === 'live' && LL) { LL.paintAll(); } if (P.on) paintHud(); }, 30000);
   function progOf(ci) {
     if (!D) return null;
     var e = D.e[ci], l = (e && D.epg[e]) || D.epgShort['#' + D.u[ci]];
-    return l ? IPTV.nowNext(l, T.now - SET.shift * 3600) : null;
+    return l ? IPTV.nowNext(l, CLK.now - SET.shift * 3600) : null;
   }
   function guideUrl(pl) {
     if (pl.type === 'xtream') return pl.server.replace(/\/+$/, '') + '/xmltv.php?username=' + encodeURIComponent(pl.user) + '&password=' + encodeURIComponent(pl.pass);
@@ -423,7 +429,7 @@
       var nn = progOf(ci);
       $('liInfNow').innerHTML = nn && nn.now ? '<label>NOW · ' + gt(nn.now[0]) + '–' + gt(nn.now[1]) + '</label><div class="tt">' + esc(nn.now[2]) + '</div><div class="pb"><i style="width:' + nn.pct + '%"></i></div>' + (nn.now[3] ? '<p>' + esc(nn.now[3]) + '</p>' : '')
         : '<label>NOW</label><div class="tt mu">' + (D.epgState === 'loading' ? 'Loading the TV guide…' : 'No programme information') + '</div>';
-      var more = '', pl2 = progList(ci), t2 = T.now - SET.shift * 3600, n2 = 0, k2;
+      var more = '', pl2 = progList(ci), t2 = CLK.now - SET.shift * 3600, n2 = 0, k2;
       if (nn && nn.next && pl2) for (k2 = 0; k2 < pl2.length && n2 < 3; k2++) if (pl2[k2][0] > nn.next[0]) { more += '<div class="upl"><b>' + gt(pl2[k2][0]) + '</b><span>' + esc(pl2[k2][2]) + '</span></div>'; n2++; }
       $('liInfNext').innerHTML = nn && nn.next ? '<label>NEXT · ' + gt(nn.next[0]) + '</label><div class="tt">' + esc(nn.next[2]) + '</div>' + (more ? '<div class="upc"><label>LATER</label>' + more + '</div>' : '') : '';
     }
@@ -795,7 +801,7 @@
     });
     var nn = progOf(P.ci), up = '';
     var l = (D.e[P.ci] && D.epg[D.e[P.ci]]) || D.epgShort['#' + D.u[P.ci]] || [], n = 0, i2;
-    for (i2 = 0; i2 < l.length && n < 5; i2++) if (l[i2][1] > T.now) { up += '<div class="gl"><b>' + gt(l[i2][0]) + '</b><span>' + esc(l[i2][2]) + '</span></div>'; n++; }
+    for (i2 = 0; i2 < l.length && n < 5; i2++) if (l[i2][1] > CLK.now) { up += '<div class="gl"><b>' + gt(l[i2][0]) + '</b><span>' + esc(l[i2][2]) + '</span></div>'; n++; }
     if (up) box.appendChild(el('div', 'mguide', '<div class="mg">Coming up</div>' + up));
   }
   function openMenu() { P.menu = true; P.menuIdx = 0; $('liveMenu').className = ''; renderMenu(); showHud(60000); }

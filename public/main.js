@@ -2465,7 +2465,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     e.className = mostrar ? 'bootmsg' : 'bootmsg hidden';
     if (mostrar) e.textContent = T('login.checking');
   }
-  var EA = window.EA = { state: state, $: $, el: el, esc: esc, ic: ic, fmt: fmt, store: store, toast: toast, setFocus: setFocus, KEY: KEY, isBackKey: isBackKey, apiBase: apiBase, video: video,
+  var EA = window.EA = { state: state, T: T, $: $, el: el, esc: esc, ic: ic, fmt: fmt, store: store, toast: toast, setFocus: setFocus, KEY: KEY, isBackKey: isBackKey, apiBase: apiBase, video: video,
     hasCls: hasCls, up: up, IS_TV: IS_TV, IS_TIZEN: IS_TIZEN, IS_WEBOS: IS_WEBOS, OLD_ENGINE: OLD_ENGINE, CHROME_V: CHROME_V, lite: function () { return LITE; }, showTab: showTab, paintTabs: paintTabs, live: null };
 
   // ======================= Init =======================
