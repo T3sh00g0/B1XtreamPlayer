@@ -469,11 +469,6 @@
     "Atualizar",
     "Actualizar"
   ],
-  "@refresh.c4e7": [
-    "⟳ Refresh",
-    "⟳ Atualizar",
-    "⟳ Actualizar"
-  ],
   "@refreshing": [
     "Refreshing…",
     "Atualizando…",
@@ -1368,16 +1363,6 @@
     "em uso",
     "en uso"
   ],
-  "@is.not.following.remote.commands.press.ok.to.use.its.own.controls.or.p.3703": [
-    "is not following remote commands — press OK to use its own controls, or pick another source in ⚙ Settings",
-    "não está seguindo os comandos do controle — pressione OK para usar os controles dele, ou escolha outra fonte em ⚙ Configurações",
-    "no sigue los comandos del mando — pulsa OK para usar sus propios controles, o elige otra fuente en ⚙ Ajustes"
-  ],
-  "@is.not.following.remote.commands.press.ok.to.use.its.own.controls.or.p.92f1": [
-    "is not following remote commands — press OK to use its own controls, or pick another source in ⚙ Settings",
-    "não está seguindo os comandos do controle — pressione OK para usar os controles dele, ou escolha outra fonte em ⚙ Configurações",
-    "no sigue los comandos del mando — pulsa OK para usar sus propios controles, o elige otra fuente en ⚙ Ajustes"
-  ],
   "@lines": [
     "lines",
     "linhas",
@@ -1467,5 +1452,155 @@
     "Waiting for you to sign in.",
     "Esperando você entrar.",
     "Esperando a que inicies sesión."
+  ],
+  "@d.back": [
+    "Back",
+    "Voltar",
+    "Volver"
+  ],
+  "@d.mylist": [
+    "My List",
+    "Minha Lista",
+    "Mi lista"
+  ],
+  "@d.inmylist": [
+    "In My List",
+    "Na Minha Lista",
+    "En Mi lista"
+  ],
+  "@d.play": [
+    "Play",
+    "Tocar",
+    "Reproducir"
+  ],
+  "@d.continue": [
+    "Continue",
+    "Continuar",
+    "Continuar"
+  ],
+  "@d.resume": [
+    "Resume",
+    "Retomar",
+    "Retomar"
+  ],
+  "@d.playmovie": [
+    "Play Movie",
+    "Tocar o filme",
+    "Reproducir la película"
+  ],
+  "@d.playanlist": [
+    "(AniList)",
+    "(AniList)",
+    "(AniList)"
+  ],
+  "@d.season": [
+    "Season ",
+    "Temporada ",
+    "Temporada "
+  ],
+  "@d.episode": [
+    "Episode ",
+    "Episódio ",
+    "Episodio "
+  ],
+  "@d.engsub": [
+    "ENG SUB",
+    "LEG INGLÊS",
+    "SUB ING"
+  ],
+  "@d.movie.badge": [
+    "MOVIE",
+    "FILME",
+    "PELÍCULA"
+  ],
+  "@d.continue.watching": [
+    "Continue Watching",
+    "Continue Assistindo",
+    "Seguir viendo"
+  ],
+  "@d.nodesc": [
+    "No description available.",
+    "Sem descrição disponível.",
+    "Sin descripción disponible."
+  ],
+  "@d.min": [
+    "min",
+    "min",
+    "min"
+  ],
+  "@d.fmt.TV_SHORT": [
+    "Short TV",
+    "TV curta",
+    "TV corta"
+  ],
+  "@d.fmt.TV": [
+    "TV",
+    "TV",
+    "TV"
+  ],
+  "@d.fmt.TV_SPECIAL": [
+    "TV Special",
+    "Especial de TV",
+    "Especial de TV"
+  ],
+  "@d.fmt.MOVIE": [
+    "Movie",
+    "Filme",
+    "Película"
+  ],
+  "@d.fmt.OVA": [
+    "OVA",
+    "OVA",
+    "OVA"
+  ],
+  "@d.fmt.ONA": [
+    "ONA",
+    "ONA",
+    "ONA"
+  ],
+  "@d.fmt.SPECIAL": [
+    "Special",
+    "Especial",
+    "Especial"
+  ],
+  "@d.fmt.MUSIC": [
+    "Music",
+    "Música",
+    "Música"
+  ],
+  "@d.st.RELEASING": [
+    "Releasing",
+    "Em exibição",
+    "En emisión"
+  ],
+  "@d.st.FINISHED": [
+    "Finished",
+    "Finalizado",
+    "Finalizado"
+  ],
+  "@d.st.NOT_YET_RELEASED": [
+    "Not released yet",
+    "Ainda não lançado",
+    "Sin estrenar"
+  ],
+  "@d.st.CANCELLED": [
+    "Cancelled",
+    "Cancelado",
+    "Cancelado"
+  ],
+  "@d.st.HIATUS": [
+    "On hiatus",
+    "Em pausa",
+    "En pausa"
+  ],
+  "@d.episodes.n": [
+    "episodes",
+    "episódios",
+    "episodios"
+  ],
+  "@d.fmt.TV_SHOW": [
+    "TV Show",
+    "Série de TV",
+    "Serie de TV"
   ]
 }

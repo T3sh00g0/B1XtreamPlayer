@@ -9,24 +9,28 @@ const root = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'public/i18n.js'), 'utf8');
 const I18N = require(path.join(root, 'public/i18n.js'));
 
-// every T('...') in the files the TV actually loads, plus the one dynamic key renderSubs builds per cue kind
+// every T('...') in the files the TV actually loads, and the dynamic prefixes they build at runtime
 const SHIPPED = ['main.js', 'live.js'];
 function usedKeys(file) {
   const s = fs.readFileSync(path.join(root, 'public', file), 'utf8');
-  const found = new Set();
-  // T('k') plus the two dynamic forms: T('a.' + kind) and T('b.' + i)
-  for (const m of s.matchAll(/\bT\('([a-z][A-Za-z0-9.]*)'\)/g)) found.add(m[1]);
-  for (const m of s.matchAll(/\bT\('([a-z][A-Za-z0-9.]*)\.'\s*\+/g)) {
-    for (const tail of ['sub', 'dub', 'ptbr']) found.add(m[1] + '.' + tail);
-  }
-  return found;
+  const plain = new Set(), prefixes = new Set();
+  for (const m of s.matchAll(/\bT\('([a-z][A-Za-z0-9.]*)'\)/g)) plain.add(m[1]);
+  // T('a.' + kind): the suffix is a value decided at runtime, so the prefix is what has to exist
+  for (const m of s.matchAll(/\bT\('([a-z][A-Za-z0-9.]*)\.'\s*\+/g)) prefixes.add(m[1]);
+  return { plain, prefixes };
 }
 test('every key the interface asks for exists, in all three languages', () => {
   // A key that is used but never defined is invisible here and on screen: t() hands the key straight back, so the
   // label renders as "seasons.episodes". Found on a real detail page for a TV show.
   const missing = [];
-  for (const file of SHIPPED) for (const k of usedKeys(file))
-    for (const l of ['en', 'pt', 'es']) if (I18N.DICT[l][k] === undefined) missing.push(file + ' ' + l + ' ' + k);
+  for (const file of SHIPPED) {
+    const { plain, prefixes } = usedKeys(file);
+    for (const k of plain) for (const l of ['en', 'pt', 'es']) if (I18N.DICT[l][k] === undefined) missing.push(file + ' ' + l + ' ' + k);
+    for (const p of prefixes) for (const l of ['en', 'pt', 'es']) {
+      const any = Object.keys(I18N.DICT[l]).some(k => k.startsWith(p + '.'));
+      if (!any) missing.push(file + ' ' + l + ' ' + p + '.*');
+    }
+  }
   assert.deepStrictEqual([...new Set(missing)], [], 'these keys are asked for but never defined');
 });
 
@@ -54,7 +58,7 @@ test('no translation is left in English when the language is not English', () =>
   const en = new Map(keys('EN'));
   // proper nouns and cognates are legitimately identical: Anime, TV, 1080p, 4K, "eps"/"min" (the same unit in pt
   // and es), Samsung AVPlay, "Audio", "Add-on" (how Brazilians actually say it), and a language's own name
-  const same = /^(Anime|TV|.*\(TV\)|4K|.*p$|.*×$|.*Portugu.*|.*AVPlay.*|Audio.*|Add-on.*|Auto|Original|Interface|.*eps|.*min|.*Ads|.*AniList.*|.*OpenSubtitles.*)$/;
+  const same = /^(Anime|TV|TV\ Show|OVA|ONA|.*\(TV\)|4K|.*p$|.*×$|.*Portugu.*|.*AVPlay.*|Audio.*|Add-on.*|Auto|Original|Interface|.*eps|.*min|.*Ads|.*AniList.*|.*OpenSubtitles.*)$/;
   for (const [name, list] of [['PT', keys('PT')], ['ES', keys('ES')]])
     for (const [k, v] of list) {
       const e = en.get(k);

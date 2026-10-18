@@ -68,6 +68,19 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
   function tvS(ep) { return Math.floor(ep / 1000) || 1; }
   function tvE(ep) { return ep % 1000 || 1; }
   function epLabel(a, ep) { return isTv(a) ? 'S' + tvS(ep) + ' E' + tvE(ep) : 'EP ' + ep; }
+  // Catalogues hand the viewer-facing words over in English: AniList sends format and status as enum codes (TV_SHORT,
+  // RELEASING) and Cinemeta bakes "TV Show" into meta.format and "49 min" into meta.runtime. The numbers, the year and
+  // the genre tags are data and stay as they came; only these words are ours to say in the reader's language.
+  function epFormat(v) {
+    var s = String(v == null ? '' : v).toUpperCase().replace(/[\s-]+/g, '_');
+    return s && I18N.DICT[I18N.lang()]['d.fmt.' + s] ? T('d.fmt.' + s) : (v || '');
+  }
+  function epStatus(v) { var s = String(v == null ? '' : v).toUpperCase().replace(/[\s-]+/g, '_'); return s && T('d.st.' + s) !== 'd.st.' + s ? T('d.st.' + s) : (v || '').replace(/_/g, ' '); }
+  function epRuntime(v) {                                     // "49 min" -> 49 + the reader's word for minutes
+    var m = /(\d+)\s*min/i.exec(String(v == null ? '' : v));
+    return m ? m[1] + ' ' + T('d.min') : (v || '');
+  }
+  function epCount(n) { return n ? n + ' ' + T('d.episodes.n') : ''; }
   // Old TV browsers (Tizen 4 = Chromium 56, Tizen 5 = 63, 5.5 = 69, 6 = 76) cannot even parse the hosted movie players' code (ES2018/ES2020 syntax: object spread, optional chaining, nullish operator)
   var OLD_ENGINE = (function () { try { new Function('var o={a:1},b={.' + '..o};return o?' + '.a?' + '?b.a'); return false; } catch (e) { return true; } })();
   var CHROME_V = (function () { var m = navigator.userAgent.match(/Chrome\/(\d+)/); return m ? +m[1] : 0; })();
@@ -678,7 +691,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     } else if (extra && extra.al) {
       p.appendChild(el('div', 'badge ep al', 'EP ' + extra.ep));
     } else if (extra && extra.hist) {
-      p.appendChild(el('div', 'badge ep', movie ? 'MOVIE' : epLabel(a, extra.ep)));
+      p.appendChild(el('div', 'badge ep', movie ? T('d.movie.badge') : epLabel(a, extra.ep)));
     } else if (a.score) p.appendChild(el('div', 'badge', '★ ' + esc(a.score)));
     if (extra && (extra.cont || extra.hist)) p.appendChild(el('button', 'cx', '✕'));
     c.appendChild(p);
@@ -759,7 +772,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     if (old) old.parentNode.removeChild(old);
     var c = continueItems();
     if (!c.length) return;
-    addRow('Continue Watching', c, true);
+    addRow(T('d.continue.watching'), c, true);
     var rows = $('rows'), last = rows.lastChild;
     last.className += ' cont';
     rows.insertBefore(last, rows.firstChild);
@@ -793,7 +806,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
         (movie ? '' : '<span class="tag">ENG SUB</span>');
       $('heroDesc').textContent = a.description;
       var p = progOf(a);
-      $('heroPlay').innerHTML = ic('play') + (isTv(a) ? (p ? 'Continue ' + epLabel(a, p.ep) : 'Play S1 E1') : movie ? (p ? 'Resume' : 'Play Movie') : (p ? 'Continue EP ' + p.ep : 'Play EP 1'));
+      $('heroPlay').innerHTML = ic('play') + (isTv(a) ? (p ? T('d.continue') + ' ' + epLabel(a, p.ep) : T('d.play') + ' ' + epLabel(a, 1001)) : movie ? (p ? T('d.resume') : T('d.playmovie')) : (p ? T('d.continue') + ' ' + epLabel(a, p.ep) : T('d.play') + ' ' + epLabel(a, 1)));
       $('heroInfo').innerHTML = ic('info') + T('more.info');
       var dots = $('heroDots').children;
       for (var k = 0; k < dots.length; k++) dots[k].className = k === i ? 'on' : '';
@@ -1135,12 +1148,12 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     $('dCover').src = a.cover || '';
     $('dTitle').textContent = a.title;
     $('dMeta').innerHTML = (a.score ? '<span class="score">★ ' + esc(a.score) + '</span>' : '') +
-      (movie ? [isTv(a) ? 'TV Show' : '', a.year, a.runtime] : [a.format, a.year, a.status ? a.status.replace(/_/g, ' ') : '', a.episodes ? a.episodes + ' episodes' : '']).filter(Boolean)
-        .map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + (movie ? '' : '<span class="tag">ENG SUB</span>');
+      (movie ? [isTv(a) ? T('d.fmt.TV') : T('d.fmt.MOVIE'), a.year, epRuntime(a.runtime)] : [epFormat(a.format), a.year, epStatus(a.status), epCount(a.episodes)]).filter(Boolean)
+        .map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + (movie ? '' : '<span class="tag">' + esc(T('d.engsub')) + '</span>');
     $('dGenres').innerHTML = (a.genres || []).map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('') +
       (movie && a.cast && a.cast.length ? '<span class="tag cast">' + esc(a.cast.slice(0, 4).join(' · ')) + '</span>' : '');
-    $('dDesc').textContent = a.description || 'No description available.';
-    $('dBack').innerHTML = ic('back') + 'Back';
+    $('dDesc').textContent = a.description || T('d.nodesc');
+    $('dBack').innerHTML = ic('back') + T('d.back');
     $('detail').setAttribute('data-kind', movie ? a.kind : 'anime');
     $('detail').querySelector('.sec').textContent = isTv(a) ? T('seasons.episodes') : T('episodes');
     closeDrops(false); if (movie) renderDrops();
@@ -1222,10 +1235,10 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
   function pickDrop(k, v) { DROPS[k].set(v); renderDrops(); closeDrops(false); setFocus($('dPlay')); toast(DROPS[k].label + ': ' + optName(DROPS[k].opts, v)); }
   function paintDetailButtons() {
     var a = state.anime, p = progOf(a), movie = isVid(a);
-    $('dPlay').innerHTML = ic('play') + (isTv(a) ? (p ? 'Continue ' + epLabel(a, p.ep) + (p.time > 10 ? ' · ' + fmt(p.time) : '') : 'Play ' + epLabel(a, tvFirst(a)))
-      : movie ? (p ? 'Resume' + (p.time > 10 ? ' · ' + fmt(p.time) : '') : 'Play Movie')
-      : (p ? 'Continue EP ' + p.ep + (p.time > 10 ? ' · ' + fmt(p.time) : '') : alNextEp(a) > 1 ? 'Continue EP ' + alNextEp(a) + ' (AniList)' : 'Play EP 1'));
-    $('dList').innerHTML = ic(inList(a) ? 'check' : 'plus') + (inList(a) ? 'In My List' : 'My List');
+    $('dPlay').innerHTML = ic('play') + (isTv(a) ? (p ? T('d.continue') + ' ' + epLabel(a, p.ep) + (p.time > 10 ? ' · ' + fmt(p.time) : '') : T('d.play') + ' ' + epLabel(a, tvFirst(a)))
+      : movie ? (p ? T('d.resume') + (p.time > 10 ? ' · ' + fmt(p.time) : '') : T('d.playmovie'))
+      : (p ? T('d.continue') + ' ' + epLabel(a, p.ep) + (p.time > 10 ? ' · ' + fmt(p.time) : '') : alNextEp(a) > 1 ? T('d.continue') + ' ' + epLabel(a, alNextEp(a)) + ' ' + T('d.playanlist') : T('d.play') + ' ' + epLabel(a, 1)));
+    $('dList').innerHTML = ic(inList(a) ? 'check' : 'plus') + (inList(a) ? T('d.inmylist') : T('d.mylist'));
     $('dRemove').innerHTML = T('remove.from.continue.watching');
     $('dRemove').style.display = p ? '' : 'none';
   }
@@ -1361,7 +1374,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     if (!ss) { box.textContent = T('loading.episodes'); return; }
     if (!ss.length) { box.textContent = T('no.episodes.listed.for.this.show.yet'); return; }
     if (state.tvSeason >= ss.length) state.tvSeason = 0;
-    ss.forEach(function (x, i) { var b = el('button', 'chip focusable' + (i === state.tvSeason ? ' on' : ''), 'Season ' + x.s); b.__season = i; ranges.appendChild(b); });
+    ss.forEach(function (x, i) { var b = el('button', 'chip focusable' + (i === state.tvSeason ? ' on' : ''), T('d.season') + x.s); b.__season = i; ranges.appendChild(b); });
     var se = ss[state.tvSeason], p = progOf(a), cur = p ? p.ep : 0, now = Date.now(), info = epInfoOf(a), rich = false;
     for (var q = 0; q < se.eps.length; q++) { var q2 = info[se.s * 1000 + se.eps[q].e]; if (q2 && (q2.thumb || q2.desc)) { rich = true; break; } }
     box.className = rich ? 'cards' : '';
@@ -1417,7 +1430,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     if (state.os.key !== osKey()) state.os = newOs(osKey());
     $('player').className = ''; $('player').setAttribute('data-kind', movie ? a.kind : 'anime');
     $('skipBtn').className = 'skipbtn hidden';
-    $('pTitle').textContent = a.kind === 'movie' ? a.title : isTv(a) ? a.title + ' — ' + epLabel(a, ep) : a.title + ' — Episode ' + ep;
+    $('pTitle').textContent = a.kind === 'movie' ? a.title : isTv(a) ? a.title + ' - ' + epLabel(a, ep) : a.title + ' - ' + T('d.episode') + ep;
     if (isTv(a)) loadTvMeta(a).catch(function () {});
     stopVideo();
     var pr = progOf(a);
