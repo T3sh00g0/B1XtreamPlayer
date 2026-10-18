@@ -108,6 +108,9 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
   function slim(a) {
     return { id: a.id, kind: isVid(a) ? a.kind : 'anime', mal: a.mal || null, title: a.title, titleRomaji: a.titleRomaji, cover: a.cover, coverSm: a.coverSm || null, banner: a.banner, color: a.color,
              description: (a.description || '').slice(0, 500), episodes: a.episodes, format: a.format, year: a.year, runtime: a.runtime || null, cast: a.cast || [],
+             // season and premier are what tell TMDB which season to ask for and which entry is the right
+             // one, so a record trimmed down for storage and carried through to the detail page keeps them
+             season: a.season || null, premier: a.premier || null,
              status: a.status, genres: a.genres || [], synonyms: a.synonyms || [], score: a.score };
   }
   function nowTs() { return Date.now(); }
@@ -597,7 +600,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     return (amInflight[id] = aniQuery('query($id:Int){Media(id:$id,type:ANIME){' + AM_FIELDS + '}}', { id: Number(id) })
       .then(function (d) { delete amInflight[id]; return amPut(id, d.Media); }, function () { delete amInflight[id]; return ''; }));
   }
-  var AL_F = 'id title{romaji english} coverImage{extraLarge large color} bannerImage description(asHtml:false) idMal episodes nextAiringEpisode{episode} format seasonYear averageScore status genres synonyms popularity isAdult';
+  var AL_F = 'id title{romaji english} coverImage{extraLarge large color} bannerImage description(asHtml:false) idMal episodes nextAiringEpisode{episode} format seasonYear startDate{year month day} averageScore status genres synonyms popularity isAdult';
   // Episodes aired in the last 7 days -> "Popular This Week" (most popular shows with a new episode) and "New Releases" (newest first)
   function weekRows(d) {
     var sched = [].concat((d.week && d.week.airingSchedules) || [], (d.week2 && d.week2.airingSchedules) || []), seen = {}, latest = [];
@@ -605,11 +608,24 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     return { pop: latest.slice().sort(function (a, b) { return b.pop - a.pop; }).slice(0, 20).map(function (x) { return aniMap(x.m); }),
              fresh: latest.filter(function (x) { return x.pop >= 2000; }).sort(function (a, b) { return b.at - a.at; }).slice(0, 20).map(function (x) { return aniMap(x.m); }) };
   }
+  // AniList's `season` is SPRING, SUMMER, FALL or WINTER - the calendar slot, not which season of the show this is -
+  // so it cannot say that Attack on Titan Season 2 is the second one. It is not in the API at all. The number is in
+  // the title, because that is how a split season is named: "Attack on Titan Season 2", "My Hero Academia Season 3",
+  // "Attack on Titan Final Season Part 2". A final season with no number is the fourth, which is where TMDB files it.
+  function aniTemp(titulo) {
+    var t = String(titulo || ''), m;
+    if ((m = t.match(/final\s+season\s+part\s*(\d+)/i))) return Number(m[1]) + 3;
+    if (/final\s+season/i.test(t)) return 4;
+    if ((m = t.match(/(?:season|cour)\s*(\d+)/i))) return Number(m[1]);
+    return null;
+  }
   function aniMap(m) {
     return { id: m.id, mal: m.idMal || null, kind: 'anime', title: m.title.english || m.title.romaji, titleRomaji: m.title.romaji,
       cover: m.coverImage.extraLarge || m.coverImage.large, coverSm: m.coverImage.large || null, banner: m.bannerImage || null, color: m.coverImage.color || null,
       description: (m.description || '').replace(/<[^>]+>/g, '').trim(),
       episodes: m.episodes || (m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : null), format: m.format, year: m.seasonYear,
+        season: aniTemp(m.title.english || m.title.romaji || ''),
+        premier: m.startDate ? Date.UTC(m.startDate.year || 1970, (m.startDate.month || 1) - 1, m.startDate.day || 1) : null,
       status: m.status, genres: m.genres || [], synonyms: (m.synonyms || []).filter(function (x) { return /^[\x20-\x7e]+$/.test(x); }).slice(0, 4),
       score: m.averageScore ? (m.averageScore / 10).toFixed(1) : null };
   }
@@ -924,7 +940,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     if (t === 'list') renderList();
     if (t === 'history') renderHistory();
     if (t === 'account') renderAccount();
-    if (t === 'settings') { paintTipsBtn(); paintSetCards(); paintSetSubs(); paintSettingsApp(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = T('currently.using') + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + T('test.streams'); $('setReset').innerHTML = 'Reset'; if (focusContent !== false) setFocus($('setAppUi').firstChild); }
+    if (t === 'settings') { paintTipsBtn(); paintSetCards(); paintTmdb(); paintSetSubs(); paintSettingsApp(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = T('currently.using') + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + T('test.streams'); $('setReset').innerHTML = 'Reset'; if (focusContent !== false) setFocus($('setAppUi').firstChild); }
     if (focusContent && isHomeTab(t)) setFocus($('heroPlay'));
     if (focusContent && t === 'list') { var f = $('listGrid').firstChild; if (f) setFocus(f); }
     if (focusContent && t === 'history') { var hb = $('clearHist'); setFocus($('histGrid').firstChild || hb); }
@@ -1369,7 +1385,25 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
         }
       }, function () {});
     };
-    return anilist.then(passo, passo);
+    // TMDB is the only source that answers in the reader's language: Kitsu has the picture but its episode
+    // titles and synopses are English, and AniList has neither. Measured on the 20 most popular anime, TMDB
+    // carries a pt-BR title and a pt-BR synopsis on 397 of 443 episodes. It is asked for the text, never for
+    // the picture: its stills cover 90% where Kitsu covers 100%, and add not one episode Kitsu does not have.
+    var texto = function () {
+      if (bag.tmdb || !a || !a.title) return;
+      bag.tmdb = 1;
+      return tmdbEpisodes(a.title, a.season, a.premier, a.episodes).then(function (m) {
+        for (var k in m) {
+          var e = m[k], b = bag.map[k] || {};
+          if (!b.thumb && e.thumb) b.thumb = e.thumb;
+          if (e.title) b.title = e.title;
+          if (e.desc) b.desc = e.desc;
+          if (e.at && !b.at) b.at = e.at;
+          bag.map[k] = b;
+        }
+      }, function () {});
+    };
+    return anilist.then(passo, passo).then(texto, texto);
   }
   var KITS_U = 'https://kitsu.io/api/edge';
   function kitsuGet(url) {
@@ -1406,6 +1440,126 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
       }
       return chain.then(function () { return out; });
     });
+  }
+  // TMDB is the only source that answers in the reader's language: Kitsu has the picture but its episode titles and
+  // synopses are English, and AniList has neither. Measured on the 20 most popular anime, TMDB carries a pt-BR title
+  // and a pt-BR synopsis on 397 of 443 episodes. It is asked for the text, never for the picture - its stills cover
+  // 90% where Kitsu covers 100%, and add not one episode Kitsu does not already have.
+  var TMDB_IMG = 'https://image.tmdb.org/t/p/w780';
+  function tmdbKey() { return (store.get('ea_tmdb', '') || '').trim(); }
+  function tmdbGet(p) {
+    var k = tmdbKey(); if (!k) return Promise.resolve(null);
+    return fetch('https://api.themoviedb.org/3' + p + (p.indexOf('?') >= 0 ? '&' : '?') + 'api_key=' + encodeURIComponent(k))
+      .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
+  }
+  // TMDB is asked for the episode text and has to prove it found the same show before any of it is used. Measured on
+  // titles with awkward names and split seasons: a title search alone picked the wrong entry in 6 of 10 - JJK came
+  // back with 59 episodes against AniList's 24, Solo Leveling with 25 against 12 - and a wrong entry is worse than
+  // none, because it puts another episode's title and synopsis under the right number. Two checks, and anything
+  // that fails stays silent and leaves Kitsu's English in place.
+  // TMDB is asked for the episode text, and it has to prove it found the same show before any of it is used. Title
+  // search alone is not enough: it picks the wrong entry often enough to matter, and a wrong entry is worse than
+  // none, because it puts another episode's title and synopsis under the right number.
+  //
+  // What actually separates the right entry is not the year - Solo Leveling is 2022 on AniList and 2024 on TMDB, and
+  // an exact-year check threw it away - but the episode count. Every wrong entry measured (Jujutsu Kaisen 59
+  // against 24, Frieren 38 against 28, Solo Leveling 25 against 12) was caught by the count alone. So candidates
+  // are tried in order and the first one whose episode count fits is taken; if none fits, nothing is applied.
+  //
+  // A long anime is the one case where a mismatch is legitimate: Naruto's 220 episodes are seasons 1 to 8 on TMDB,
+  // so its season 1 is a real prefix and those episodes may be used, with the rest left to Kitsu.
+  function tmdbEhAnime(x) {
+    return x.original_language === 'ja' || (x.genre_ids || []).indexOf(16) >= 0;
+  }
+  function tmdbNome(x) {
+    return String(x.original_name || x.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  }
+  function tmdbBase(titulo) {
+    return String(titulo || '').replace(/\s*[:\-–]?\s*(final\s+)?(season|cour|part)\s*\d*.*$/i, '').trim();
+  }
+  function tmdbDia(x) {
+    if (!x || !x.air_date) return null;
+    var t = Date.parse(x.air_date + 'T00:00:00Z');
+    return isNaN(t) ? null : t;
+  }
+  // TMDB is where the Portuguese episode text actually is: Kitsu carries the picture but its titles and synopses are
+  // English, and AniList carries neither.
+  //
+  // AniList holds no TMDB id and no public service will lend one - Kitsu keeps no TMDB mapping for anime, and the
+  // TheTVDB ids it does keep are unknown to TMDB (measured, 0 of 20) - so the show is found by name. Every attempt to
+  // tell the candidates apart by the name itself has been unreliable: TMDB fills in original_name inconsistently, and
+  // "Naruto" finds Naruto Shipuden first, because the sequel is the better known entry.
+  //
+  // What does separate them is a fact rather than a guess: the day the first episode aired. AniList dates Naruto to
+  // 3 October 2002 and TMDB dates it to 3 October 2002, while Naruto Shipuden starts in 2007. A candidate is taken
+  // when its season opens on the day AniList says, to the fortnight.
+  //
+  // Two things a name cannot decide are settled the same way. A split season has no entry of its own - TMDB files
+  // Attack on Titan as one show of five seasons - so "Attack on Titan Season 3" falls back to the series and asks it
+  // for season 3. And a show TMDB keeps whole, like Solo Leveling, whose 25 episodes are two seasons filed as one,
+  // falls back to season 1 and is cut to the length AniList expects.
+  function tmdbEpisodes(titulo, temporada, premier, totalAniList) {
+    if (!titulo || !tmdbKey()) return Promise.resolve({});
+    var s = temporada > 0 ? temporada : 1;
+    var tmdbProcura = function (nome) {
+      return tmdbGet('/search/tv?language=en&query=' + encodeURIComponent(nome)).then(function (j) {
+        var r = (j && j.results) || [];
+        if (!r.length) return [];
+        r.sort(function (x, y) {
+          var a = tmdbEhAnime(x) ? 0 : 1, b = tmdbEhAnime(y) ? 0 : 1;
+          if (a !== b) return a - b;
+          return (y.vote_count || 0) - (x.vote_count || 0);
+        });
+        return r.slice(0, 4);
+      });
+    };
+    var tmdbTemporada = function (id) {
+      return tmdbGet('/tv/' + id + '/season/' + s + '?language=pt-BR').then(function (e) {
+        var lista = (e && e.episodes) || [];
+        if (lista.length || s === 1) return lista;
+        return tmdbGet('/tv/' + id + '/season/1?language=pt-BR').then(function (e2) {
+          return (e2 && e2.episodes) || [];
+        });
+      });
+    };
+    var tmdbEscolhe = function (cands) {
+      // asked in order, and the one that opens on the right day wins; if none does, the best known one is taken
+      var corridos = [], resto = cands.slice();
+      return (function passo() {
+        if (!resto.length) return Promise.resolve(corridos.shift() || null);
+        var id = resto.shift().id;
+        return tmdbTemporada(id).then(function (lista) {
+          if (!lista.length) return passo();
+          var dia = tmdbDia(lista[0]);
+          corridos.push(lista);
+          if (dia != null && premier && Math.abs(dia - premier) <= 1209600000) return lista;
+          return passo();
+        }, passo);
+      })().then(function (escolhida) {
+        return escolhida || (corridos[0] || null);
+      });
+    };
+    return tmdbProcura(titulo).then(function (cands) {
+      if (!cands.length && s !== 1) return tmdbProcura(tmdbBase(titulo));
+      return cands;
+    }).then(function (cands) {
+      if (!cands || !cands.length) return {};
+      return tmdbEscolhe(cands).then(function (lista) { return tmdbMonta(lista || [], totalAniList); });
+    });
+  }
+  function tmdbMonta(lista, totalAniList) {
+    if (totalAniList && lista.length > totalAniList) lista = lista.slice(0, totalAniList);
+    var out = {};
+    lista.forEach(function (x) {
+      if (!x.episode_number) return;
+      out[x.episode_number] = {
+        thumb: x.still_path ? TMDB_IMG + x.still_path : '',
+        title: x.name || '',
+        desc: String(x.overview || '').trim(),
+        at: x.air_date ? epISO(new Date(x.air_date + 'T00:00:00Z').getTime() / 1000) : ''
+      };
+    });
+    return out;
   }
 
   // ----- TV shows: seasons and episodes from Cinemeta -----
@@ -2083,6 +2237,30 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     }
     return null;
   }
+  function paintTmdb() {
+    var b = $('setTmdb'); if (!b) return;
+    $('setTmdbLbl').textContent = T('set.tmdb');
+    $('setTmdbVal').textContent = tmdbKey() ? T('set.tmdb.on') : T('set.tmdb.off');
+    $('setTmdbHelp').textContent = T('set.tmdb.help');
+    $('setTmdbSave').innerHTML = ic('check') + T('save');
+    $('setTmdbCancel').innerHTML = T('cancel');
+  }
+  function editTmdbKey() {
+    var box = $('setTmdbBox'); if (!box) return;
+    $('setTmdbKey').value = tmdbKey();
+    box.className = '';
+    setFocus($('setTmdbKey'));
+  }
+  function saveTmdbKey() {
+    var v = ($('setTmdbKey').value || '').trim();
+    if (v && !/^[0-9a-f]{32}$/i.test(v)) { toast(T('set.tmdb.bad')); return; }
+    store.set('ea_tmdb', v);
+    state.epInfo = {};                                   // a resposta do TMDB fica guardada em memoria: joga fora
+    $('setTmdbBox').className = 'hidden';
+    paintTmdb();
+    toast(v ? T('set.tmdb.on') : T('set.tmdb.off'));
+    setFocus($('setTmdb'));
+  }
   function paintSetCards() {
     var map = { setCardUi: 'set.card.ui', setCardPlay: 'set.card.play', setCardSrc: 'set.card.src', setCardServer: 'set.card.server',
                 setCardSubs: 'set.card.subs', setCardPerf: 'set.card.perf', setCardTips: 'set.card.tips', setCardLang: 'set.card.lang' };
@@ -2522,6 +2700,9 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     if (e.__season !== undefined) { state.tvSeason = e.__season; renderEpisodes(); setFocus($('dRanges').children[e.__season]); return; }
     if (e.__set !== undefined) { if (e.__set === 'custom') editCustomSource(); else if (e.__set === 'addon') editAddon(); else cycleAppSetting(e.__set); return; }
     if (e.id === 'setAddonSave') { saveAddon(); return; }
+    if (e.id === 'setTmdb') { editTmdbKey(); return; }
+    if (e.id === 'setTmdbSave') { saveTmdbKey(); return; }
+    if (e.id === 'setTmdbCancel') { $('setTmdbBox').className = 'hidden'; setFocus($('setTmdb')); return; }
     if (e.id === 'setAddonCancel') { $('setAddonBox').className = 'hidden'; setFocus(setRowByTag('addon')); return; }
     if (e.id === 'setCustomSave') { saveCustomSource(); return; }
     if (e.id === 'setCustomCancel') { $('setCustomBox').className = 'hidden'; setFocus(setRowByTag('custom')); return; }

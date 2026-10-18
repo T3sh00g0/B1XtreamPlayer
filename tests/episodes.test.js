@@ -13,6 +13,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const js = fs.readFileSync(path.join(root, 'public/main.js'), 'utf8');
 const movies = fs.readFileSync(path.join(root, 'lib/movies.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'public/styles.css'), 'utf8');
 
 // pull a function body straight out of main.js so the test runs the shipping code, not a copy of it
@@ -110,7 +111,7 @@ test('Kitsu runs even when AniList already had artwork', () => {
   // 50 pictures and no text at all, which is how this was missed the first time round.
   assert.ok(js.includes('if (!epAsked(a, range)) {'), 'the fetch must not be gated on the grid already having artwork');
   assert.ok(!/if \(!rich && !epAsked/.test(js), 'the "only when it looks bare" gate is back');
-  assert.ok(js.includes('return anilist.then(passo, passo);'), 'Kitsu must run whether or not AniList answered');
+  assert.ok(js.includes('return anilist.then(passo, passo).then(texto, texto);'), 'Kitsu and TMDB must both run whether or not AniList answered');
 });
 
 test('Kitsu wins on picture, title and text; AniList keeps the air date', () => {
@@ -120,4 +121,80 @@ test('Kitsu wins on picture, title and text; AniList keeps the air date', () => 
   assert.ok(js.includes('if (e.desc) b.desc = e.desc;'), 'Kitsu fills the synopsis');
   assert.ok(js.includes('var e = m[k], b = bag.map[k] || {};'), 'the AniList entry is kept, not replaced');
   assert.ok(!js.includes('function hasThumb('), 'the early-out that skipped Kitsu is gone');
+});
+
+test('TMDB is asked for the Portuguese text, never for the picture', () => {
+  // Kitsu covers 100% of episodes where TMDB covers 90%, and measured across the 20 most popular anime TMDB added
+  // zero episodes Kitsu did not already have. It is worth asking for one thing only: it is the sole source that
+  // writes episode titles and synopses in the reader's language.
+  assert.ok(js.includes('if (!b.thumb && e.thumb) b.thumb = e.thumb;'), 'a TMDB still may only fill a gap Kitsu left');
+  assert.ok(js.includes('if (e.title) b.title = e.title;'), 'the pt-BR episode title wins over the English one');
+  assert.ok(js.includes("'?language=pt-BR'"), 'TMDB must be asked in pt-BR, not the default language');
+  assert.ok(js.includes('return anilist.then(passo, passo).then(texto, texto);'), 'both sources run whatever AniList did');
+});
+
+test('the season number is read from the title, the only place it exists', () => {
+  // AniList has no season number in its API at all, and its `season` is the calendar slot. A split season is named
+  // after its number, which is why this works. TMDB files Attack on Titan as one show of five seasons, so asking it
+  // for season 1 under an entry for season 2 would put the wrong episode title under the right number.
+  const corpo = /function aniTemp\(titulo\) \{[\s\S]*?\n  \}/.exec(js);
+  assert.ok(corpo, 'aniTemp has to exist');
+  const aniTemp = new Function(corpo[0] + '\nreturn aniTemp;')();
+  const casos = [
+    ['Attack on Titan', null],
+    ['Attack on Titan Season 2', 2],
+    ['My Hero Academia Season 3', 3],
+    ['Hunter x Hunter (2011)', null],
+    ['Chainsaw Man', null],
+    ['Sousou no Frieren', null],
+    ['Attack on Titan Final Season', 4],
+    ['Attack on Titan Final Season Part 2', 5]
+  ];
+  for (const [titulo, esperado] of casos) {
+    assert.strictEqual(aniTemp(titulo), esperado, titulo + ' -> ' + esperado);
+  }
+  assert.ok(js.includes('var s = temporada > 0 ? temporada : 1;'), 'no number means season 1');
+});
+
+test('the record that reaches the detail page keeps what TMDB needs', () => {
+  // slim() trims an item for storage and for the card, and the detail page is opened from that card. Losing the
+  // season there is what made every request ask for season 1 - right for most shows, silently wrong for the split
+  // ones, and invisible because the fetches still went out.
+  const slim = /function slim\(a\) \{[\s\S]*?\n    \}/.exec(js)[0];
+  assert.ok(slim.includes('season: a.season || null'), 'slim keeps the season');
+  assert.ok(slim.includes('premier: a.premier || null'), 'slim keeps the first air date');
+  assert.ok(js.includes('startDate{year month day}'), 'both AniList queries ask for the first air date');
+  assert.ok(js.includes('return tmdbEpisodes(a.title, a.season, a.premier, a.episodes)'), 'and the detail page uses them');
+});
+
+test('a swallowed failure cannot come back', () => {
+  // tmdbEpisodes ends in a chain whose last link has to return its promise. When it did not, tmdbEpisodes resolved
+  // to undefined, the merge died on a TypeError, and the empty rejection handler beside it hid the whole thing: the
+  // fetches showed up in the network log while every card stayed in English. node --check does not catch a missing
+  // return, so it is pinned here.
+  const bloco = js.slice(js.indexOf('function tmdbEpisodes('), js.indexOf('function tmdbMonta('));
+  assert.ok(bloco.includes('return (function passo() {'), 'the walk over candidates is returned, not merely run');
+  assert.ok(bloco.includes('return tmdbEscolhe(cands)'), 'and what it found is handed on');
+  const texto = js.slice(js.indexOf('var texto = function'), js.indexOf('return anilist.then(passo, passo)'));
+  assert.ok(texto.includes('}, function () {});'), 'the rejection handler is empty, so only a test can catch this');
+});
+
+test('the show is told apart by the day it opened, not by name or count', () => {
+  // Every name-based rule tried proved unreliable, because TMDB fills in original_name inconsistently and because
+  // "Naruto" finds Naruto Shipuden first, the sequel being better known. The first air date is a fact both sides
+  // hold: AniList dates Naruto to 3 October 2002 and TMDB dates it to the same day, while the sequel starts in 2007.
+  const tmdb = js.slice(js.indexOf('function tmdbEpisodes('), js.indexOf('function tmdbMonta('));
+  assert.ok(tmdb.includes('Math.abs(dia - premier) <= 1209600000'), 'a fortnight decides, not a year and not a count');
+  assert.ok(tmdb.includes('tmdbBase(titulo)'), 'a split season falls back to the series entry and asks it for the season');
+  assert.ok(!tmdb.includes('seasonYear'), 'no comparison on the year, which rejected Solo Leveling as 2022 against 2024');
+  assert.ok(!tmdb.includes('Math.abs(lista.length - totalAniList)'), 'no veto on the count, which rejected it too');
+});
+
+test('the TMDB key is asked for and never hardcoded', () => {
+  // A key pasted into the app stays on the device. One in the repository would be in the git history for good.
+  assert.ok(js.includes("store.get('ea_tmdb', '')"), 'the key comes from the store');
+  assert.ok(js.includes("/^[0-9a-f]{32}$/i"), 'a key that is not 32 hex characters is rejected before it is stored');
+  assert.ok(js.includes('if (!titulo || !tmdbKey()) return Promise.resolve({});'), 'no key means the source is simply skipped');
+  assert.ok(html.includes('id="setTmdbKey"'), 'Settings needs somewhere to type it');
+  assert.ok(!/['"][0-9a-f]{32}['"]/.test(js), 'a TMDB key is hardcoded in main.js');
 });
