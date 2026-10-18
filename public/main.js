@@ -1598,7 +1598,12 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     } else b.textContent = opts[curQualityIndex(opts)].label;
   }
   // ======================= Subtitles (OpenSubtitles) & CineSrc control =======================
-  function parseVtt(text) {
+  // A sprite subtitle is an image, not a line of text: the cue payload is the sprite's URL plus the #xywh= region to
+  // cut out of it (WebVTT image cues). Reading that as text printed the fragment on screen, which is what this used
+  // to do. The path is relative to the .vtt, so the caller hands us the track URL to resolve it against.
+  var IMG_CUE = /^(\S+)\s*#xywh=(\d+),(\d+),(\d+),(\d+)\s*$/;
+  function subAbs(u, base) { try { return base ? new URL(u, base).href : u; } catch (e) { return u; } }
+  function parseVtt(text, base) {
     var cues = [], blocks = String(text).replace(/\r/g, '').split(/\n\n+/);
     function tm(x) { var m = x.match(/(?:(\d+):)?(\d+):(\d+)[.,](\d+)/); return m ? (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]) + (+('0.' + m[4])) : 0; }
     blocks.forEach(function (b) {
@@ -1607,6 +1612,8 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
       if (i >= lines.length) return;
       var t = lines[i].split('-->');
       var txt = lines.slice(i + 1).join('\n').replace(/<[^>]+>/g, '').replace(/\{[^}]*\}/g, '').trim();
+      var im = IMG_CUE.exec(txt);
+      if (im) { cues.push({ s: tm(t[0]), e: tm(t[1]), img: { src: subAbs(im[1], base), x: +im[2], y: +im[3], w: +im[4], h: +im[5] } }); return; }
       if (txt) cues.push({ s: tm(t[0]), e: tm(t[1]), text: txt });
     });
     cues.sort(function (a, b) { return a.s - b.s; });
@@ -1671,7 +1678,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
   }
   function loadCues(it) {
     if (it.cues) return Promise.resolve(it.cues);
-    return fetch(it.url).then(function (r) { return r.text(); }).then(function (t) { it.cues = parseVtt(t); return it.cues; }).catch(function () { it.cues = []; return it.cues; });
+    return fetch(it.url).then(function (r) { return r.text(); }).then(function (t) { it.cues = parseVtt(t, it.url); return it.cues; }).catch(function () { it.cues = []; return it.cues; });
   }
   // How far OpenSubtitles cues sit from a reference track (the stream's own subtitles, perfectly synced to the picture).
   // Nearest-start matching, histogram in 0.25 s bins; returns {off, share} where off = seconds to ADD to the video clock.
@@ -1858,15 +1865,42 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
   function renderSubs() {
     state.subRaf = requestAnimationFrame(renderSubs);
     var box = $('embedSubs'), o = state.os;
-    if (state.view !== 'player' || o.idx < 0 || !o.cues.length || (state.embed && !isCin())) { if (box.textContent) box.textContent = ''; return; }
+    if (state.view !== 'player' || o.idx < 0 || !o.cues.length || (state.embed && !isCin())) { if (box.__img) { box.__img = ''; box.innerHTML = ''; } else if (box.textContent) box.textContent = ''; return; }
     var t = (isCin() ? cinNow() : video.currentTime) + o.off, cues = o.cues, lo = 0, hi = cues.length - 1, hit = null;
     while (lo <= hi) {                                               // last cue starting at or before t
       var mid = (lo + hi) >> 1;
       if (cues[mid].s <= t) { hit = mid; lo = mid + 1; } else hi = mid - 1;
     }
-    var txt = '';
-    for (var i = hit; i !== null && i >= 0 && i > hit - 3; i--) if (cues[i].e >= t) { txt = cues[i].text; break; }
+    var txt = '', cue = null;
+    for (var i = hit; i !== null && i >= 0 && i > hit - 3; i--) if (cues[i].e >= t) { cue = cues[i]; break; }
+    if (cue && cue.img) { subImage(box, cue.img); return; }
+    if (box.__img) { box.__img = ''; box.innerHTML = ''; }
+    txt = cue ? cue.text : '';
     if (box.textContent !== txt) box.textContent = txt;
+  }
+  // A sprite cue is a window onto one big sheet: size the window to the picture and slide the sheet behind it.
+  // The region is in sheet pixels, so it is scaled against the video - a subtitle line, not the whole frame -
+  // which keeps one fansub's 1080p sheet and another's 4K sheet the same size on screen.
+  function subImage(box, im) {
+    var key = im.src + '#' + im.x + ',' + im.y + ',' + im.w + ',' + im.h;
+    if (box.__img === key) return;
+    box.__img = key; box.textContent = '';
+    var wrap = el('div', 'subimg'), pic = el('img');
+    pic.alt = '';
+    pic.onload = function () {
+      var vw = video.videoWidth || 1920, vh = video.videoHeight || 1080;
+      // same four steps the text overlay uses (1.7 / 2.1 / 2.6 / 3.1 rem), so the setting means the same thing here
+      var sz = { s: 1.7 / 2.1, m: 1, l: 2.6 / 2.1, xl: 3.1 / 2.1 }[subSize()] || 1;
+      var k = Math.min(vh * 0.085 * sz / im.h, vw * 0.6 * sz / im.w);
+      wrap.style.width = Math.round(im.w * k) + 'px';
+      wrap.style.height = Math.round(im.h * k) + 'px';
+      pic.style.width = Math.round((pic.naturalWidth || im.w) * k) + 'px';
+      pic.style.height = 'auto';
+      pic.style.left = Math.round(-im.x * k) + 'px';
+      pic.style.top = Math.round(-im.y * k) + 'px';
+    };
+    pic.src = im.src;
+    wrap.appendChild(pic); box.appendChild(wrap);
   }
   function startSubLoop() { cancelAnimationFrame(state.subRaf); state.subRaf = requestAnimationFrame(renderSubs); }
 
