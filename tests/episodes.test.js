@@ -75,7 +75,7 @@ test('each range is asked AniList once', () => {
   assert.ok(js.includes('return (state.epInfo[a.id] = { map: {}, asked: {}, busy: {} });'), 'epAsk must create the bag, not look for one');
   assert.ok(js.includes('if (keys.length >= 16) for (var i = 0; i < 8; i++) delete state.epInfo[keys[i]];'),
     'state.epInfo is in memory and unbounded, unlike the store - it needs a ceiling');
-  assert.ok(js.includes('if (!rich && !epAsked(a, range)) {'), 'the fetch is guarded by what was already asked');
+  assert.ok(js.includes('if (!epAsked(a, range)) {'), 'the fetch is guarded by what was already asked');
   assert.ok(js.includes('state.epRange === range'), 'the redraw must not fight a range the viewer has already moved off');
 });
 
@@ -96,11 +96,21 @@ test('anime episode artwork comes from Kitsu, reached by the MAL id AniList alre
   assert.ok(js.includes("Accept: 'application/vnd.api+json'"), 'Kitsu answers 406 to a plain application/json');
 });
 
-test('the Kitsu page size stays at 20', () => {
-  // measured: page[limit]=20 is the maximum - 21 and 50 both answer HTTP 400 - and page[number] is ignored,
-  // pages 1, 2 and 3 all return episodes 1-20. Raising this number silently empties the whole grid.
-  assert.ok(js.includes("'/episodes?page[limit]=20'"), 'the Kitsu request must ask for 20');
-  assert.ok(!/page\[limit\]='?\s*\+?\s*EP_PER/.test(js), 'EP_PER is 50 and Kitsu refuses it');
+test('the Kitsu page size stays at 20 and it pages by offset', () => {
+  // measured: page[limit]=20 is the maximum - 21 and 50 both answer HTTP 400 - and paging is done with
+  // page[offset]. page[number] is silently ignored: pages 1, 2 and 3 all come back as episodes 1-20, which is what
+  // left a 220-episode Naruto with artwork for 20 episodes and bare cards for the rest.
+  assert.ok(js.includes("'/episodes?page[limit]=20&page[offset]='"), 'the Kitsu request must page by offset');
+  assert.ok(js.includes('var ini = range * EP_PER, paginas = Math.ceil(EP_PER / 20)'), 'one range needs ceil(50/20) pages');
+  assert.ok(!/page\[number\]=/.test(js), 'page[number]= is ignored by Kitsu and must not appear in a request');
+});
+
+test('Kitsu runs even when AniList already had artwork', () => {
+  // Kitsu is the only one of the two with a synopsis. Asking it only when the grid looked empty left shows with
+  // 50 pictures and no text at all, which is how this was missed the first time round.
+  assert.ok(js.includes('if (!epAsked(a, range)) {'), 'the fetch must not be gated on the grid already having artwork');
+  assert.ok(!/if \(!rich && !epAsked/.test(js), 'the "only when it looks bare" gate is back');
+  assert.ok(js.includes('return anilist.then(passo, passo);'), 'Kitsu must run whether or not AniList answered');
 });
 
 test('Kitsu wins on picture, title and text; AniList keeps the air date', () => {

@@ -1269,7 +1269,9 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
       if (rich) e.className += ' focusable';
       mark(e, i); e.__ep = i; box.appendChild(e);
     }
-    if (!rich && !epAsked(a, range)) {                               // anime only: ask AniList once per range, redraw when it answers
+    // Asked once per range whatever the range already looks like. Gating this on "no artwork yet" was wrong: when
+    // AniList did have thumbnails, Kitsu was never consulted, and Kitsu is the only one of the two with a synopsis.
+    if (!epAsked(a, range)) {
       epAsk(a, range);
       aniEpisodes(a.id, range, a).then(function () {
         if (state.anime === a && state.view === 'detail' && state.epRange === range) renderEpisodes();
@@ -1350,15 +1352,13 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
         bag.map[p.n] = { thumb: x.thumbnail || '', title: p.t, desc: '', at: sched[p.n] || '' };
       });
     }, function () { delete bag.busy[range]; });
-    return bag.busy[range].then(function () {
-      // AniList has nothing for most shows (streamingEpisodes is empty unless the title streams on Crunchyroll) and
-      // what it does have carries no synopsis, so Kitsu answers for it: AniList already hands us the MyAnimeList id,
-      // Kitsu maps that to its own and lists every episode with a thumbnail, a title and a description. Measured
-      // 10/10 episodes with artwork on Naruto and on Solo Leveling. Called from the device rather than the backend,
-      // like AniList: Kitsu sends CORS: *.
+    // Kitsu runs whether AniList answered or not, and whether or not AniList had artwork: Kitsu is the only one of
+    // the two that carries a synopsis, so gating it on "no thumbnail yet" left shows with pictures and no text.
+    var anilist = bag.busy[range];
+    var passo = function () {
       if (bag.kitsu || !a || !a.mal) return;
       bag.kitsu = 1;
-      return kitsuEpisodes(a.mal).then(function (m) {
+      return kitsuEpisodes(a.mal, range).then(function (m) {
         // Kitsu wins on picture, title and text; AniList keeps the air date, which Kitsu does not carry.
         for (var k in m) {
           var e = m[k], b = bag.map[k] || {};
@@ -1368,7 +1368,8 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
           bag.map[k] = b;
         }
       }, function () {});
-    });
+    };
+    return anilist.then(passo, passo);
   }
   var KITS_U = 'https://kitsu.io/api/edge';
   function kitsuGet(url) {
@@ -1377,7 +1378,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
       return r.json();
     });
   }
-  function kitsuEpisodes(mal) {
+  function kitsuEpisodes(mal, range) {
     if (!mal) return Promise.resolve({});
     var u = KITS_U + '/mappings?filter[externalSite]=myanimelist/anime&filter[externalId]=' + encodeURIComponent(mal);
     return kitsuGet(u).then(function (j) {
@@ -1387,20 +1388,26 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     }).then(function (j) {
       var id = j.data && j.data.id;
       if (!id) return {};
-      // page[limit] tops out at 20 - 21 already answers 400 - and page[number] is ignored here (pages 1, 2 and 3
-      // all return episodes 1-20), so Kitsu can only ever give the first 20 episodes of a long series. Episodes past
-      // that keep the plain button. Most anime are shorter than 20 episodes, so most of them come back complete.
-      return kitsuGet(KITS_U + '/anime/' + id + '/episodes?page[limit]=20').then(function (r) {
-        var out = {};
-        (r.data || []).forEach(function (e) {
-          var n = e.attributes && e.attributes.number, a = e.attributes || {};
-          if (!n) return;
-          out[n] = { thumb: (a.thumbnail && a.thumbnail.original) || '', title: a.title || '', desc: String(a.description || a.synopsis || '').trim(), at: '' };
-        });
-        return out;
-      });
+      // page[limit] tops out at 20 - 21 already answers 400 - so a long series needs paging, and the paging parameter
+      // is page[offset]: page[number] is silently ignored and every page comes back as episodes 1-20, which is what
+      // left a 220-episode Naruto with artwork for 20 episodes and bare cards for the rest of it.
+      var ini = range * EP_PER, paginas = Math.ceil(EP_PER / 20), out = {}, chain = Promise.resolve();
+      for (var k = 0; k < paginas; k++) {                     // sequential on purpose: Kitsu throttles bursts
+        (function (off) {
+          chain = chain.then(function () {
+            return kitsuGet(KITS_U + '/anime/' + id + '/episodes?page[limit]=20&page[offset]=' + off).then(function (r) {
+              (r.data || []).forEach(function (e) {
+                var n = e.attributes && e.attributes.number, a = e.attributes || {};
+                if (n) out[n] = { thumb: (a.thumbnail && a.thumbnail.original) || '', title: a.title || '', desc: String(a.description || a.synopsis || '').trim(), at: '' };
+              });
+            }, function () {});
+          });
+        })(ini + k * 20);
+      }
+      return chain.then(function () { return out; });
     });
   }
+
   // ----- TV shows: seasons and episodes from Cinemeta -----
   state.tvMeta = {};
   state.epInfo = {};                                            // per anime id: episode artwork keyed by episode number
