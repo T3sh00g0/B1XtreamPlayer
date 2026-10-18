@@ -815,7 +815,7 @@
     "Usa Izquierda / Derecha para avanzar 10s"
   ],
   "@use.players.cc": [
-    "Use player\\'s CC",
+    "Use player's CC",
     "Use o CC do player",
     "Usa los subtítulos del reproductor"
   ],
@@ -959,14 +959,6 @@
     "Playlists Xtream encontram o guia automaticamente",
     "Las listas Xtream encuentran su guía automáticamente"
   ],
-  " eps": [
-    " eps",
-    " eps"
-  ],
-  " · OpenSubtitles #": [
-    " · OpenSubtitles #",
-    " · OpenSubtitles #"
-  ],
   "(AniList)": [
     "(AniList)",
     "(AniList)"
@@ -975,129 +967,9 @@
     "(pressione Voltar para voltar)",
     "(pulsa Atrás para volver)"
   ],
-  ". Episodes you finish here update your AniList progress.": [
-    ". Os episódios que você terminar aqui atualizam seu progresso no AniList.",
-    ". Los episodios que termines aquí actualizan tu progreso en AniList."
-  ],
-  "Add-on removed": [
-    "Add-on removido",
-    "Complemento eliminado"
-  ],
-  "Add-on saved — movies and shows now play in our own player": [
-    "Add-on salvo — filmes e séries agora tocam no nosso player",
-    "Complemento guardado — las películas y series ahora se reproducen en nuestro reproductor"
-  ],
-  "Add-on: ": [
-    "Add-on: ",
-    "Complemento: "
-  ],
-  "All channels": [
-    "Todos os canais",
-    "Todos los canales"
-  ],
-  "AniList is busy — retrying in ": [
-    "AniList está ocupado — tentando de novo em ",
-    "AniList está ocupado — reintentando en "
-  ],
-  "AniList linked": [
-    "AniList vinculado",
-    "AniList vinculado"
-  ],
-  "AniList refreshed": [
-    "AniList atualizado",
-    "AniList actualizado"
-  ],
-  "AniList unlinked": [
-    "AniList desvinculado",
-    "AniList desvinculado"
-  ],
-  "AniList updated: EP ": [
-    "AniList atualizado: EP ",
-    "AniList actualizado: EP "
-  ],
-  "Auto (up to 4K)": [
-    "Auto (até 4K)",
-    "Auto (hasta 4K)"
-  ],
-  "Auto-update: ": [
-    "Atualização automática: ",
-    "Actualización automática: "
-  ],
-  "Blocked a popup ad from ": [
-    "Bloqueei um anúncio em popup de ",
-    "Bloqueé un anuncio emergente de "
-  ],
-  "Clear all history": [
-    "Limpar todo o histórico",
-    "Borrar todo el historial"
-  ],
-  "Could not load that subtitle": [
-    "Não consegui carregar essa legenda",
-    "No se pudo cargar ese subtítulo"
-  ],
-  "Could not load the episode list: ": [
-    "Não consegui carregar a lista de episódios: ",
-    "No se pudo cargar la lista de episodios: "
-  ],
-  "Could not update: ": [
-    "Não consegui atualizar: ",
-    "No se pudo actualizar: "
-  ],
   "Create account": [
     "Criar conta",
     "Crear cuenta"
-  ],
-  "Currently using: ": [
-    "Usando atualmente: ",
-    "Usando ahora: "
-  ],
-  "Custom player removed": [
-    "Player personalizado removido",
-    "Reproductor personalizado eliminado"
-  ],
-  "Custom player saved — pick it under Source on a movie page": [
-    "Player personalizado salvo — escolha em Fonte na página de um filme",
-    "Reproductor personalizado guardado — elígelo en Fuente en la página de una película"
-  ],
-  "Enter the add-on address first (it starts with https://)": [
-    "Informe primeiro o endereço do add-on (começa com https://)",
-    "Introduce primero la dirección del complemento (empieza por https://)"
-  ],
-  "Enter the add-on address, for example https://example.com/manifest.json": [
-    "Informe o endereço do add-on, por exemplo https://example.com/manifest.json",
-    "Introduce la dirección del complemento, por ejemplo https://example.com/manifest.json"
-  ],
-  "Episode finished": [
-    "Episódio finalizado",
-    "Episodio finalizado"
-  ],
-  "Episodes": [
-    "Episódios",
-    "Episodios"
-  ],
-  "Fetching OpenSubtitles…": [
-    "Buscando no OpenSubtitles…",
-    "Buscando en OpenSubtitles…"
-  ],
-  "History cleared": [
-    "Histórico limpo",
-    "Historial borrado"
-  ],
-  "Link AniList": [
-    "Vincular AniList",
-    "Vincular AniList"
-  ],
-  "Linked to AniList as ": [
-    "Vinculado ao AniList como ",
-    "Vinculado a AniList como "
-  ],
-  "Lite mode ": [
-    "Modo leve ",
-    "Modo ligero "
-  ],
-  "Loading episodes…": [
-    "Carregando episódios…",
-    "Cargando episodios…"
   ],
   "Mbps link": [
     "Mbps de link",
@@ -1107,145 +979,13 @@
     "Mbps de stream",
     "Mbps de flujo"
   ],
-  "More Info": [
-    "Mais informações",
-    "Más información"
-  ],
-  "No English dub for this episode — using Japanese audio": [
-    "Sem dublagem em inglês para este episódio — usando áudio em japonês",
-    "Sin doblaje en inglés para este episodio — usando el audio en japonés"
-  ],
-  "No channel ": [
-    "Nenhum canal ",
-    "Ningún canal "
-  ],
-  "No episodes listed for this show yet.": [
-    "Ainda não há episódios listados para esta série.",
-    "Todavía no hay episodios listados para esta serie."
-  ],
-  "No other audio tracks": [
-    "Nenhuma outra trilha de áudio",
-    "No hay otras pistas de audio"
-  ],
-  "No previous channel yet": [
-    "Ainda sem canal anterior",
-    "Todavía no hay un canal anterior"
-  ],
-  "Nothing watched yet.": [
-    "Você ainda não assistiu a nada.",
-    "Todavía no has visto nada."
-  ],
-  "OpenSubtitles auto-aligned (": [
-    "OpenSubtitles alinhado automaticamente (",
-    "OpenSubtitles alineado automáticamente ("
-  ],
-  "PIN removed": [
-    "PIN removido",
-    "PIN eliminado"
-  ],
-  "PIN set": [
-    "PIN definido",
-    "PIN definido"
-  ],
-  "Player not responding? Press Up, then Source, to try another player": [
-    "O player não respondeu? Pressione Para cima e depois Fonte para tentar outro player",
-    "¿El reproductor no responde? Pulsa Arriba y luego Fuente para probar otro reproductor"
-  ],
-  "Player selected — press Back to exit": [
-    "Player selecionado — pressione Voltar para sair",
-    "Reproductor seleccionado — pulsa Atrás para salir"
-  ],
-  "Position: ": [
-    "Posição: ",
-    "Posición: "
-  ],
-  "Quality: ": [
-    "Qualidade: ",
-    "Calidad: "
-  ],
-  "Recently watched": [
-    "Assistido recentemente",
-    "Visto recientemente"
-  ],
   "Refresh": [
     "Atualizar",
     "Actualizar"
   ],
-  "Refreshing the link…": [
-    "Atualizando o link…",
-    "Actualizando el enlace…"
-  ],
   "Refreshing…": [
     "Atualizando…",
     "Actualizando…"
-  ],
-  "Removed from Continue Watching": [
-    "Removido de Continue Assistindo",
-    "Eliminado de Continuar viendo"
-  ],
-  "Removed from history": [
-    "Removido do histórico",
-    "Eliminado del historial"
-  ],
-  "Reset to default": [
-    "Restaurar padrão",
-    "Restaurar valores por defecto"
-  ],
-  "Search failed: ": [
-    "A busca falhou: ",
-    "La búsqueda falló: "
-  ],
-  "Searching…": [
-    "Buscando…",
-    "Buscando…"
-  ],
-  "Seasons & episodes": [
-    "Temporadas e episódios",
-    "Temporadas y episodios"
-  ],
-  "Settings reset (playlists, favorites and progress are kept)": [
-    "Configurações restauradas (playlists, favoritos e progresso são mantidos)",
-    "Ajustes restaurados (se conservan las listas, favoritos y progreso)"
-  ],
-  "Sign in": [
-    "Entrar",
-    "Iniciar sesión"
-  ],
-  "Sign out": [
-    "Sair da conta",
-    "Cerrar sesión"
-  ],
-  "Signed out": [
-    "Saiu da conta",
-    "Sesión cerrada"
-  ],
-  "Single stream": [
-    "Stream único",
-    "Flujo único"
-  ],
-  "Size: ": [
-    "Tamanho: ",
-    "Tamaño: "
-  ],
-  "Skip Intro": [
-    "Pular abertura",
-    "Saltar intro"
-  ],
-  "Skip Outro": [
-    "Pular encerramento",
-    "Saltar outro"
-  ],
-  "Sleep timer: goodbye": [
-    "Timer de sono: tchau",
-    "Temporizador de sueño: adiós"
-  ],
-  "Slow connection — switching route": [
-    "Conexão lenta — trocando de rota",
-    "Conexión lenta — cambiando de ruta"
-  ],
-  "Slow source — switching route": [
-    "Fonte lenta — trocando de rota",
-    "Fuente lenta — cambiando de ruta"
   ],
   "Sort: ": [
     "Ordenar: ",
@@ -1254,18 +994,6 @@
   "Sorted: ": [
     "Ordenado: ",
     "Ordenado: "
-  ],
-  "Source: ": [
-    "Fonte: ",
-    "Fuente: "
-  ],
-  "Subscription valid until ": [
-    "Assinatura válida até ",
-    "Suscripción válida hasta "
-  ],
-  "Subtitle file": [
-    "Arquivo de legenda",
-    "Archivo de subtítulos"
   ],
   "Subtitle position": [
     "Posição da legenda",
@@ -1283,81 +1011,13 @@
     "Sincronia da legenda ",
     "Sincronización de subtítulos "
   ],
-  "Subtitles off": [
-    "Legendas desligadas",
-    "Subtítulos desactivados"
-  ],
-  "Sync failed: ": [
-    "Falha na sincronia: ",
-    "Error de sincronización: "
-  ],
-  "Sync now": [
-    "Sincronizar agora",
-    "Sincronizar ahora"
-  ],
-  "Test streams": [
-    "Testar streams",
-    "Probar flujos"
-  ],
-  "Testing every scraper (can take ~30s)…": [
-    "Testando todos os extractors (pode levar ~30s)…",
-    "Probando todos los extractores (puede tardar ~30s)…"
-  ],
-  "That source did not play — trying the next one": [
-    "Essa fonte não tocou — tentando a próxima",
-    "Esa fuente no se reprodujo — probando la siguiente"
-  ],
-  "The address must start with http(s):// and contain {imdb} or {tmdb}": [
-    "O endereço deve começar com http(s):// e conter {imdb} ou {tmdb}",
-    "La dirección debe empezar por http(s):// y contener {imdb} o {tmdb}"
-  ],
-  "The code expired — try again": [
-    "O código expirou — tente de novo",
-    "El código ha caducado — inténtalo de nuevo"
-  ],
-  "The code expired. Go back and try again.": [
-    "O código expirou. Volte e tente de novo.",
-    "El código ha caducado. Vuelve e inténtalo de nuevo."
-  ],
-  "The custom player needs a TMDB id this title does not have — using another source": [
-    "O player personalizado precisa de um id do TMDB que este título não tem — usando outra fonte",
-    "El reproductor personalizado necesita un id de TMDB que este título no tiene — usando otra fuente"
-  ],
-  "The player has not reported its position yet — try again in a moment": [
-    "O player ainda não informou a posição — tente de novo em instantes",
-    "El reproductor aún no ha informado de la posición — inténtalo en un momento"
-  ],
   "The player has not started — press Down for controls, Up for Source, Back to exit": [
     "O player não começou — pressione Para baixo para controles, Para cima para Fonte, Voltar para sair",
     "El reproductor no ha arrancado — pulsa Abajo para los controles, Arriba para Fuente, Atrás para salir"
   ],
-  "This channel has one quality": [
-    "Este canal tem uma única qualidade",
-    "Este canal tiene una sola calidad"
-  ],
-  "This source has a single quality": [
-    "Essa fonte tem uma única qualidade",
-    "Esta fuente tiene una sola calidad"
-  ],
-  "Tips hidden — turn them back on in Settings": [
-    "Dicas ocultas — ligue de novo em Configurações",
-    "Consejos ocultos — vuelve a activarlos en Ajustes"
-  ],
-  "Use Left / Right to seek 10s": [
-    "Use Esquerda / Direita para avançar 10s",
-    "Usa Izquierda / Derecha para avanzar 10s"
-  ],
-  "Use player's CC": [
-    "Use o CC do player",
-    "Usa los subtítulos del reproductor"
-  ],
   "Waiting for you to sign in.": [
     "Esperando você entrar.",
     "Esperando a que inicies sesión."
-  ],
-  "Xtream playlists find their guide automatically": [
-    "Playlists Xtream encontram o guia automaticamente",
-    "Las listas Xtream encuentran su guía automáticamente"
   ],
   "channel": [
     "canal",
@@ -1430,10 +1090,6 @@
   "⚠ Ads": [
     "⚠ Ads",
     "⚠ Ads"
-  ],
-  "✕ Remove from Continue Watching": [
-    "✕ Remover de Continue Assistindo",
-    "✕ Quitar de Continuar viendo"
   ],
   "⟳ Refresh": [
     "⟳ Atualizar",
@@ -1598,5 +1254,75 @@
     "This source has no other audio track.",
     "Esta fonte não tem outra trilha de áudio.",
     "Esta fuente no tiene otra pista de audio."
+  ],
+  "@dont.show.again": [
+    "Don't show again",
+    "Nao mostrar de novo",
+    "No mostrar de nuevo"
+  ],
+  "@login.checking": [
+    "Checking your session",
+    "Verificando sua sessao",
+    "Comprobando tu sesion"
+  ],
+  "@login.hint": [
+    "Sign in with your B1Streaming account. It works on every device, and your Continue Watching, My List and History follow you.",
+    "Entre com a sua conta B1Streaming. Funciona em qualquer aparelho, e o Continue Watching, a Minha Lista e o Histórico seguem com você.",
+    "Inicia sesión con tu cuenta de B1Streaming. Funciona en cualquier dispositivo, y Continuar viendo, Mi lista e Historial te acompañan."
+  ],
+  "@login.need.fields": [
+    "Enter your username and password",
+    "Digite seu usuario e senha",
+    "Escribe tu usuario y contrasena"
+  ],
+  "@login.not.configured": [
+    "This build has no platform configured",
+    "Esta versao nao tem a plataforma configurada",
+    "Esta version no tiene la plataforma configurada"
+  ],
+  "@login.not.confirmed": [
+    "This account was never confirmed. Ask the owner.",
+    "Esta conta nunca foi confirmada. Fale com o dono.",
+    "Esta cuenta nunca fue confirmada. Habla con el dueño."
+  ],
+  "@login.password": [
+    "Password",
+    "Senha",
+    "Contraseña"
+  ],
+  "@login.signing.in": [
+    "Signing in\\u2026",
+    "Entrando\\u2026",
+    "Entrando\\u2026"
+  ],
+  "@login.timeout": [
+    "The platform is not answering. Try again.",
+    "A plataforma não está respondendo. Tente de novo.",
+    "La plataforma no responde. Intenta de nuevo."
+  ],
+  "@login.title": [
+    "Sign in",
+    "Entrar",
+    "Iniciar sesión"
+  ],
+  "@login.user": [
+    "Username",
+    "Seu usuário",
+    "Usuario"
+  ],
+  "@login.wrong.credenciais": [
+    "Username or password is wrong.",
+    "Usuário ou senha incorretos.",
+    "Usuario o contraseña incorrectos."
+  ],
+  "@session.expired": [
+    "Session expired. Sign in again.",
+    "Sua sessão expirou. Entre de novo.",
+    "Tu sesión expiró. Entra de nuevo."
+  ],
+  "@welcome": [
+    "Welcome",
+    "Bem-vindo",
+    "Bienvenido"
   ]
 }

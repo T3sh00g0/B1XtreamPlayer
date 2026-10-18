@@ -61,6 +61,28 @@ for k, name in PAIRS:
 ip = os.path.join(root, 'public/i18n.js')
 i18n = open(ip, encoding='utf-8').read()
 missing = 0
+
+# ABORT: a regeracao apagaria chave que existe hoje. Este bloco REGENERA o dicionario a partir do JSON, e o
+# JSON e' a autoridade parcial: medir em 18/10/2026 mostrou 100 chaves por idioma (todas de login e session)
+# que o JSON nao produzia, entao rodar este script deixava a tela de login crua — duas vezes no mesmo dia,
+# sem erro nenhum. Uma ferramenta que apaga sem avisar e' pior do que nenhuma: agora ela fala.
+_existem = set()
+for _var in ('EN', 'PT', 'ES'):
+    _h = 'var %s = {' % _var
+    _s = i18n.index(_h) + len(_h)
+    _e = i18n.index('\n  };', _s)
+    _existem |= set(re.findall(r"'([A-Za-z0-9_.\-]+)'\s*:", i18n[_s:_e]))
+_sumiriam = sorted(_existem - set(keys))
+if _sumiriam:
+    print('ABORT: a regeracao apagaria %d chaves que existem hoje em public/i18n.js:' % len(_sumiriam))
+    for _k in _sumiriam[:40]:
+        print('  %s' % _k)
+    if len(_sumiriam) > 40:
+        print('  ... e mais %d' % (len(_sumiriam) - 40))
+    print()
+    print("Cada uma precisa entrar em tools/i18n_strings.json no formato '@chave': [en, pt, es].")
+    print('Nada foi escrito. Para gerar mesmo assim, apague o dicionario de proposito e rode de novo.')
+    sys.exit(2)
 for var, lang in (('EN', 'en'), ('PT', 'pt'), ('ES', 'es')):
     head = 'var %s = {' % var
     start = i18n.index(head) + len(head)
@@ -71,6 +93,12 @@ for var, lang in (('EN', 'en'), ('PT', 'pt'), ('ES', 'es')):
         if not str(v).strip(): missing += 1; continue
         lines.append('    %s: %s,' % (js_str(k), js_str(v)))
     i18n = i18n[:start] + '\n' + '\n'.join(lines) + i18n[end:]
+# --check diz "report only" no proprio texto de ajuda. Sem esta guarda ele regravava o dicionario assim mesmo
+# (medido em 18/10/2026: a linha nao era condicionada), e um "somente leitura" que reescreve o arquivo principal
+# e' pior do que nao existir: a pessoa roda para ver o estado e recebe outra coisa.
+if CHECK:
+    print('dictionary: %d entries would be written to %s (nothing written: --check)' % (len(keys), 'i18n.js'))
+    sys.exit(0)
 open(ip, 'w', encoding='utf-8').write(i18n)
 
 # ---- 2. replace the literals in the app -------------------------------------------------------
