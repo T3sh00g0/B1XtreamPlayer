@@ -1169,4 +1169,27 @@
   };
   EA.live = { show: show, key: key, onFocus: onFocus, activate: activate, closeModal: closeModal, back: back, playing: function () { return P.on; },
     _debug: function () { return { D: D, V: V, P: P, C: C, SET: SET, LL: LL, RL: RL, fmt: { hhmm: hhmm, gt: gt } }; } };
+  // ───────────────────────────────────────────────────────────────────────
+  //  O main.js roda o boot ANTES deste arquivo (index.html: main.js e' L376,
+  //  live.js e' L377). Se a aba de partida ja e' a de canais, `showTab('live')`
+  //  rodou com `EA.live` ainda nulo: a guarda `if (t === 'live' && EA.live)`
+  //  passa, `show()` nunca e' chamado e a tela fica no HTML padrao — casca
+  //  vazia com os esqueletos. Clicar na aba depois funciona, porque ai este
+  //  arquivo ja tinha carregado.
+  //
+  //  MEDIDO: com F5 a playlist estava guardada (`ea_live_pl` e `ea_live_act`
+  //  certainos) e mesmo assim `livePlName` continuava o texto do HTML e
+  //  `liveStatus` vazio, sem nenhum erro no console. Logo nao era excecao:
+  //  era a view nunca ter sido inicializada.
+  //
+  //  A guarda e' pela ABA, e nao pela view. No boot o app abre o aviso antes
+  //  (showNotice), entao state.view esta 'notice' quando este arquivo carrega
+  //  -- e a Live TV precisa ficar inicializada ATRAS do aviso, senao fechar o
+  //  aviso deixaria a tela vazia do mesmo jeito. Medido: state.tab era 'live'
+  //  e state.view 'notice' ao mesmo tempo.
+  //
+  //  O conserto fica aqui, e nao no boot do main.js, porque a ordem dos scripts
+  //  e' o que o resto do app ja assume.
+  if (EA.state && EA.state.tab === 'live') show(false);
+
 })();
