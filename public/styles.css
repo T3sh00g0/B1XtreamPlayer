@@ -160,6 +160,23 @@ svg.ic{width:1.3em;height:1.3em;fill:currentColor;vertical-align:-.25em;flex:non
 .ep.seen{color:var(--muted)}
 .ep.cur{background:rgba(var(--accent-rgb),.35)}
 .ep .pbar{height:.28rem}
+    /* Episode cards, used only where the catalog actually has artwork: Cinemeta for series, AniList streamingEpisodes
+       for anime. A range with nothing to show keeps the plain .ep buttons above. */
+    #dEps.cards{grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem}
+    .epc{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:.8rem;overflow:hidden}
+    .epc.seen{opacity:.72}
+    .epc.cur{background:rgba(var(--accent-rgb),.35)}
+    .epc .pbar{height:.28rem}
+    .epc .thumb{position:relative;width:100%;padding-top:56.25%;background:#0a0a11}
+    .epc .thumb img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+    .epc .thumb b{position:absolute;left:0;right:0;bottom:0;padding:.4rem .7rem .3rem;font-size:1.05rem;font-weight:800;color:#fff;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85))}
+    .epc .thumb.none{padding-top:0;height:3.4rem}
+    .epc .thumb.none b{position:static;padding:0;text-align:center;font-size:1.2rem;line-height:3.4rem;background:none}
+    .epc .body{padding:.7rem .8rem .9rem;flex:1}
+    .epc .tt,.epc .ds{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+    .epc .tt{font-size:1.1rem;font-weight:700;line-height:1.3}
+    .epc .dt{font-size:.95rem;color:var(--muted);margin-top:.25rem}
+    .epc .ds{font-size:.95rem;line-height:1.4;color:var(--muted);margin-top:.4rem;-webkit-line-clamp:3}
 
 /* ---------- Player ---------- */
 #player{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:#000;cursor:default}
@@ -577,6 +594,7 @@ body.avp-on #nav,body.avp-on .view,body.avp-on #liveModal{visibility:hidden}
 .nogap #dMeta>*{margin:0 1rem 1rem 0}
 .nogap #dGenres>*{margin:0 .5rem .5rem 0}
 .nogap #dRanges>*{margin:0 .6rem .6rem 0}
+.nogap #dEps.cards>*+*{margin-left:1rem}
 .nogap .ptop>*+*{margin-left:1.2rem}
 .nogap #pCenter>*+*{margin-top:1rem}
 .nogap .pctrl>*+*{margin-left:1rem}

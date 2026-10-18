@@ -1231,7 +1231,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
   }
   function renderEpisodes() {
     var a = state.anime, ranges = $('dRanges'), box = $('dEps');
-    ranges.innerHTML = ''; box.innerHTML = '';
+    ranges.innerHTML = ''; box.innerHTML = ''; box.className = '';
     if (a.kind === 'movie') return;
     if (isTv(a)) { renderTvEpisodes(a, ranges, box); return; }
     var n = a.episodes || 12, per = 50;
@@ -1241,16 +1241,107 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
         b.__range = r; ranges.appendChild(b);
       }
     }
-    var p = progOf(a);
-    for (var i = state.epRange * per + 1; i <= Math.min(n, (state.epRange + 1) * per); i++) {
-      var e = el('div', 'ep focusable', 'EP ' + i);
-      if (p && i === p.ep) { e.className += ' cur'; if (p.dur) e.appendChild(el('div', 'pbar', '<i style="width:' + Math.min(100, p.time / p.dur * 100) + '%"></i>')); }
-      else if (p && i < p.ep) e.className += ' seen';
-      e.__ep = i; box.appendChild(e);
+    var p = progOf(a), from = state.epRange * per + 1, to = Math.min(n, (state.epRange + 1) * per), range = state.epRange;
+    var info = epInfoOf(a), rich = false, i, e, inf;
+    for (i = from; i <= to; i++) if (info[i] && (info[i].thumb || info[i].desc)) { rich = true; break; }
+    box.className = rich ? 'cards' : '';
+    var mark = function (x, num) {
+      if (p && num === p.ep) { x.className += ' cur'; if (p.dur) x.appendChild(el('div', 'pbar', '<i style="width:' + Math.min(100, p.time / p.dur * 100) + '%"></i>')); }
+      else if (p && num < p.ep) x.className += ' seen';
+      return x;
+    };
+    for (i = from; i <= to; i++) {
+      inf = info[i] || {};
+      e = rich ? epCard(i, 'EP ' + i, inf) : el('div', 'ep focusable', 'EP ' + i);
+      if (rich) e.className += ' focusable';
+      mark(e, i); e.__ep = i; box.appendChild(e);
     }
+    if (!rich && !epAsked(a, range)) {                               // anime only: ask AniList once per range, redraw when it answers
+      epAsk(a, range);
+      aniEpisodes(a.id, range).then(function () {
+        if (state.anime === a && state.view === 'detail' && state.epRange === range) renderEpisodes();
+      });
+    }
+  }
+  // ----- episode artwork: a card per episode instead of a bare "EP n" button -----
+  // AniList used to expose Media.episodes as a connection with artwork and text; it is a plain Int now, and
+  // AiringSchedule carries only episode and air date. What is left is streamingEpisodes - the official streaming
+  // listing, with a title and a thumbnail - so an anime gets a title and a picture but never a synopsis.
+  // Films and series come from Cinemeta, which hands over thumb, name and synopsis with the episode list itself.
+  // A range with nothing to show keeps the plain buttons rather than drawing empty cards.
+  var EP_PER = 50;
+  function epInfoOf(a) {
+    if (isTv(a)) {
+      var ss = tvSeasons(a), m = {};
+      if (ss) ss.forEach(function (x) { x.eps.forEach(function (v) { m[x.s * 1000 + v.e] = { thumb: v.thumb || '', title: v.name || '', desc: v.desc || '', at: v.aired || '' }; }); });
+      return m;
+    }
+    var bag = state.epInfo[a.id];
+    return bag ? bag.map : {};
+  }
+  // epAsk creates the bag: it is called before aniEpisodes does, and a mark that went nowhere would re-ask forever.
+  // state is in memory and unbounded, unlike the store, so a long browsing session is trimmed as it goes: the cache
+  // is a nicety, never worth holding on to a title nobody will open again.
+  function epBag(a) {
+    var bag = state.epInfo[a.id];
+    if (bag) return bag;
+    var keys = Object.keys(state.epInfo);
+    if (keys.length >= 16) for (var i = 0; i < 8; i++) delete state.epInfo[keys[i]];
+    return (state.epInfo[a.id] = { map: {}, asked: {}, busy: {} });
+  }
+  function epAsked(a, r) { return !!epBag(a).asked[r]; }
+  function epAsk(a, r) { epBag(a).asked[r] = 1; }
+  function epISO(sec) {                                         // AniList counts airingAt in seconds; new Date() would read that as 1970
+    if (!sec) return '';
+    var d = new Date(sec * 1000);
+    return isNaN(d.getTime()) ? '' : d.toISOString();
+  }
+  function epDate(ts) {                                        // every source stores an ISO string here, never a unix stamp
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+  function epCard(num, label, inf, extra) {
+    var e = el('div', 'epc' + (extra || ''));
+    e.appendChild(el('div', 'thumb' + (inf.thumb ? '' : ' none'), inf.thumb ? '<img loading="lazy" alt="" src="' + esc(inf.thumb) + '"><b>' + esc(label) + '</b>' : '<b>' + esc(label) + '</b>'));
+    var body = el('div', 'body');
+    if (inf.title) body.appendChild(el('div', 'tt', esc(inf.title)));
+    var when = epDate(inf.at);
+    if (when) body.appendChild(el('div', 'dt', esc(when)));
+    if (inf.desc) body.appendChild(el('div', 'ds', esc(inf.desc)));
+    e.appendChild(body);
+    e.__ep = num;
+    return e;
+  }
+  // "Episode 12 - Tokyo Heave-Ho" -> number 12, title "Tokyo Heave-Ho". A title with no number in it is taken by
+  // position, which is right for the listings that only carry a bare episode name.
+  function epParse(title, at) {
+    var m = /^(?:episode|ep\.?)\s*(\d+)\s*[-–—:]?\s*(.*)$/i.exec(title || '');
+    if (m) return { n: parseInt(m[1], 10), t: m[2] || '' };
+    return { n: at + 1, t: title || '' };
+  }
+  function aniEpisodes(id, range) {
+    var bag = epBag({ id: id });
+    if (bag.busy[range]) return bag.busy[range];
+    var q = 'query($id:Int,$p:Int){Media(id:$id,type:ANIME){streamingEpisodes{title thumbnail site} airingSchedule(page:$p,perPage:' + EP_PER + '){nodes{episode airingAt}}}}';
+    bag.busy[range] = aniQuery(q, { id: Number(id), p: range + 1 }).then(function (d) {
+      delete bag.busy[range];
+      var m = d && d.Media;
+      if (!m) return;
+      var sched = {};
+      ((m.airingSchedule && m.airingSchedule.nodes) || []).forEach(function (x) { if (x.episode) sched[x.episode] = epISO(x.airingAt); });
+      (m.streamingEpisodes || []).forEach(function (x, i) {
+        var p = epParse(x.title, range * EP_PER + i);
+        if (!p.n) return;
+        bag.map[p.n] = { thumb: x.thumbnail || '', title: p.t, desc: '', at: sched[p.n] || '' };
+      });
+    }, function () { delete bag.busy[range]; });
+    return bag.busy[range];
   }
   // ----- TV shows: seasons and episodes from Cinemeta -----
   state.tvMeta = {};
+  state.epInfo = {};                                            // per anime id: episode artwork keyed by episode number
   function loadTvMeta(a) {
     var c = state.tvMeta[a.id]; if (c && c.seasons) return Promise.resolve(c); if (c && c.then) return c;
     var p = api({ action: 'tv_meta', id: a.id }).then(function (m) { state.tvMeta[a.id] = m; return m; }, function (e) { delete state.tvMeta[a.id]; throw e; });
@@ -1271,10 +1362,12 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     if (!ss.length) { box.textContent = T('no.episodes.listed.for.this.show.yet'); return; }
     if (state.tvSeason >= ss.length) state.tvSeason = 0;
     ss.forEach(function (x, i) { var b = el('button', 'chip focusable' + (i === state.tvSeason ? ' on' : ''), 'Season ' + x.s); b.__season = i; ranges.appendChild(b); });
-    var se = ss[state.tvSeason], p = progOf(a), cur = p ? p.ep : 0, now = Date.now();
+    var se = ss[state.tvSeason], p = progOf(a), cur = p ? p.ep : 0, now = Date.now(), info = epInfoOf(a), rich = false;
+    for (var q = 0; q < se.eps.length; q++) { var q2 = info[se.s * 1000 + se.eps[q].e]; if (q2 && (q2.thumb || q2.desc)) { rich = true; break; } }
+    box.className = rich ? 'cards' : '';
     se.eps.forEach(function (v) {
-      var code = se.s * 1000 + v.e, future = v.aired && Date.parse(v.aired) > now;
-      var e = el('div', 'ep focusable' + (future ? ' seen' : ''), 'E' + v.e);
+      var code = se.s * 1000 + v.e, future = v.aired && Date.parse(v.aired) > now, inf = info[code] || {};
+      var e = rich ? epCard(code, 'E' + v.e, inf, ' focusable' + (future ? ' seen' : '')) : el('div', 'ep focusable' + (future ? ' seen' : ''), 'E' + v.e);
       e.title = (v.name || '') + (future ? ' (not aired yet)' : '');
       if (code === cur) { e.className += ' cur'; if (p.dur) e.appendChild(el('div', 'pbar', '<i style="width:' + Math.min(100, p.time / p.dur * 100) + '%"></i>')); }
       else if (cur && code < cur) e.className += ' seen';
