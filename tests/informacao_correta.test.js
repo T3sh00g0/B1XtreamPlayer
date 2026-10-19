@@ -38,8 +38,10 @@ function pega(nome, extras) {
   return ctx[nome];
 }
 
-test('so entra episodio que ja passou', () => {
-  const tmdbMonta = pega('tmdbMonta');
+test('episodio que ainda vai ao ar entra marcado, sem imagem e sem titulo', () => {
+  // A epISO de verdade, e nao o stub do pega(): o stub devolvia '' e a data saia vazia — o teste passaria
+  // sobre um cartao que mostra "Lançamento dia ()". Testar a funcao com a funcao.
+  const tmdbMonta = pega('tmdbMonta', { epISO: pega('epISO') });
   // A funcao usa o relogio de verdade (Date.now), e deve: um episodio que estreia hoje JA passou. Meu teste
   // primeiro passou uma data fixa como terceiro argumento, que a funcao ignora — e a data fixa envelheceria
   // ate o teste comecar a mentir. As datas sao relativas a hoje.
@@ -53,11 +55,48 @@ test('so entra episodio que ja passou', () => {
   ];
   const out = tmdbMonta(lista, null);
 
-  assert.deepStrictEqual(Object.keys(out).map(Number).sort((a, b) => a - b), [1, 2, 3],
-    'entram os 3 que ja passaram (o de hoje entra: ele estreia hoje); o 4 nao tem data e o 5 e futuro');
+  assert.deepStrictEqual(Object.keys(out).map(Number).sort((a, b) => a - b), [1, 2, 3, 5],
+    'entram os 3 que ja passaram e o futuro MARCADO; o 4 nao tem data e nao entra');
   assert.strictEqual(out[1].thumb, 'https://image.tmdb.org/t/p/w780/a.jpg', 'o que ja passou leva a imagem');
-  assert.strictEqual(out[5], undefined, 'o episodio futuro nao pode ganhar imagem');
+
+  // O futuro entra, mas pelado: e' o que permite o cartao dizer "indisponivel" e a data. O que ele
+  // NAO pode e' levar imagem nem titulo — o still existe no TMDB (medido: o ep 4 tem) e nao pode aparecer.
+  assert.strictEqual(out[5].pendente, 1, 'o futuro vem marcado como pendente');
+  assert.strictEqual(out[5].thumb, undefined, 'episodio futuro nao pode ganhar imagem');
+  assert.strictEqual(out[5].title, undefined, 'episodio futuro nao pode ganhar titulo');
+  assert.ok(out[5].at, 'a data de lancamento e a unica coisa que ele carrega');
+  assert.strictEqual(out[5].at.slice(0, 10), dia(6), 'e a data que o TMDB estoura, nao a de hoje');
+
   assert.strictEqual(out[4], undefined, 'episodio sem data nao pode ganhar imagem: nao ha como dizer que ja passou');
+});
+
+test('marcado vence o que vier de outra fonte', () => {
+  // O preenchimento junta TMDB, Kitsu e AniList no mesmo objeto. Se o "marcado" nao mandar, uma imagem
+  // que chegue por outro caminho depois entraria num episodio que nem estreou — que e' a regra que o dono
+  // pediu, e ela precisa valer na uniao, nao so na origem.
+  const src = js;
+  assert.ok(/if \(e\.pendente\) \{ b\.pendente = 1; b\.thumb = ''; b\.title = ''; b\.desc = ''; \}/.test(src),
+    'o marcado tem que limpar imagem, titulo e descricao na uniao — nao so marcar');
+});
+
+test('o cartao pendente diz indisponivel e a data, e nao finge imagem', () => {
+  const src = js;
+  assert.ok(src.includes("if (inf.pendente) {"), 'epCard trata o episodio pendente antes de qualquer thumb');
+  assert.ok(src.includes("T('ep.pending')"), 'a thumb generica diz que esta indisponivel');
+  assert.ok(src.includes("T('ep.pending.when') + ' (' + dia + ')'"), 'e o titulo diz a data do lancamento');
+  assert.ok(src.includes("'epc pend'"), 'o card ganha a classe pend, que e o que o CSS pinta');
+  // E o texto nos tres idiomas: sem isso quem nao esta em portugues ve a chave crua. conferido bloco a
+  // bloco, nao por 'a string aparece em algum lugar' — que passaria com so uma das linguas traduzida.
+  const i18n = fs.readFileSync(path.join(root, 'public/i18n.js'), 'utf8');
+  for (const [k, en, pt, es] of [
+    ['ep.pending', 'Unavailable', 'Indisponível', 'No disponible'],
+    ['ep.pending.when', 'Release day', 'Lançamento dia', 'Día de estreno']
+  ]) {
+    for (const [idioma, txt] of [['en', en], ['pt', pt], ['es', es]]) {
+      const re = new RegExp("'" + k.replace(/\./g, '\\.') + "': '" + txt + "'");
+      assert.ok(re.test(i18n), k + ' sem traducao em ' + idioma + ' (esperado: ' + txt + ')');
+    }
+  }
 });
 
 test('a contagem de episodios nao e' + "' inventada'", () => {

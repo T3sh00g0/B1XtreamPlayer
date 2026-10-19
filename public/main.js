@@ -1350,6 +1350,19 @@ function renderEpisodes() {
     return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
   }
   function epCard(num, label, inf, extra) {
+    // Episodio que ainda vai ao ar. Sem isto o card sai vazio, com so o "EP 4" no topo: parece falha.
+    // Aqui ele diz as tres coisas que quem assiste tem direito de saber — que existe, que ainda nao pode
+    // ser visto, e a data. E NAO ganha imagem de serie nem de episodio futuro para preencher espaco.
+    if (inf.pendente) {
+      var pend = el('div', 'epc pend' + (extra || ''));
+      pend.appendChild(el('div', 'thumb none', '<b>' + esc(label) + '</b><em>' + esc(T('ep.pending')) + '</em>'));
+      var pb = el('div', 'body');
+      var dia = epDate(inf.at);
+      pb.appendChild(el('div', 'tt', esc(dia ? T('ep.pending.when') + ' (' + dia + ')' : T('ep.pending'))));
+      pend.appendChild(pb);
+      pend.__ep = num;
+      return pend;
+    }
     var e = el('div', 'epc' + (extra || ''));
     e.appendChild(el('div', 'thumb' + (inf.thumb ? '' : ' none'), inf.thumb ? '<img loading="lazy" alt="" src="' + esc(inf.thumb) + '"><b>' + esc(label) + '</b>' : '<b>' + esc(label) + '</b>'));
     var body = el('div', 'body');
@@ -1426,6 +1439,9 @@ function renderEpisodes() {
             if (e.title) b.title = e.title;
             if (e.desc) b.desc = e.desc;
             if (e.at && !b.at) b.at = e.at;
+            // Marcado vence o que vier de outra fonte: um episodio que ainda nao estreou nao pode
+            // ganhar imagem por ser a TENTACAO de preencher o cartao, foi a regra que o dono pediu.
+            if (e.pendente) { b.pendente = 1; b.thumb = ''; b.title = ''; b.desc = ''; }
             bag.map[k] = b;
           }
         };
@@ -1503,7 +1519,7 @@ function renderEpisodes() {
   // A CARA DO BUILD, trocada pelo rebrand.py a cada build. Sem isto nao da para dizer, de uma tela, qual codigo
   // esta rodando: "a imagem nao veio" e "o aparelho nem recarregou" produzem a MESMA tela, e essa confusao ja
   // custou rodadas de adivinhacao. Aparece com a origem servida na linha de diagnostico das Configurações.
-  var BUILD_ID = '19-10 06:40';
+  var BUILD_ID = '19-10 07:16';
   function tmdbGet(p) {
     // SEM CHAVE. O app pede os DADOS ao backend e nunca sabe que a chave do TMDB existe: ela fica em
     // b1streaming_control.public_api_keys e e' usada do lado de la (server/tmdb_dados.go). Medido em
@@ -1626,12 +1642,17 @@ function renderEpisodes() {
     lista.forEach(function (x) {
       if (!x.episode_number) return;
       if (!x.air_date) return;
-      if (Date.parse(x.air_date + 'T00:00:00Z') > hoje) return;
+      var quando = epISO(new Date(x.air_date + 'T00:00:00Z').getTime() / 1000);
+      // O que ainda nao estreou entra MARCADO, e so com a data. Antes ele simplesmente sumia, e a tela
+      // ficava com um cartao vazio que so dizia "EP 4" — indistinguivel de um app quebrado. O cartao
+      // precisa dizer que o episodio existe, que ainda vai ao ar e QUANDO. A imagem e o titulo
+      // continuam de fora: e' a regra de sempre, e vale tambem para quem ja tem still no TMDB.
+      if (Date.parse(x.air_date + 'T00:00:00Z') > hoje) { out[x.episode_number] = { pendente: 1, at: quando }; return; }
       out[x.episode_number] = {
         thumb: x.still_path ? TMDB_IMG + x.still_path : '',
         title: x.name || '',
         desc: String(x.overview || '').trim(),
-        at: x.air_date ? epISO(new Date(x.air_date + 'T00:00:00Z').getTime() / 1000) : ''
+        at: quando
       };
     });
     return out;
