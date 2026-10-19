@@ -16,7 +16,7 @@ const PLATFORM_URL = "https://streaming.b1nar.app";
   // com os botoes lisos mesmo com tudo no lugar. Direto no projeto a mesma chamada devolve 200 com os 32 chars.
   // Variavel de build pela mesma razao da anon key: a do ambiente de teste e' outra (tools/rebrand.py).
   const PLATFORM_API_URL = "https://YOUR_SUPABASE_PROJECT.supabase.co";
-const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzkwMjg4Mjk1LCJleHAiOjE5NDc5NjgyOTV9.Me5TiuXooOF5gF2DNS1M2aDj01_yuyb3yzr7L1NPXDw";
+const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
 
 (function () {
   'use strict';
@@ -399,9 +399,12 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
   function platPostApi(path, body) {
     var a = platAuth();
     var base = PLATFORM_API_URL.replace(/\/+$/, '');
-    if (!a || !base || base.indexOf('YOUR_SUPABASE_PROJECT') >= 0) return Promise.reject(new Error('sem sessao ou sem PLATFORM_API_URL'));
+    // Tres recusas, tres causas diferentes, e cada uma precisa dizer qual e': um "sem sessao ou sem URL" so
+    // escondia justamente o que a linha de diagnostico precisa mostrar para dar para consertar.
+    if (!a) return Promise.reject(new Error('sem sessao'));
+    if (!base || base.indexOf('YOUR_SUPABASE_PROJECT') >= 0) return Promise.reject(new Error('build sem o endereco do projeto'));
     var h = { apikey: PLATFORM_ANON_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.access };
-    var lento = new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('cofre timeout')); }, 15000); });
+    var lento = new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('cofre sem resposta')); }, 15000); });
     return Promise.race([
       fetch(base + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }),
       lento
@@ -411,6 +414,9 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
         var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
         return j;
       });
+    }, function (e) {
+      var m = (e && e.message) || 'falhou';
+      throw (m.indexOf('cofre') === 0) ? e : new Error('rede: ' + m.slice(0, 24));
     });
   }
   function platAuth() {
@@ -1532,17 +1538,32 @@ function renderEpisodes() {
   //
   // A chave fica em memoria: e' repedida a cada boot em vez de gravada no aparelho, e a digitacao manual
   // (ea_tmdb) continua valendo como reserva para quem nao esta logado na plataforma.
-  var tmdbState = { key: '', asked: 0 };
+  // A CARA DO BUILD, trocada pelo rebrand.py a cada build. Sem isto nao da para dizer, de uma tela, qual codigo
+  // esta rodando: "a imagem nao veio" e "o aparelho nem recarregou" produzem a MESMA tela, e essa confusao ja
+  // custou rodadas de adivinhacao. Aparece com a origem servida na linha de diagnostico das Configurações.
+  var BUILD_ID = '19-10 06:16';
+  var tmdbState = { key: '', asked: 0, ultimo: 0, erro: '', sessao: '' };
   function tmdbDaPlataforma() {
     var a = platAuth();
-    if (!a) return Promise.resolve('');
+    if (!a) { tmdbState.erro = 'sem sessao'; return Promise.resolve(''); }
     if (tmdbState.key) return Promise.resolve(tmdbState.key);
-    if (tmdbState.asked) return Promise.resolve('');
-    tmdbState.asked = 1;
+    // O pedido e' refeito quando o token muda: quem entra na plataforma depois da tela ja montada ficaria com o
+    // pedido antigo, marcado como ja feito, e sem chave ate fechar o app.
+    if (a.access !== tmdbState.sessao) tmdbState.asked = 0;
+    // NAO trava para sempre. Medido: UMA tentativa perdida - rede, o limite de 15s, um token velho - deixava
+    // `asked` em 1 pelo resto da sessao, a chave nunca mais era pedida e a tela ficava sem imagem para sempre,
+    // sem aviso e sem recuperacao. Quem falhou espera e tenta de novo.
+    if (tmdbState.asked && Date.now() - tmdbState.ultimo < 20000) return Promise.resolve('');
+    tmdbState.asked = 1; tmdbState.ultimo = Date.now(); tmdbState.sessao = a.access;
     return platPostApi('/rest/v1/rpc/app_tmdb_key', {}).then(function (j) {
       tmdbState.key = String(typeof j === 'string' ? j : (j && j.app_tmdb_key) || '').trim();
+      tmdbState.erro = tmdbState.key ? '' : 'cofre vazio';
+      if (tmdbState.key) state.epInfo = {};   // a chave chegou depois da tela: o que foi pintado sem ela e' refeito
       return tmdbState.key;
-    }, function () { return ''; });
+    }, function (e) {
+      tmdbState.erro = String((e && e.message) || e || 'erro').slice(0, 42);
+      return '';
+    });
   }
   function tmdbKey() { return tmdbState.key || (store.get('ea_tmdb', '') || '').trim(); }
   function tmdbGet(p) {
@@ -2348,6 +2369,11 @@ function renderEpisodes() {
     }
     return null;
   }
+  function tmdbDiagTexto() {
+    // Codigo, nao frase: nao ha texto traduzido para isto, e o que importa e' o bit que a tela mostra.
+    var de = tmdbState.key ? 'cofre' : ((store.get('ea_tmdb', '') || '').trim() ? 'digitada' : 'nenhuma');
+    return 'build ' + BUILD_ID + ' · ' + location.origin + ' · chave: ' + de + (tmdbState.erro ? ' · ' + tmdbState.erro : '');
+  }
   function paintTmdb() {
     var b = $('setTmdb'); if (!b) return;
     $('setTmdbLbl').textContent = T('set.tmdb');
@@ -2355,6 +2381,13 @@ function renderEpisodes() {
     $('setTmdbHelp').textContent = T('set.tmdb.help');
     $('setTmdbSave').innerHTML = ic('check') + T('save');
     $('setTmdbCancel').innerHTML = T('cancel');
+    var d = $('setTmdbDiag'); if (!d) return;
+    d.textContent = tmdbDiagTexto();
+    // Abrir as Configurações e' a hora de tentar. E' a unica acao que o dono faz sem querer, e sem isto a
+    // linha mostraria "nenhuma" mesmo com sessao valida — que e' indistinguivel de cofre quebrado.
+    if (!tmdbState.key && platAuth() && !tmdbState.asked) {
+      tmdbDaPlataforma().then(function () { var x = $('setTmdbDiag'); if (x) x.textContent = tmdbDiagTexto(); });
+    }
   }
   function editTmdbKey() {
     var box = $('setTmdbBox'); if (!box) return;

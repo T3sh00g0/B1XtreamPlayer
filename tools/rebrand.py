@@ -9,7 +9,7 @@ Deliberately does NOT touch the identifiers that look like the brand but are not
                                                            breaks updates for installed apps
 Those are a separate migration with their own rollback, not part of a rename.
 """
-import os, re, sys
+import os, re, sys, time
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OLD, NEW = 'AniUltimatium', 'B1XtreamPlayer'
@@ -78,7 +78,10 @@ if PLAT_KEY:
     def _swap(src, const, value):
         if not value:
             return src, None
-        pat = re.compile(r'(const %s = ")[^"]*(")' % const)
+        # Aceita const/let/var e as duas aspas: as tres constantes trocadas nao sao declaradas do mesmo jeito
+        # (PLATFORM_* sao const com aspas duplas, BUILD_ID e' var com aspas simples), e um padrao rigido
+        # trocava duas e fingia que carimbava a terceira — que e' pior do que nao trocar.
+        pat = re.compile(r'((?:const|let|var) %s = ["\'])[^"\']*(["\'])' % const)
         if not pat.search(src):
             return src, False
         return pat.sub(lambda m: m.group(1) + value + m.group(2), src, count=1), True
@@ -88,8 +91,14 @@ if PLAT_KEY:
     # servidor errado — silenciosamente, do mesmo jeito que a chave errada.
     PLAT_URL = os.environ.get('B1_PLATFORM_API_URL')
     _raw, _u = _swap(_raw, 'PLATFORM_API_URL', PLAT_URL)
-    if _b or _u:
+    # A CARA DO BUILD, sempre trocada (nao depende de chave nenhuma). Medido em 19/10/2026: sem isto, uma tela
+    # sem imagem de episodio e' indistinguivel de um aparelho que nunca recarregou o codigo novo — as duas
+    # pintam a mesma coisa, e a diferenca so aparece na origem e na hora do build, que e' o que se mostra.
+    stamp = time.strftime('%d-%m %H:%M')
+    _raw, _s = _swap(_raw, 'BUILD_ID', stamp)
+    if _b or _u or _s:
         open(_mp, 'w', encoding='utf-8', newline='\n').write(_raw)
-    print('plataforma: PLATFORM_ANON_KEY %s | PLATFORM_API_URL %s | %d trocas de marca' % (
+    print('plataforma: PLATFORM_ANON_KEY %s | PLATFORM_API_URL %s | build %s | %d trocas de marca' % (
         'trocada' if _b else 'NAO ACHADA no main.js',
-        'trocada' if _u else 'NAO TROCOU (passe B1_PLATFORM_API_URL)', total))
+        'trocada' if _u else 'NAO TROCOU (passe B1_PLATFORM_API_URL)',
+        stamp if _s else 'NAO CARIMBADO', total))

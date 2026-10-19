@@ -211,17 +211,44 @@ test('the TMDB key comes from the vault, and never hardcoded', () => {
 // passando por ele — estao quebradas pelo mesmo motivo, mas sao de outra conversa e nao cabem aqui.
 assert.ok(!/platPost\('\/rest\/v1\/rpc\/app_tmdb_key/.test(js),
   'a leitura da chave pelo gateway devolve 401: ela tem que ir pelo endereco do projeto');
-  assert.ok(js.includes('const PLATFORM_API_URL = "https://YOUR_SUPABASE_PROJECT.supabase.co";'),
+  // A forma da constante, e nao o valor: o build TROCA o valor pela URL de producao, e um teste que exigisse o
+  // placeholder quebraria exatamente depois de um build certo. O que nao pode mudar e' ser uma URL e ser
+  // trocada pelo build — e o valor nunca entra no git.
+  assert.ok(/const PLATFORM_API_URL = "https:\/\/[A-Za-z0-9_.-]+";/.test(js),
     'the project address is a build constant, like the key, or a test build would read the wrong project');
   assert.ok(js.includes('indexOf(\'YOUR_SUPABASE_PROJECT\') >= 0'), 'an unbuilt address fails loudly, not silently');
-  assert.ok(js.includes('if (!a) return Promise.resolve(\'\');'), 'no session, no vault read');
-  assert.ok(js.includes('var tmdbState = { key: \'\', asked: 0 };'), 'the key is not written to the store');
+  assert.ok(/if \(!a\) \{ tmdbState\.erro = 'sem sessao'; return Promise\.resolve\('\'\); \}/.test(js),
+    'no session, no vault read — and the line says WHY, instead of a blank');
+  assert.ok(js.includes('if (tmdbState.key) return Promise.resolve(tmdbState.key);'), 'the key is kept in memory');
   assert.ok(js.includes('function tmdbKey() { return tmdbState.key ||'), 'the vault key wins over the typed one');
 
-  // e o build precisa trocar as duas, senao o ambiente de teste manda a chave dele para o projeto errado
+  // A armadilha que固化 a sessao inteira: UMA tentativa perdida deixava `asked` em 1 para sempre, a chave nunca
+  // mais era pedida e a tela ficava sem imagem ate fechar o app — sem aviso e sem recuperacao. Medido 19/10/2026.
+  assert.ok(js.includes('if (tmdbState.asked && Date.now() - tmdbState.ultimo < 20000)'),
+    'a failed read has to be retried: latching it meant no key for the rest of the session');
+  assert.ok(!js.includes('if (tmdbState.asked) return Promise.resolve(\'\');'),
+    'the latch without a time limit is back — one hiccup and the key is dead until the app is closed');
+  assert.ok(js.includes('if (a.access !== tmdbState.sessao) tmdbState.asked = 0;'),
+    'logging in after the screen was built has to un-latch the old request');
+  assert.ok(js.includes("tmdbState.erro = String((e && e.message) || e || 'erro')"),
+    'a failed read has to record WHY — otherwise "no image" has no cause');
+  assert.ok(js.includes('if (tmdbState.key) state.epInfo = {};'),
+    'a key that arrives late has to invalidate what was painted without it');
+
+  // E a tela tem que dizer qual build e' e de onde ele veio: "sem imagem" e "nao recarregou" pintam igual.
+  const htmlCfg = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
+  assert.ok(htmlCfg.includes('id="setTmdbDiag"'), 'the settings row needs the diagnostic line');
+  assert.ok(js.includes('function tmdbDiagTexto()'), 'the diagnostic text lives in one place');
+  assert.ok(js.includes("'build ' + BUILD_ID + ' · ' + location.origin"),
+    'the line shows the build and where it was served from');
+  assert.ok(/var BUILD_ID = ['"][A-Za-z0-9 _:.-]*['"];/.test(js),
+    'the build stamp is a var swapped by the build — an unbuilt copy shows "dev", so a screenshot never lies');
+
+  // e o build precisa trocar as tres, senao o ambiente de teste manda a chave dele para o projeto errado
   const rebrand = fs.readFileSync(path.join(root, 'tools/rebrand.py'), 'utf8');
   assert.ok(rebrand.includes("_swap(_raw, 'PLATFORM_ANON_KEY'"), 'the build swaps the key');
   assert.ok(rebrand.includes("_swap(_raw, 'PLATFORM_API_URL'"), 'the build swaps the project address too');
+  assert.ok(rebrand.includes("_swap(_raw, 'BUILD_ID'"), 'the build stamps itself, so a screenshot says which code is running');
 
   // the gate became async: asking before the key arrives used to mark the show as already tried (bag.tmdb),
   // and the artwork then never came back even once the key was there
