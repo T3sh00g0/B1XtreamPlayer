@@ -199,11 +199,29 @@ test('the TMDB key comes from the vault, and never hardcoded', () => {
   assert.ok(html.includes('id="setTmdbKey"'), 'Settings needs somewhere to type it');
   assert.ok(!/['"][0-9a-f]{32}['"]/.test(js), 'a TMDB key is hardcoded in main.js');
 
-  // the vault read: only for a logged-in session, and the answer is kept in memory
-  assert.ok(js.includes("platPost('/rest/v1/rpc/app_tmdb_key'"), 'the key is read from the platform vault');
+  // the vault read: only for a logged-in session, kept in memory, and NOT through the gateway.
+  // Measured 19/10/2026: by PLATFORM_URL (/rest/v1/rpc/*) everything answers 401 of 12 bytes, including the
+  // RPCs the app already used, while /rest/v1/avatar_catalog answers 200 — the gateway passes tables only.
+  // The vault is a function, so it has to be asked at the project address.
+  assert.ok(js.includes("platPostApi('/rest/v1/rpc/app_tmdb_key'"), 'the key is read from the vault');
+  assert.ok(js.includes('function platPostApi('), 'the RPC needs its own caller');
+  assert.ok(js.includes("function platBase() { return PLATFORM_URL.replace"),
+    'platBase must keep pointing at the gateway — folding the project address in would break every other call');
+  // A RPC do COFRE nao pode passar pelo gateway. As outras RPC do app (sync_pull_profiles e cia) continuam
+// passando por ele — estao quebradas pelo mesmo motivo, mas sao de outra conversa e nao cabem aqui.
+assert.ok(!/platPost\('\/rest\/v1\/rpc\/app_tmdb_key/.test(js),
+  'a leitura da chave pelo gateway devolve 401: ela tem que ir pelo endereco do projeto');
+  assert.ok(js.includes('const PLATFORM_API_URL = "https://YOUR_SUPABASE_PROJECT.supabase.co";'),
+    'the project address is a build constant, like the key, or a test build would read the wrong project');
+  assert.ok(js.includes('indexOf(\'YOUR_SUPABASE_PROJECT\') >= 0'), 'an unbuilt address fails loudly, not silently');
   assert.ok(js.includes('if (!a) return Promise.resolve(\'\');'), 'no session, no vault read');
   assert.ok(js.includes('var tmdbState = { key: \'\', asked: 0 };'), 'the key is not written to the store');
   assert.ok(js.includes('function tmdbKey() { return tmdbState.key ||'), 'the vault key wins over the typed one');
+
+  // e o build precisa trocar as duas, senao o ambiente de teste manda a chave dele para o projeto errado
+  const rebrand = fs.readFileSync(path.join(root, 'tools/rebrand.py'), 'utf8');
+  assert.ok(rebrand.includes("_swap(_raw, 'PLATFORM_ANON_KEY'"), 'the build swaps the key');
+  assert.ok(rebrand.includes("_swap(_raw, 'PLATFORM_API_URL'"), 'the build swaps the project address too');
 
   // the gate became async: asking before the key arrives used to mark the show as already tried (bag.tmdb),
   // and the artwork then never came back even once the key was there

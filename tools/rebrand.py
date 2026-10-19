@@ -83,7 +83,13 @@ if PLAT_KEY:
             return src, False
         return pat.sub(lambda m: m.group(1) + value + m.group(2), src, count=1), True
     _raw, _b = _swap(_raw, 'PLATFORM_ANON_KEY', PLAT_KEY)
-    if _b:
+    # A URL do PROJETO do Supabase tambem tem de vir do build, pela mesma razao da chave: o ambiente de teste
+    # aponta para outro projeto, e deixar a URL de producoes hardcoded faria a chave de teste chegar no
+    # servidor errado — silenciosamente, do mesmo jeito que a chave errada.
+    PLAT_URL = os.environ.get('B1_PLATFORM_API_URL')
+    _raw, _u = _swap(_raw, 'PLATFORM_API_URL', PLAT_URL)
+    if _b or _u:
         open(_mp, 'w', encoding='utf-8', newline='\n').write(_raw)
-    print('plataforma: PLATFORM_ANON_KEY %s | %d trocas de marca' % (
-        'trocada' if _b else 'NAO ACHADA no main.js', total))
+    print('plataforma: PLATFORM_ANON_KEY %s | PLATFORM_API_URL %s | %d trocas de marca' % (
+        'trocada' if _b else 'NAO ACHADA no main.js',
+        'trocada' if _u else 'NAO TROCOU (passe B1_PLATFORM_API_URL)', total))

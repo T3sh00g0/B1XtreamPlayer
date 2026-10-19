@@ -9,6 +9,13 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
 // responde 200 e cada /rest/v1/rpc/* volta 401 — o app entra e nao
 // sincroniza nada, sem mensagem dizendo o porque.
 const PLATFORM_URL = "https://streaming.b1nar.app";
+  // O endereco do PROJETO do Supabase, nao o do gateway. Medido em 19/10/2026: pelo PLATFORM_URL acima,
+  // /rest/v1/avatar_catalog responde 200 e TODA /rest/v1/rpc/* responde 401 de 12 bytes — inclusive a RPC que o
+  // app ja usava (sync_pull_profiles). O gateway so passa tabela. Como a chave do TMDB vem de uma RPC
+  // (public.app_tmdb_key), pedir pelo gateway devolvia 401, o aparelho nunca recebia a chave, e a tela ficava
+  // com os botoes lisos mesmo com tudo no lugar. Direto no projeto a mesma chamada devolve 200 com os 32 chars.
+  // Variavel de build pela mesma razao da anon key: a do ambiente de teste e' outra (tools/rebrand.py).
+  const PLATFORM_API_URL = "https://YOUR_SUPABASE_PROJECT.supabase.co";
 const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzkwMjg4Mjk1LCJleHAiOjE5NDc5NjgyOTV9.Me5TiuXooOF5gF2DNS1M2aDj01_yuyb3yzr7L1NPXDw";
 
 (function () {
@@ -387,6 +394,25 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
   }
   // ---- Plataforma B1Streaming: login e sync. Nao e' a API deste app. ----
   function platBase() { return PLATFORM_URL.replace(/\/+$/, ''); }
+  // Igual a platPost, mas no endereco do PROJETO. O gateway nao passa /rest/v1/rpc/* (medido: 401 de 12 bytes
+  // em toda RPC, inclusive as que o app ja usava), e e' la que mora a leitura da chave do cofre.
+  function platPostApi(path, body) {
+    var a = platAuth();
+    var base = PLATFORM_API_URL.replace(/\/+$/, '');
+    if (!a || !base || base.indexOf('YOUR_SUPABASE_PROJECT') >= 0) return Promise.reject(new Error('sem sessao ou sem PLATFORM_API_URL'));
+    var h = { apikey: PLATFORM_ANON_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.access };
+    var lento = new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('cofre timeout')); }, 15000); });
+    return Promise.race([
+      fetch(base + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }),
+      lento
+    ]).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error('cofre ' + r.status);
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+        return j;
+      });
+    });
+  }
   function platAuth() {
     var a = store.get('ea_plat', null);
     if (a && a.exp && a.exp < Date.now()) {
@@ -1513,7 +1539,7 @@ function renderEpisodes() {
     if (tmdbState.key) return Promise.resolve(tmdbState.key);
     if (tmdbState.asked) return Promise.resolve('');
     tmdbState.asked = 1;
-    return platPost('/rest/v1/rpc/app_tmdb_key', {}).then(function (j) {
+    return platPostApi('/rest/v1/rpc/app_tmdb_key', {}).then(function (j) {
       tmdbState.key = String(typeof j === 'string' ? j : (j && j.app_tmdb_key) || '').trim();
       return tmdbState.key;
     }, function () { return ''; });
