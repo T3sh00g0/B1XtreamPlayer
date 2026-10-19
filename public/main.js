@@ -1405,19 +1405,13 @@ function renderEpisodes() {
     // carries a pt-BR title and a pt-BR synopsis on 397 of 443 episodes. It is asked for the text, never for
     // the picture: its stills cover 90% where Kitsu covers 100%, and add not one episode Kitsu does not have.
     var texto = function () {
-      var resolveFallback = function () {
-        if (!a) return;
-        var art = a.banner || a.cover;
-        if (!art) return;
-        var total = epTotal(a) || ((a.episodes) ? a.episodes : 0);
-        var ini = range * EP_PER + 1, fim = Math.min(total || (range + 1) * EP_PER, (range + 1) * EP_PER);
-        for (var epNum = ini; epNum <= fim; epNum++) {
-          var b = bag.map[epNum] || {};
-          if (!b.thumb) b.thumb = art;
-          bag.map[epNum] = b;
-        }
-      };
-      if (bag.tmdb || !a || !a.title) { resolveFallback(); return; }
+      // SEM CARIMBAR O BANNER DA SERIE NO EPISODIO. Este bloco existiu no meu commit d9db05e — entrou sem eu
+      // ver, porque a outra sessao editava o main.js ao mesmo tempo e o meu `git add public/main.js` levou a
+      // mudanca dela junto. Ele fazia duas coisas erradas ao mesmo tempo: pintava a MESMA imagem de fundo nos 12
+      // episodios (arte da serie onde o dono esperava arte do episodio), e, por rodar ANTES do TMDB responder,
+      // ocupava o lugar do thumb — o preenchimento do TMDB so escreve `if (!b.thumb)`, entao o still verdadeiro
+      // era descartado e a tela ficava com a imagem errada mesmo com a chave certa no lugar.
+      if (bag.tmdb || !a || !a.title) return;
       bag.tmdb = 1;
       return tmdbEpisodes(a.title, a.season, a.premier, a.episodes).then(function (m) {
         var preenche = function (mapa) {
@@ -1433,11 +1427,9 @@ function renderEpisodes() {
         if ((!m || !Object.keys(m).length) && a.titleRomaji && a.titleRomaji !== a.title) {
           return tmdbEpisodes(a.titleRomaji, a.season, a.premier, a.episodes).then(function (m2) {
             preenche(m2);
-            resolveFallback();
-          }, function () { resolveFallback(); });
+          });
         }
         preenche(m);
-        resolveFallback();
       }, function () {});
     };
     return anilist.then(passo, passo).then(texto, texto);

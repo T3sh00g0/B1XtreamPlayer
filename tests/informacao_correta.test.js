@@ -70,6 +70,30 @@ test('a contagem de episodios nao e' + "' inventada'", () => {
     'o total do calendario precisa ser guardado, ou a tela fica sem n');
 });
 
+test('nenhuma imagem de serie pode virar imagem de episodio', () => {
+  // O que aconteceu em 19/10/2026, e que e' exatamente o que o dono recusou na tela: entrou no meu commit
+  // d9db05e um bloco (resolveFallback) que punha `a.banner || a.cover` no thumb de TODOS os episodios do
+  // intervalo. Duas coisas erradas: a mesma imagem repetida nos 12 cards, e — pior — rodando antes do TMDB
+  // responder, ocupava o lugar do thumb, e o preenchimento do TMDB so escreve `if (!b.thumb)`, entao o still
+  // verdadeiro era jogado fora. Nao me dei conta ao commitar: a outra sessao mexia no main.js na mesma hora e o
+  // meu `git add public/main.js` levou a mudanca dela junto com a minha.
+  //
+  // Este teste amarra a regra: `thumb` so pode vir de um campo DE EPISODIO. As quatro fontes medidas sao
+  // v.thumb (Cinemeta), x.thumbnail (AniList), epThumb (Kitsu) e x.still_path (TMDB).
+  const formas = [...js.matchAll(/thumb:\s*([^,\n]+)/g)].map(m => m[1].trim());
+  const permitidas = [
+    "v.thumb || ''",            // Cinemeta, por episodio
+    "x.thumbnail || ''",        // AniList streamingEpisodes
+    'epThumb',                  // Kitsu, por episodio
+    "x.still_path ? TMDB_IMG + x.still_path : ''",   // TMDB, por episodio
+  ];
+  const estranhas = formas.filter(f => !permitidas.includes(f));
+  assert.deepStrictEqual(estranhas, [],
+    'so fonte POR EPISODIO pode preencher thumb; imagem de serie aqui repete a mesma foto em todo episodio');
+  assert.ok(!js.includes('resolveFallback'), 'o bloco que carimbava o banner da serie voltou');
+  assert.ok(!/thumb\s*=\s*(?:a\.)?(?:banner|cover)\b/.test(js), 'banner/cover da serie sendo usado como thumb');
+});
+
 test('epTotal prefere o AniList e cai no calendario', () => {
   const epTotal = pega('epTotal', { state: { epInfo: {} } });
   const ctxState = { epInfo: { 7: { total: 12 } } };
