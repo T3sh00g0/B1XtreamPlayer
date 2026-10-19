@@ -190,71 +190,54 @@ test('the show is told apart by the day it opened, not by name or count', () => 
   assert.ok(!tmdb.includes('Math.abs(lista.length - totalAniList)'), 'no veto on the count, which rejected it too');
 });
 
-test('the TMDB key comes from the vault, and never hardcoded', () => {
-  // A key pasted into the app stays on the device. One in the repository would be in the git history for good.
-  // Measured 19/10/2026: the key exists in b1streaming_control.public_api_keys (name 'TMDB', 32 chars, works),
-  // and asking the user to type it on every device is what kept new anime without episode artwork.
-  assert.ok(js.includes("store.get('ea_tmdb', '')"), 'typing a key by hand still works as a fallback');
-  assert.ok(js.includes("/^[0-9a-f]{32}$/i"), 'a key that is not 32 hex characters is rejected before it is stored');
-  assert.ok(html.includes('id="setTmdbKey"'), 'Settings needs somewhere to type it');
-  assert.ok(!/['"][0-9a-f]{32}['"]/.test(js), 'a TMDB key is hardcoded in main.js');
+test('no key of any kind in the app: the TMDB data comes from the backend', () => {
+  // Dono do app, 19/10/2026, sem rodeio: a chave nao vai no aparelho. Entregar a chave do TMDB e'
+  // entregar a conta da API a quem tenha o aparelho na mao, e nao ha como esconder de um cliente uma
+  // chave que o proprio cliente precisa usar. O desenho final: a chave fica no cofre do Supabase, o
+  // backend le e devolve SO OS DADOS, e o app nunca sabe que ela existe.
+  assert.ok(!js.includes('PLATFORM_ANON_KEY'), 'a publishable do Supabase saiu: o gateway responde igual sem ela');
+  assert.ok(!js.includes('PLATFORM_API_URL'), 'o app nao fala mais com o projeto do Supabase');
+  assert.ok(!js.includes('platPostApi'), 'a chamada direta ao projeto foi embora');
+  assert.ok(!js.includes('tmdbDaPlataforma'), 'a leitura do cofre foi embora');
+  assert.ok(!js.includes('tmdbKey('), 'nao existe mais "a chave do TMDB" dentro do app');
+  assert.ok(!js.includes("store.get('ea_tmdb'"), 'a digitacao manual da chave foi embora');
+  assert.ok(!/['"][0-9a-f]{32}['"]/.test(js), 'a chave do TMDB esta hardcoded em main.js');
+  assert.ok(!js.includes('app_tmdb_key'), 'o app nao pede a chave a ninguem');
+  assert.ok(!js.includes('api.themoviedb.org'), 'o app nao fala com o TMDB: quem fala e' +
+    ' o backend, com a chave do cofre');
 
-  // the vault read: only for a logged-in session, kept in memory, and NOT through the gateway.
-  // Measured 19/10/2026: by PLATFORM_URL (/rest/v1/rpc/*) everything answers 401 of 12 bytes, including the
-  // RPCs the app already used, while /rest/v1/avatar_catalog answers 200 — the gateway passes tables only.
-  // The vault is a function, so it has to be asked at the project address.
-  assert.ok(js.includes("platPostApi('/rest/v1/rpc/app_tmdb_key'"), 'the key is read from the vault');
-  assert.ok(js.includes('function platPostApi('), 'the RPC needs its own caller');
+  // E o que substitui: uma chamada de DADOS, com o token de sessao que o dono digitou.
+  assert.ok(js.includes("platBase() + '/api/v1/tmdb' + p"), 'os dados vem do backend, no mesmo host do login');
+  assert.ok(js.includes("headers: { Authorization: 'Bearer ' + a.access }"), 'com o token de sessao, e nada mais');
+  assert.ok(/var a = platAuth\(\);\s*\n\s*if \(!a\) return Promise\.resolve\(null\);/.test(js),
+    'sem sessao a fonte nao responde: quem manda na imagem continua sendo o Kitsu');
   assert.ok(js.includes("function platBase() { return PLATFORM_URL.replace"),
-    'platBase must keep pointing at the gateway — folding the project address in would break every other call');
-  // A RPC do COFRE nao pode passar pelo gateway. As outras RPC do app (sync_pull_profiles e cia) continuam
-// passando por ele — estao quebradas pelo mesmo motivo, mas sao de outra conversa e nao cabem aqui.
-assert.ok(!/platPost\('\/rest\/v1\/rpc\/app_tmdb_key/.test(js),
-  'a leitura da chave pelo gateway devolve 401: ela tem que ir pelo endereco do projeto');
-  // A forma da constante, e nao o valor: o build TROCA o valor pela URL de producao, e um teste que exigisse o
-  // placeholder quebraria exatamente depois de um build certo. O que nao pode mudar e' ser uma URL e ser
-  // trocada pelo build — e o valor nunca entra no git.
-  assert.ok(/const PLATFORM_API_URL = "https:\/\/[A-Za-z0-9_.-]+";/.test(js),
-    'the project address is a build constant, like the key, or a test build would read the wrong project');
-  assert.ok(js.includes('indexOf(\'YOUR_SUPABASE_PROJECT\') >= 0'), 'an unbuilt address fails loudly, not silently');
-  assert.ok(/if \(!a\) \{ tmdbState\.erro = 'sem sessao'; return Promise\.resolve\('\'\); \}/.test(js),
-    'no session, no vault read — and the line says WHY, instead of a blank');
-  assert.ok(js.includes('if (tmdbState.key) return Promise.resolve(tmdbState.key);'), 'the key is kept in memory');
-  assert.ok(js.includes('function tmdbKey() { return tmdbState.key ||'), 'the vault key wins over the typed one');
+    'platBase continua apontando para o gateway, que e o unico host que o app conhece');
 
-  // A armadilha que固化 a sessao inteira: UMA tentativa perdida deixava `asked` em 1 para sempre, a chave nunca
-  // mais era pedida e a tela ficava sem imagem ate fechar o app — sem aviso e sem recuperacao. Medido 19/10/2026.
-  assert.ok(js.includes('if (tmdbState.asked && Date.now() - tmdbState.ultimo < 20000)'),
-    'a failed read has to be retried: latching it meant no key for the rest of the session');
-  assert.ok(!js.includes('if (tmdbState.asked) return Promise.resolve(\'\');'),
-    'the latch without a time limit is back — one hiccup and the key is dead until the app is closed');
-  assert.ok(js.includes('if (a.access !== tmdbState.sessao) tmdbState.asked = 0;'),
-    'logging in after the screen was built has to un-latch the old request');
-  assert.ok(js.includes("tmdbState.erro = String((e && e.message) || e || 'erro')"),
-    'a failed read has to record WHY — otherwise "no image" has no cause');
-  assert.ok(js.includes('if (tmdbState.key) state.epInfo = {};'),
-    'a key that arrives late has to invalidate what was painted without it');
+  // A tela de digitar a chave foi removida por inteiro: botao, caixa, salvar, cancelar e os atalhos.
+  const htmlCfg = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
+  assert.ok(!htmlCfg.includes('setTmdbKey'), 'a caixa de digitar a chave sumiu');
+  assert.ok(!htmlCfg.includes('id="setTmdb"'), 'a linha da chave sumiu');
+  assert.ok(!js.includes('editTmdbKey'), 'o atalho de abrir a caixa sumiu');
+  assert.ok(!js.includes('saveTmdbKey'), 'o atalho de salvar sumiu');
 
   // E a tela tem que dizer qual build e' e de onde ele veio: "sem imagem" e "nao recarregou" pintam igual.
-  const htmlCfg = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
-  assert.ok(htmlCfg.includes('id="setTmdbDiag"'), 'the settings row needs the diagnostic line');
-  assert.ok(js.includes('function tmdbDiagTexto()'), 'the diagnostic text lives in one place');
+  assert.ok(htmlCfg.includes('id="setTmdbDiag"'), 'a linha de diagnostico continua');
+  assert.ok(js.includes('function tmdbDiagTexto()'), 'o texto do diagnostico vive num lugar so');
   assert.ok(js.includes("'build ' + BUILD_ID + ' · ' + location.origin"),
-    'the line shows the build and where it was served from');
+    'a linha mostra o build e de onde ele foi servido');
+  assert.ok(js.includes("(platAuth() ? 'sim' : 'nao')"), 'e se ha sessao — o que decide se a fonte responde');
   assert.ok(/var BUILD_ID = ['"][A-Za-z0-9 _:.-]*['"];/.test(js),
-    'the build stamp is a var swapped by the build — an unbuilt copy shows "dev", so a screenshot never lies');
+    'o build e um var trocado pelo proprio build; sem trocar, mostra "dev", e uma tela nunca mente');
 
-  // e o build precisa trocar as tres, senao o ambiente de teste manda a chave dele para o projeto errado
+  // E o build nao injeta mais nada: nenhuma chave entra no bundle, entao nao ha o que trocar.
   const rebrand = fs.readFileSync(path.join(root, 'tools/rebrand.py'), 'utf8');
-  assert.ok(rebrand.includes("_swap(_raw, 'PLATFORM_ANON_KEY'"), 'the build swaps the key');
-  assert.ok(rebrand.includes("_swap(_raw, 'PLATFORM_API_URL'"), 'the build swaps the project address too');
-  assert.ok(rebrand.includes("_swap(_raw, 'BUILD_ID'"), 'the build stamps itself, so a screenshot says which code is running');
+  assert.ok(rebrand.includes("_swap(_raw, 'BUILD_ID'"), 'o build carimba a si mesmo');
+  assert.ok(!rebrand.includes('B1_PLATFORM_ANON_KEY'), 'o build nao injeta chave de plataforma');
+  assert.ok(!rebrand.includes('B1_PLATFORM_API_URL'), 'o build nao injeta endereco de projeto');
 
-  // the gate became async: asking before the key arrives used to mark the show as already tried (bag.tmdb),
-  // and the artwork then never came back even once the key was there
-  assert.ok(js.includes('return tmdbDaPlataforma().then(function () {'), 'the vault read is awaited before using the key');
-  assert.ok(!js.includes('if (!titulo || !tmdbKey()) return Promise.resolve({});'),
-    'the synchronous gate is back: it would skip the source before the key arrives and never retry');
+  // Sem gate de chave nao ha o que esperar: o antes esperava a chave chegar e era um bug so.
+  assert.ok(!js.includes('tmdbDaPlataforma().then('), 'o gate da chave voltou');
 });
 
 test('Kitsu falls back to title search when MAL mapping is missing and reads canonicalTitle and airdate', () => {

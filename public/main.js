@@ -1,22 +1,21 @@
 const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
 // A plataforma B1Streaming: onde a credencial e' conferida e onde o sync
 // acontece. O login NAO e' deste app — e' o mesmo do B1Streaming, validado
-// no Supabase contra quem o dono cadastrou no painel. Sem cadastro no app.
-//
-// A PLATFORM_ANON_KEY precisa ser a chave do MESMO projeto que o
-// PLATFORM_URL aponta, e ela e' trocada pelo `rebrand.py` no build. Com a chave
-// errada o sintoma e' silencioso: o login responde 200, o /auth/v1/user
-// responde 200 e cada /rest/v1/rpc/* volta 401 — o app entra e nao
-// sincroniza nada, sem mensagem dizendo o porque.
+// no backend contra quem o dono cadastrou no painel. Sem cadastro no app.
 const PLATFORM_URL = "https://streaming.b1nar.app";
-  // O endereco do PROJETO do Supabase, nao o do gateway. Medido em 19/10/2026: pelo PLATFORM_URL acima,
-  // /rest/v1/avatar_catalog responde 200 e TODA /rest/v1/rpc/* responde 401 de 12 bytes — inclusive a RPC que o
-  // app ja usava (sync_pull_profiles). O gateway so passa tabela. Como a chave do TMDB vem de uma RPC
-  // (public.app_tmdb_key), pedir pelo gateway devolvia 401, o aparelho nunca recebia a chave, e a tela ficava
-  // com os botoes lisos mesmo com tudo no lugar. Direto no projeto a mesma chamada devolve 200 com os 32 chars.
-  // Variavel de build pela mesma razao da anon key: a do ambiente de teste e' outra (tools/rebrand.py).
-  const PLATFORM_API_URL = "https://YOUR_SUPABASE_PROJECT.supabase.co";
-const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
+
+  // NENHUMA CHAVE NESTE ARQUIVO. Nem a do TMDB, nem a do Supabase.
+  //
+  // A do TMDB e' o que paga a conta da API: um aparelho e' um aparelho, e nao ha como esconder de quem
+  // tem o aparelho na mao uma chave que o proprio cliente precisa usar. Ela fica em
+  // b1streaming_control.public_api_keys e e' usada pelo backend (tmdb_dados.go), que devolve os DADOS.
+  //
+  // A publica do Supabase saiu por medicao, nao por opiniao (19/10/2026): o gateway responde igual
+  // com e sem o cabecalho apikey — 200/401/400/401 em quatro rotas. O gateway põe a chave dele; a do
+  // app nunca foi lida por ninguem.
+  //
+  // O que sobra de "identidade" aqui e' o token de sessao, que o dono digita e que vale so para a
+  // conta dele.
 
 (function () {
   'use strict';
@@ -394,31 +393,6 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   }
   // ---- Plataforma B1Streaming: login e sync. Nao e' a API deste app. ----
   function platBase() { return PLATFORM_URL.replace(/\/+$/, ''); }
-  // Igual a platPost, mas no endereco do PROJETO. O gateway nao passa /rest/v1/rpc/* (medido: 401 de 12 bytes
-  // em toda RPC, inclusive as que o app ja usava), e e' la que mora a leitura da chave do cofre.
-  function platPostApi(path, body) {
-    var a = platAuth();
-    var base = PLATFORM_API_URL.replace(/\/+$/, '');
-    // Tres recusas, tres causas diferentes, e cada uma precisa dizer qual e': um "sem sessao ou sem URL" so
-    // escondia justamente o que a linha de diagnostico precisa mostrar para dar para consertar.
-    if (!a) return Promise.reject(new Error('sem sessao'));
-    if (!base || base.indexOf('YOUR_SUPABASE_PROJECT') >= 0) return Promise.reject(new Error('build sem o endereco do projeto'));
-    var h = { apikey: PLATFORM_ANON_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.access };
-    var lento = new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('cofre sem resposta')); }, 15000); });
-    return Promise.race([
-      fetch(base + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }),
-      lento
-    ]).then(function (r) {
-      return r.text().then(function (t) {
-        if (!r.ok) throw new Error('cofre ' + r.status);
-        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
-        return j;
-      });
-    }, function (e) {
-      var m = (e && e.message) || 'falhou';
-      throw (m.indexOf('cofre') === 0) ? e : new Error('rede: ' + m.slice(0, 24));
-    });
-  }
   function platAuth() {
     var a = store.get('ea_plat', null);
     if (a && a.exp && a.exp < Date.now()) {
@@ -435,7 +409,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
   function platPost(path, body, opts) {
     opts = opts || {};
     var a = platAuth();
-    var h = { apikey: PLATFORM_ANON_KEY, 'Content-Type': 'application/json' };
+    var h = { 'Content-Type': 'application/json' };
     if (a) h.Authorization = 'Bearer ' + a.access;
     // TEMPO LIMITE. Sem isto, um fetch que nao responde nunca resolve a
     // promessa e o 'Entrando...' fica na tela para sempre — que foi o defeito
@@ -473,7 +447,6 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     return e || ('HTTP ' + status);
   }
   function platLogin(usuario, senha) {
-    if (PLATFORM_ANON_KEY.indexOf('YOUR_PLATFORM') === 0) return Promise.reject(new Error(T('login.not.configured')));
     // `username` e' o nome do campo. O backend tambem aceita `email`, que e' o
     // nome antigo do mesmo campo — brands.go mantem os dois de proposito, e o
     // valor dos dois e' o USUARIO, nunca um endereco de e-mail
@@ -528,7 +501,7 @@ const PLATFORM_ANON_KEY = "YOUR_PLATFORM_ANON_KEY";
     var a = platAuth();
     if (!a) return Promise.resolve('');
     var base = platBase();
-    var h = { apikey: PLATFORM_ANON_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.access };
+    var h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.access };
     return fetch(base + '/rest/v1/rpc/sync_pull_profiles', { method: 'POST', headers: h, body: '{}' })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (perfis) {
@@ -1527,48 +1500,21 @@ function renderEpisodes() {
   // and a pt-BR synopsis on 397 of 443 episodes. It is asked for the text, never for the picture - its stills cover
   // 90% where Kitsu covers 100%, and add not one episode Kitsu does not already have.
   var TMDB_IMG = 'https://image.tmdb.org/t/p/w780';
-  // A chave vem do cofre (Supabase) e nao de digitar 32 caracteres em cada aparelho. Medido em 19/10/2026:
-  // a chave existe em b1streaming_control.public_api_keys (nome 'TMDB') e funciona (GET /3/configuration -> 200);
-  // sem ela tmdbGet() devolvia null na hora e nenhum episodio de anime novo ganhava imagem — Overgeared (324502)
-  // tem 4 stills REAIS e DISTINTOS no TMDB e aparecia com 12 botoes sem nada.
-  //
-  // O schema do cofre nao e' exposto no PostgREST de proposito (a publishable key vai no bundle do browser),
-  // entao a leitura sai por public.app_tmdb_key(), que so responde a sessao autenticada — medido: anon pode =
-  // false, authenticated pode = true. O aparelho so recebe a chave depois do login.
-  //
-  // A chave fica em memoria: e' repedida a cada boot em vez de gravada no aparelho, e a digitacao manual
-  // (ea_tmdb) continua valendo como reserva para quem nao esta logado na plataforma.
   // A CARA DO BUILD, trocada pelo rebrand.py a cada build. Sem isto nao da para dizer, de uma tela, qual codigo
   // esta rodando: "a imagem nao veio" e "o aparelho nem recarregou" produzem a MESMA tela, e essa confusao ja
   // custou rodadas de adivinhacao. Aparece com a origem servida na linha de diagnostico das Configurações.
-  var BUILD_ID = '19-10 06:16';
-  var tmdbState = { key: '', asked: 0, ultimo: 0, erro: '', sessao: '' };
-  function tmdbDaPlataforma() {
-    var a = platAuth();
-    if (!a) { tmdbState.erro = 'sem sessao'; return Promise.resolve(''); }
-    if (tmdbState.key) return Promise.resolve(tmdbState.key);
-    // O pedido e' refeito quando o token muda: quem entra na plataforma depois da tela ja montada ficaria com o
-    // pedido antigo, marcado como ja feito, e sem chave ate fechar o app.
-    if (a.access !== tmdbState.sessao) tmdbState.asked = 0;
-    // NAO trava para sempre. Medido: UMA tentativa perdida - rede, o limite de 15s, um token velho - deixava
-    // `asked` em 1 pelo resto da sessao, a chave nunca mais era pedida e a tela ficava sem imagem para sempre,
-    // sem aviso e sem recuperacao. Quem falhou espera e tenta de novo.
-    if (tmdbState.asked && Date.now() - tmdbState.ultimo < 20000) return Promise.resolve('');
-    tmdbState.asked = 1; tmdbState.ultimo = Date.now(); tmdbState.sessao = a.access;
-    return platPostApi('/rest/v1/rpc/app_tmdb_key', {}).then(function (j) {
-      tmdbState.key = String(typeof j === 'string' ? j : (j && j.app_tmdb_key) || '').trim();
-      tmdbState.erro = tmdbState.key ? '' : 'cofre vazio';
-      if (tmdbState.key) state.epInfo = {};   // a chave chegou depois da tela: o que foi pintado sem ela e' refeito
-      return tmdbState.key;
-    }, function (e) {
-      tmdbState.erro = String((e && e.message) || e || 'erro').slice(0, 42);
-      return '';
-    });
-  }
-  function tmdbKey() { return tmdbState.key || (store.get('ea_tmdb', '') || '').trim(); }
+  var BUILD_ID = '19-10 06:40';
   function tmdbGet(p) {
-    var k = tmdbKey(); if (!k) return Promise.resolve(null);
-    return fetch('https://api.themoviedb.org/3' + p + (p.indexOf('?') >= 0 ? '&' : '?') + 'api_key=' + encodeURIComponent(k))
+    // SEM CHAVE. O app pede os DADOS ao backend e nunca sabe que a chave do TMDB existe: ela fica em
+    // b1streaming_control.public_api_keys e e' usada do lado de la (server/tmdb_dados.go). Medido em
+    // 19/10/2026: entregar a chave ao aparelho e' entregar a conta da API a quem tenha ele na mao.
+    //
+    // O backend exige sessao (401 sem token), entao logado fora a fonte simplesmente nao responde — e
+    // nesse caso quem manda na imagem continua sendo o Kitsu, como antes.
+    var a = platAuth();
+    if (!a) return Promise.resolve(null);
+    var sep = p.indexOf('?') >= 0 ? '&' : '?';
+    return fetch(platBase() + '/api/v1/tmdb' + p, { headers: { Authorization: 'Bearer ' + a.access } })
       .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
   }
   // TMDB is asked for the episode text and has to prove it found the same show before any of it is used. Measured on
@@ -1618,11 +1564,9 @@ function renderEpisodes() {
   // for season 3. And a show TMDB keeps whole, like Solo Leveling, whose 25 episodes are two seasons filed as one,
   // falls back to season 1 and is cut to the length AniList expects.
   function tmdbEpisodes(titulo, temporada, premier, totalAniList) {
-    // A chave e' assincrona quando vem do cofre. Perguntar antes dela chegar dava {} e marcava a serie como ja
-    // tentada (bag.tmdb), entao a imagem nunca mais voltava nem depois que a chave chegasse. Por isso a espera
-    // acontece aqui, na hora de usar, e nao num gate sincrono no topo da funcao.
-    return tmdbDaPlataforma().then(function () {
-    if (!titulo || !tmdbKey()) return {};
+    // Sem gate: nao ha chave para esperar. O backend responde null sem sessao, e quem nao esta logado
+    // fica com o Kitsu, como sempre.
+    if (!titulo) return {};
     var s = temporada > 0 ? temporada : 1;
     var tmdbProcura = function (nome) {
       return tmdbGet('/search/tv?language=en&query=' + encodeURIComponent(nome)).then(function (j) {
@@ -1668,8 +1612,7 @@ function renderEpisodes() {
     }).then(function (cands) {
       if (!cands || !cands.length) return {};
       return tmdbEscolhe(cands).then(function (lista) { return tmdbMonta(lista || [], totalAniList); });
-    });
-    });
+      });
   }
   function tmdbMonta(lista, totalAniList) {
     // Nenhum episodio que ainda nao passou ganha imagem. O TMDB abre a temporada inteira assim que ela e'
@@ -2371,39 +2314,13 @@ function renderEpisodes() {
   }
   function tmdbDiagTexto() {
     // Codigo, nao frase: nao ha texto traduzido para isto, e o que importa e' o bit que a tela mostra.
-    var de = tmdbState.key ? 'cofre' : ((store.get('ea_tmdb', '') || '').trim() ? 'digitada' : 'nenhuma');
-    return 'build ' + BUILD_ID + ' · ' + location.origin + ' · chave: ' + de + (tmdbState.erro ? ' · ' + tmdbState.erro : '');
+    // Nao ha mais "chave" nenhuma aqui para mostrar — o que se mostra e' de onde o build veio e se ha
+    // sessao, que sao as duas coisas que respondem "por que a imagem nao veio".
+    return 'build ' + BUILD_ID + ' · ' + location.origin + ' · sessao: ' + (platAuth() ? 'sim' : 'nao');
   }
   function paintTmdb() {
-    var b = $('setTmdb'); if (!b) return;
-    $('setTmdbLbl').textContent = T('set.tmdb');
-    $('setTmdbVal').textContent = tmdbKey() ? T('set.tmdb.on') : T('set.tmdb.off');
-    $('setTmdbHelp').textContent = T('set.tmdb.help');
-    $('setTmdbSave').innerHTML = ic('check') + T('save');
-    $('setTmdbCancel').innerHTML = T('cancel');
     var d = $('setTmdbDiag'); if (!d) return;
     d.textContent = tmdbDiagTexto();
-    // Abrir as Configurações e' a hora de tentar. E' a unica acao que o dono faz sem querer, e sem isto a
-    // linha mostraria "nenhuma" mesmo com sessao valida — que e' indistinguivel de cofre quebrado.
-    if (!tmdbState.key && platAuth() && !tmdbState.asked) {
-      tmdbDaPlataforma().then(function () { var x = $('setTmdbDiag'); if (x) x.textContent = tmdbDiagTexto(); });
-    }
-  }
-  function editTmdbKey() {
-    var box = $('setTmdbBox'); if (!box) return;
-    $('setTmdbKey').value = tmdbKey();
-    box.className = '';
-    setFocus($('setTmdbKey'));
-  }
-  function saveTmdbKey() {
-    var v = ($('setTmdbKey').value || '').trim();
-    if (v && !/^[0-9a-f]{32}$/i.test(v)) { toast(T('set.tmdb.bad')); return; }
-    store.set('ea_tmdb', v);
-    state.epInfo = {};                                   // a resposta do TMDB fica guardada em memoria: joga fora
-    $('setTmdbBox').className = 'hidden';
-    paintTmdb();
-    toast(v ? T('set.tmdb.on') : T('set.tmdb.off'));
-    setFocus($('setTmdb'));
   }
   function paintSetCards() {
     var map = { setCardUi: 'set.card.ui', setCardPlay: 'set.card.play', setCardSrc: 'set.card.src', setCardServer: 'set.card.server',
@@ -2844,9 +2761,6 @@ function renderEpisodes() {
     if (e.__season !== undefined) { state.tvSeason = e.__season; renderEpisodes(); setFocus($('dRanges').children[e.__season]); return; }
     if (e.__set !== undefined) { if (e.__set === 'custom') editCustomSource(); else if (e.__set === 'addon') editAddon(); else cycleAppSetting(e.__set); return; }
     if (e.id === 'setAddonSave') { saveAddon(); return; }
-    if (e.id === 'setTmdb') { editTmdbKey(); return; }
-    if (e.id === 'setTmdbSave') { saveTmdbKey(); return; }
-    if (e.id === 'setTmdbCancel') { $('setTmdbBox').className = 'hidden'; setFocus($('setTmdb')); return; }
     if (e.id === 'setAddonCancel') { $('setAddonBox').className = 'hidden'; setFocus(setRowByTag('addon')); return; }
     if (e.id === 'setCustomSave') { saveCustomSource(); return; }
     if (e.id === 'setCustomCancel') { $('setCustomBox').className = 'hidden'; setFocus(setRowByTag('custom')); return; }

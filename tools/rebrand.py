@@ -55,50 +55,39 @@ print('\n%s -> %s : %d occurrences' % (OLD, NEW, total))
 # ---- Plataforma B1Streaming (login + sync) ---------------------------------
 #
 # Fica aqui, e NAO entra em TARGETS: o rebrand de marca nao deve passar por
-# main.js inteiro, sao 2100 linhas com muito texto que ja e' da marca. Aqui
-# sao duas constantes, trocadas por expressao regular, e nada mais.
+# main.js inteiro, sao 2100 linhas com muito texto que ja e' da marca.
 #
-# A PLATFORM_ANON_KEY e' a parte que doi quando falha: com a chave errada o
-# login responde 200, o /auth/v1/user responde 200, e cada /rest/v1/rpc/*
-# volta 401 de 12 bytes. O app entra e nao sincroniza nada, sem mensagem
-# dizendo o porque. Por isso o build recebe a chave do MESMO projeto que a
-# PLATFORM_URL aponta -- e o `git diff` deste arquivo mostra a troca.
+# O que o build carimba aqui e' SO A CARA DO BUILD (BUILD_ID). Nenhuma chave
+# entra mais no bundle — nem a do TMDB (que nunca deveria ter entrado: e' a
+# conta que paga a API) nem a publishable do Supabase (medido em 19/10/2026 que
+# o gateway responde igual com e sem o cabecalho apikey — 200/401/400/401 em
+# quatro rotas — ou seja, a chave do app nunca foi lida por ninguem).
 #
-# A PLATFORM_URL NAO e' variavel de build de proposito: nao existe separacao
-# entre app publico e app white-label por cliente, entao ha um host so. Fica como
-# constante em main.js, num lugar onde o grep acha. O que PRECISA vir do build e'
-# a PLATFORM_ANON_KEY, porque a do ambiente de teste e' outra.
+# A PLATFORM_URL tambem nao e' variavel de build: nao existe separacao entre
+# app publico e app white-label por cliente, entao ha um host so. Fica como
+# constante em main.js, num lugar onde o grep acha.
 #
-#   B1_PLATFORM_ANON_KEY=... python tools/rebrand.py
+#   python tools/rebrand.py
 #
-PLAT_KEY = os.environ.get('B1_PLATFORM_ANON_KEY')
-if PLAT_KEY:
-    _mp = os.path.join(root, 'public/main.js')
-    _raw = open(_mp, encoding='utf-8').read()
-    def _swap(src, const, value):
-        if not value:
-            return src, None
-        # Aceita const/let/var e as duas aspas: as tres constantes trocadas nao sao declaradas do mesmo jeito
-        # (PLATFORM_* sao const com aspas duplas, BUILD_ID e' var com aspas simples), e um padrao rigido
-        # trocava duas e fingia que carimbava a terceira — que e' pior do que nao trocar.
-        pat = re.compile(r'((?:const|let|var) %s = ["\'])[^"\']*(["\'])' % const)
-        if not pat.search(src):
-            return src, False
-        return pat.sub(lambda m: m.group(1) + value + m.group(2), src, count=1), True
-    _raw, _b = _swap(_raw, 'PLATFORM_ANON_KEY', PLAT_KEY)
-    # A URL do PROJETO do Supabase tambem tem de vir do build, pela mesma razao da chave: o ambiente de teste
-    # aponta para outro projeto, e deixar a URL de producoes hardcoded faria a chave de teste chegar no
-    # servidor errado — silenciosamente, do mesmo jeito que a chave errada.
-    PLAT_URL = os.environ.get('B1_PLATFORM_API_URL')
-    _raw, _u = _swap(_raw, 'PLATFORM_API_URL', PLAT_URL)
-    # A CARA DO BUILD, sempre trocada (nao depende de chave nenhuma). Medido em 19/10/2026: sem isto, uma tela
-    # sem imagem de episodio e' indistinguivel de um aparelho que nunca recarregou o codigo novo — as duas
-    # pintam a mesma coisa, e a diferenca so aparece na origem e na hora do build, que e' o que se mostra.
-    stamp = time.strftime('%d-%m %H:%M')
-    _raw, _s = _swap(_raw, 'BUILD_ID', stamp)
-    if _b or _u or _s:
-        open(_mp, 'w', encoding='utf-8', newline='\n').write(_raw)
-    print('plataforma: PLATFORM_ANON_KEY %s | PLATFORM_API_URL %s | build %s | %d trocas de marca' % (
-        'trocada' if _b else 'NAO ACHADA no main.js',
-        'trocada' if _u else 'NAO TROCOU (passe B1_PLATFORM_API_URL)',
-        stamp if _s else 'NAO CARIMBADO', total))
+_mp = os.path.join(root, 'public/main.js')
+_raw = open(_mp, encoding='utf-8').read()
+def _swap(src, const, value):
+    if not value:
+        return src, None
+    # Aceita const/let/var e as duas aspas: uma constante `var` com aspas simples
+    # e' exatamente o caso do BUILD_ID, e um padrao rigido dizia que carimbava sem
+    # trocar — que e' pior do que nao trocar.
+    pat = re.compile(r'((?:const|let|var) %s = ["\'])[^"\']*(["\'])' % const)
+    if not pat.search(src):
+        return src, False
+    return pat.sub(lambda m: m.group(1) + value + m.group(2), src, count=1), True
+# A CARA DO BUILD. Medido em 19/10/2026: sem isto, uma tela sem imagem de
+# episodio e' indistinguivel de um aparelho que nunca recarregou o codigo novo —
+# as duas pintam a mesma coisa, e a diferenca so aparece na origem e na hora do
+# build, que e' o que a linha de diagnostico mostra.
+stamp = time.strftime('%d-%m %H:%M')
+_raw, _s = _swap(_raw, 'BUILD_ID', stamp)
+if _s:
+    open(_mp, 'w', encoding='utf-8', newline='\n').write(_raw)
+print('plataforma: build %s | nenhuma chave no bundle | %d trocas de marca' % (
+    stamp if _s else 'NAO CARIMBADO', total))
