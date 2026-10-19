@@ -164,7 +164,10 @@ test('the record that reaches the detail page keeps what TMDB needs', () => {
   assert.ok(slim.includes('season: a.season || null'), 'slim keeps the season');
   assert.ok(slim.includes('premier: a.premier || null'), 'slim keeps the first air date');
   assert.ok(js.includes('startDate{year month day}'), 'both AniList queries ask for the first air date');
-  assert.ok(js.includes('return tmdbEpisodes(a.title, a.season, a.premier, a.episodes)'), 'and the detail page uses them');
+  // O quinto argumento (keyOf) nao e' enfeite: e' a chave com que o app guarda QUAL serie o TMDB escolheu,
+  // que e' o que depois traz a sinopse em portugues da ficha. Sem ela a chamada voltava a nao saber o id.
+  assert.ok(js.includes('return tmdbEpisodes(a.title, a.season, a.premier, a.episodes, keyOf(a))'),
+    'and the detail page uses them');
 });
 
 test('a swallowed failure cannot come back', () => {

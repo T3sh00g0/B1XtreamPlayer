@@ -79,6 +79,43 @@ test('marcado vence o que vier de outra fonte', () => {
     'o marcado tem que limpar imagem, titulo e descricao na uniao — nao so marcar');
 });
 
+test('a sinopse da tela vem em portugues quando o TMDB tem — e nunca de um filme errado', () => {
+  // Medido em 19/10/2026 na tela do dono: anime, filme e serie tinham a sinopse em ingles. A causa NAO e'
+  // falta de traducao — e' que nenhuma fonte do app fala portugues (AniList so tem ingles, Cinemeta so tem ingles) e o
+  // TMDB, que tem, nunca era consultado para a FICHA, so para a temporada. Overgeared em pt-BR existe:
+  // "Youngwoo Shin e' um fracassado na vida real...".
+  const src = js;
+  assert.ok(src.includes('function tmdbDescricao('), 'a sinopse em portugues tem uma funcao so');
+  assert.ok(/tmdbDescricao\(a\)\.then\(function \(pt\)/.test(src), 'a tela troca a sinopse quando ela chega');
+  assert.ok(src.includes("'?language=pt-BR'"), 'a ficha e pedida em portugues');
+  assert.ok(src.includes("tmdbGet('/' + (tipo || 'tv') + '/' + id + '?language=pt-BR'"),
+    'e o pedido vai pelo endereco do backend, que e quem tem a chave');
+
+  // O titulo em portugues quase nunca e' o titulo do TMDB: "Tropa de Elite" e' "Elite Squad",
+  // "Cidade de Deus" e' "City of God", "Coringa" e' "Joker". O alternative_titles e' a unica saida.
+  assert.ok(src.includes('alternative_titles'), 'a busca pelo titulo alternativo precisa existir');
+  assert.ok(src.includes("t.iso_3166_1 !== 'BR' && t.iso_3166_1 !== 'PT'"),
+    'so conta o titulo em portugues do Brasil');
+  assert.ok(src.includes('&append_to_response=alternative_titles'), 'e ele e pedido ao backend');
+
+  // A regra que o app NAO pode ter: casar pelo ano. Medido, ela aceitou "O Sobrinho do Gladiador" para
+  // "Gladiador" e "O Coringa do Cinema" para "Coringa" — sinopse de outro filme na tela, que e' pior do
+  // que ficar em ingles. Se esta volta, o teste pega.
+  assert.ok(!/Math\.abs\(\s*ano/.test(src) && !/Math\.abs\(\s*\w*[Aa]no\b/.test(src),
+    'voltou a regra que casa sinopse pelo ano: ela entrega a sinopse do filme errado');
+  assert.ok(!/release_date|first_air_date/.test(src),
+    'o ano do lado do TMDB nao pode entrar na decisao: foi ele que trocava o filme');
+});
+
+test('sem sessao a sinopse do TMDB nao e' + "' perguntada", () => {
+  // O backend exige sessao (401 sem token). Sem ela a tela continua com a do AniList/Cinemeta: em ingles,
+  // mas verdadeira. Preferimos isso a uma tela que finge ter traducao e nao tem.
+  const i = js.indexOf('function tmdbDescricao(');
+  const corpo = js.slice(i, i + 320);
+  assert.ok(/if \(!a \|\| !a\.title \|\| !platAuth\(\)\) return Promise\.resolve\(''\)/.test(corpo),
+    'sem sessao a funcao nao sai perguntando nada');
+});
+
 test('o cartao pendente diz indisponivel e a data, e nao finge imagem', () => {
   const src = js;
   assert.ok(src.includes("if (inf.pendente) {"), 'epCard trata o episodio pendente antes de qualquer thumb');

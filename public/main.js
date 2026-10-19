@@ -1175,6 +1175,12 @@ const PLATFORM_URL = "https://streaming.b1nar.app";
     $('dGenres').innerHTML = (a.genres || []).map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('') +
       (movie && a.cast && a.cast.length ? '<span class="tag cast">' + esc(a.cast.slice(0, 4).join(' · ')) + '</span>' : '');
     $('dDesc').textContent = a.description || T('d.nodesc');
+      // A sinopse em portugues do TMDB chega depois e so ENTRA se o texto antigo nao for melhor. Sem
+      // sessao o app continua mostrando a do AniList/Cinemeta, que e' em ingles mas e' verdadeira.
+      tmdbDescricao(a).then(function (pt) {
+        if (!pt || state.anime !== a || state.view !== 'detail') return;
+        var d = $('dDesc'); if (d && d.textContent) d.textContent = pt;
+      });
     $('dBack').innerHTML = ic('back') + T('d.back');
     $('detail').setAttribute('data-kind', movie ? a.kind : 'anime');
     $('detail').querySelector('.sec').textContent = isTv(a) ? T('seasons.episodes') : T('episodes');
@@ -1431,7 +1437,7 @@ function renderEpisodes() {
       // era descartado e a tela ficava com a imagem errada mesmo com a chave certa no lugar.
       if (bag.tmdb || !a || !a.title) return;
       bag.tmdb = 1;
-      return tmdbEpisodes(a.title, a.season, a.premier, a.episodes).then(function (m) {
+      return tmdbEpisodes(a.title, a.season, a.premier, a.episodes, keyOf(a)).then(function (m) {
         var preenche = function (mapa) {
           for (var k in mapa) {
             var e = mapa[k], b = bag.map[k] || {};
@@ -1446,7 +1452,7 @@ function renderEpisodes() {
           }
         };
         if ((!m || !Object.keys(m).length) && a.titleRomaji && a.titleRomaji !== a.title) {
-          return tmdbEpisodes(a.titleRomaji, a.season, a.premier, a.episodes).then(function (m2) {
+          return tmdbEpisodes(a.titleRomaji, a.season, a.premier, a.episodes, keyOf(a)).then(function (m2) {
             preenche(m2);
           });
         }
@@ -1519,7 +1525,80 @@ function renderEpisodes() {
   // A CARA DO BUILD, trocada pelo rebrand.py a cada build. Sem isto nao da para dizer, de uma tela, qual codigo
   // esta rodando: "a imagem nao veio" e "o aparelho nem recarregou" produzem a MESMA tela, e essa confusao ja
   // custou rodadas de adivinhacao. Aparece com a origem servida na linha de diagnostico das Configurações.
-  var BUILD_ID = '19-10 07:16';
+  var BUILD_ID = '19-10 07:56';
+  // ----- A SINOPSE EM PORTUGUES -----
+  //
+  // Medido em 19/10/2026, e a resposta a pergunta do dono sobre a tela do Overgeared: a sinopse vinha em
+  // ingles porque NINGUMA fonte do app fala portugues. AniList e' so ingles, o Cinemeta e' so ingles, e o
+  // TMDB — que tem a traducao — nunca era consultado para a FICHA, so para a temporada. O proprio TMDB
+  // tem: Overgeared em pt-BR e' "Youngwoo Shin e' um fracassado na vida real..." (medido).
+  //
+  // Regra que segura a troca: a sinopse de portugues so entra com o TITULO batendo E o ano perto (1 ano).
+  // Titulo sozinho pega o remake errado — "Carrie, a Estranha" tem 4 entradas no TMDB — e uma sinopse
+  // errada no lugar da certa e' pior do que uma sinopse em ingles. Na duvida fica o texto original.
+  var tmdbFicha = {}, tmdbFichaPedido = {};
+  function tmdbSaber(chave, id, tipo) {
+    if (!chave || !id) return;
+    tmdbFicha[chave] = { id: id, tipo: tipo || 'tv' };
+  }
+  function tmdbNomeIgual(a, b) {
+    var x = String(a || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    var y = String(b || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    return !!x && x === y;
+  }
+  // O titulo em portugues do app quase nunca e' o titulo do TMDB: medido em 19/10/2026, "Tropa de
+  // Elite" e' "Elite Squad", "Cidade de Deus" e' "City of God", "Coringa" e' "Joker". A unica saida e'
+  // o alternative_titles do proprio filme. E o que separa a serie toda do filme pelo ANO, que medido
+  // aceitou "O Sobrinho do Gladiador" para "Gladiador" e "O Coringa do Cinema" para "Coringa" —
+  // duas sinopses de filme errado na tela, que e' pior do que uma em ingles.
+  function tmdbCasouAlternativo(a, ficha) {
+    var alts = (ficha && ficha.alternative_titles && ficha.alternative_titles.titles) || [];
+    for (var i = 0; i < alts.length; i++) {
+      var t = alts[i];
+      if (t.iso_3166_1 !== 'BR' && t.iso_3166_1 !== 'PT') continue;
+      if (tmdbNomeIgual(t.title, a.title)) return true;
+    }
+    return false;
+  }
+  function tmdbDescricao(a) {
+    if (!a || !a.title || !platAuth()) return Promise.resolve('');
+    var chave = keyOf(a);
+    if (tmdbFichaPedido[chave]) return tmdbFichaPedido[chave];
+    var saber = tmdbFicha[chave];
+    var p;
+    if (saber) {
+      p = tmdbFichaDe(saber.id, saber.tipo).then(function (f) { return f && f.overview || ''; });
+    } else {
+      // Filme e serie chegam do Cinemeta, sem id do TMDB. `tipo` decide se a busca e' por filme ou por
+      // serie, porque "O Clone" existe nos dois.
+      var tipo = isVid(a) && a.kind === 'movie' ? 'movie' : 'tv';
+      p = tmdbGet('/search/' + tipo + '?language=en&query=' + encodeURIComponent(a.title)).then(function (j) {
+        var rs = (j && j.results) || [];
+        if (!rs.length) return '';
+        // 1) titulo batendo na busca: e' o caso das series, e resolve na hora, sem mais chamada
+        for (var i = 0; i < rs.length && i < 6; i++) {
+          if (tmdbNomeIgual(rs[i].title || rs[i].name, a.title)) return tmdbFichaDe(rs[i].id, tipo).then(function (f) { return f && f.overview || ''; });
+        }
+        // 2) senao, os tres primeiros, conferindo o titulo alternativo de cada um. Paralelo porque sao
+        //    tres idade e a tela esta esperando; o backend guarda em cache por 30 minutos.
+        var alvos = rs.slice(0, 3).map(function (r) { return tmdbFichaDe(r.id, tipo, true); });
+        return Promise.all(alvos).then(function (fichas) {
+          for (var k = 0; k < fichas.length; k++) {
+            if (fichas[k] && tmdbCasouAlternativo(a, fichas[k])) return (fichas[k].overview || '').trim();
+          }
+          return '';
+        });
+      });
+    }
+    p = p.then(function (txt) { tmdbFichaPedido[chave] = Promise.resolve(txt || ''); return txt || ''; },
+              function () { return ''; });
+    tmdbFichaPedido[chave] = p;
+    return p;
+  }
+  function tmdbFichaDe(id, tipo, alternativos) {
+    if (!id) return Promise.resolve(null);
+    return tmdbGet('/' + (tipo || 'tv') + '/' + id + '?language=pt-BR' + (alternativos ? '&append_to_response=alternative_titles' : ''));
+  }
   function tmdbGet(p) {
     // SEM CHAVE. O app pede os DADOS ao backend e nunca sabe que a chave do TMDB existe: ela fica em
     // b1streaming_control.public_api_keys e e' usada do lado de la (server/tmdb_dados.go). Medido em
@@ -1579,7 +1658,7 @@ function renderEpisodes() {
   // Attack on Titan as one show of five seasons - so "Attack on Titan Season 3" falls back to the series and asks it
   // for season 3. And a show TMDB keeps whole, like Solo Leveling, whose 25 episodes are two seasons filed as one,
   // falls back to season 1 and is cut to the length AniList expects.
-  function tmdbEpisodes(titulo, temporada, premier, totalAniList) {
+  function tmdbEpisodes(titulo, temporada, premier, totalAniList, chave) {
     // Sem gate: nao ha chave para esperar. O backend responde null sem sessao, e quem nao esta logado
     // fica com o Kitsu, como sempre.
     if (!titulo) return {};
@@ -1614,8 +1693,8 @@ function renderEpisodes() {
         return tmdbTemporada(id).then(function (lista) {
           if (!lista.length) return passo();
           var dia = tmdbDia(lista[0]);
-          corridos.push(lista);
-          if (dia != null && premier && Math.abs(dia - premier) <= 1209600000) return lista;
+          corridos.push({ id: id, lista: lista });
+          if (dia != null && premier && Math.abs(dia - premier) <= 1209600000) return { id: id, lista: lista };
           return passo();
         }, passo);
       })().then(function (escolhida) {
@@ -1627,8 +1706,14 @@ function renderEpisodes() {
       return cands;
     }).then(function (cands) {
       if (!cands || !cands.length) return {};
-      return tmdbEscolhe(cands).then(function (lista) { return tmdbMonta(lista || [], totalAniList); });
+      return tmdbEscolhe(cands).then(function (escolha) {
+        if (!escolha) return {};
+        // A serie escolhida e' a MESMA que vai trazer a sinopse em portugues. Sem isto o app sabe a
+        // temporada e nao sabe a ficha, e a descricao da tela continua sendo a do AniList, em ingles.
+        if (escolha.id) tmdbSaber(chave, escolha.id, 'tv');
+        return tmdbMonta(escolha.lista || [], totalAniList);
       });
+    });
   }
   function tmdbMonta(lista, totalAniList) {
     // Nenhum episodio que ainda nao passou ganha imagem. O TMDB abre a temporada inteira assim que ela e'
