@@ -761,7 +761,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
     state.hero = []; clearInterval(state.heroTimer);
     skeletonRows();
     api(m === 'anime' ? { action: 'home' } : m === 'tv' ? { action: 'movies_home', type: 'series' } : { action: 'movies_home' }).then(function (d) {
-      state.cache[m] = d;
+      if (d.rows && d.rows.length > 1) state.cache[m] = d;
       if (m === state.mode) renderHome(d);
     }).catch(function (e) {
       if (m !== state.mode) return;
@@ -1156,6 +1156,7 @@ const PLATFORM_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5v
 
   // ======================= Detail =======================
   function openDetail(a) {
+    if (!a.season) a.season = aniTemp(a.title || a.titleRomaji || '');
     state.anime = a; state.view = 'detail'; state.epRange = 0;
     state.returnFocus = state.focusEl;
     var movie = isVid(a);
@@ -1387,13 +1388,14 @@ function renderEpisodes() {
     var passo = function () {
       if (bag.kitsu || !a || !a.mal) return;
       bag.kitsu = 1;
-      return kitsuEpisodes(a.mal, range).then(function (m) {
+      return kitsuEpisodes(a.mal, range, a.title, a.titleRomaji).then(function (m) {
         // Kitsu wins on picture, title and text; AniList keeps the air date, which Kitsu does not carry.
         for (var k in m) {
           var e = m[k], b = bag.map[k] || {};
           if (e.thumb) b.thumb = e.thumb;
           if (e.title) b.title = e.title;
           if (e.desc) b.desc = e.desc;
+          if (e.at && !b.at) b.at = e.at;
           bag.map[k] = b;
         }
       }, function () {});
@@ -1403,17 +1405,39 @@ function renderEpisodes() {
     // carries a pt-BR title and a pt-BR synopsis on 397 of 443 episodes. It is asked for the text, never for
     // the picture: its stills cover 90% where Kitsu covers 100%, and add not one episode Kitsu does not have.
     var texto = function () {
-      if (bag.tmdb || !a || !a.title) return;
+      var resolveFallback = function () {
+        if (!a) return;
+        var art = a.banner || a.cover;
+        if (!art) return;
+        var total = epTotal(a) || ((a.episodes) ? a.episodes : 0);
+        var ini = range * EP_PER + 1, fim = Math.min(total || (range + 1) * EP_PER, (range + 1) * EP_PER);
+        for (var epNum = ini; epNum <= fim; epNum++) {
+          var b = bag.map[epNum] || {};
+          if (!b.thumb) b.thumb = art;
+          bag.map[epNum] = b;
+        }
+      };
+      if (bag.tmdb || !a || !a.title) { resolveFallback(); return; }
       bag.tmdb = 1;
       return tmdbEpisodes(a.title, a.season, a.premier, a.episodes).then(function (m) {
-        for (var k in m) {
-          var e = m[k], b = bag.map[k] || {};
-          if (!b.thumb && e.thumb) b.thumb = e.thumb;
-          if (e.title) b.title = e.title;
-          if (e.desc) b.desc = e.desc;
-          if (e.at && !b.at) b.at = e.at;
-          bag.map[k] = b;
+        var preenche = function (mapa) {
+          for (var k in mapa) {
+            var e = mapa[k], b = bag.map[k] || {};
+            if (!b.thumb && e.thumb) b.thumb = e.thumb;
+            if (e.title) b.title = e.title;
+            if (e.desc) b.desc = e.desc;
+            if (e.at && !b.at) b.at = e.at;
+            bag.map[k] = b;
+          }
+        };
+        if ((!m || !Object.keys(m).length) && a.titleRomaji && a.titleRomaji !== a.title) {
+          return tmdbEpisodes(a.titleRomaji, a.season, a.premier, a.episodes).then(function (m2) {
+            preenche(m2);
+            resolveFallback();
+          }, function () { resolveFallback(); });
         }
+        preenche(m);
+        resolveFallback();
       }, function () {});
     };
     return anilist.then(passo, passo).then(texto, texto);
@@ -1425,15 +1449,32 @@ function renderEpisodes() {
       return r.json();
     });
   }
-  function kitsuEpisodes(mal, range) {
-    if (!mal) return Promise.resolve({});
-    var u = KITS_U + '/mappings?filter[externalSite]=myanimelist/anime&filter[externalId]=' + encodeURIComponent(mal);
-    return kitsuGet(u).then(function (j) {
-      var rel = j.data && j.data[0] && j.data[0].relationships && j.data[0].relationships.item;
-      if (!rel) return {};                                   // Kitsu has not listed this title yet
-      return kitsuGet(rel.links.related);
-    }).then(function (j) {
-      var id = j.data && j.data.id;
+  function kitsuEpisodes(mal, range, titulo, tituloRomaji) {
+    if (!mal && !titulo && !tituloRomaji) return Promise.resolve({});
+    var achaPorMal = function () {
+      if (!mal) return Promise.resolve(null);
+      var u = KITS_U + '/mappings?filter[externalSite]=myanimelist/anime&filter[externalId]=' + encodeURIComponent(mal);
+      return kitsuGet(u).then(function (j) {
+        var rel = j.data && j.data[0] && j.data[0].relationships && j.data[0].relationships.item;
+        if (!rel) return null;                                   // Kitsu has not listed this title yet
+        return kitsuGet(rel.links.related).then(function (j2) { return j2.data && j2.data.id; });
+      }).catch(function () { return null; });
+    };
+    var achaPorTitulo = function () {
+      var nomes = [titulo, tituloRomaji].filter(Boolean);
+      return (function tenta(idx) {
+        if (idx >= nomes.length) return Promise.resolve(null);
+        var u = KITS_U + '/anime?filter[text]=' + encodeURIComponent(nomes[idx]);
+        return kitsuGet(u).then(function (j) {
+          if (j.data && j.data[0] && j.data[0].id) return j.data[0].id;
+          return tenta(idx + 1);
+        }).catch(function () { return tenta(idx + 1); });
+      })(0);
+    };
+    return achaPorMal().then(function (id) {
+      if (id) return id;
+      return achaPorTitulo();
+    }).then(function (id) {
       if (!id) return {};
       // page[limit] tops out at 20 - 21 already answers 400 - so a long series needs paging, and the paging parameter
       // is page[offset]: page[number] is silently ignored and every page comes back as episodes 1-20, which is what
@@ -1445,7 +1486,10 @@ function renderEpisodes() {
             return kitsuGet(KITS_U + '/anime/' + id + '/episodes?page[limit]=20&page[offset]=' + off).then(function (r) {
               (r.data || []).forEach(function (e) {
                 var n = e.attributes && e.attributes.number, a = e.attributes || {};
-                if (n) out[n] = { thumb: (a.thumbnail && a.thumbnail.original) || '', title: a.title || '', desc: String(a.description || a.synopsis || '').trim(), at: '' };
+                var epTitulo = a.canonicalTitle || (a.titles && (a.titles.en_us || a.titles.en || a.titles.en_jp)) || a.title || '';
+                var epData = a.airdate ? epISO(new Date(a.airdate + 'T00:00:00Z').getTime() / 1000) : '';
+                var epThumb = (a.thumbnail && (a.thumbnail.original || a.thumbnail.large || a.thumbnail.medium || a.thumbnail.small || a.thumbnail.tiny)) || '';
+                if (n) out[n] = { thumb: epThumb, title: epTitulo, desc: String(a.description || a.synopsis || '').trim(), at: epData };
               });
             }, function () {});
           });
@@ -1459,7 +1503,30 @@ function renderEpisodes() {
   // and a pt-BR synopsis on 397 of 443 episodes. It is asked for the text, never for the picture - its stills cover
   // 90% where Kitsu covers 100%, and add not one episode Kitsu does not already have.
   var TMDB_IMG = 'https://image.tmdb.org/t/p/w780';
-  function tmdbKey() { return (store.get('ea_tmdb', '') || '').trim(); }
+  // A chave vem do cofre (Supabase) e nao de digitar 32 caracteres em cada aparelho. Medido em 19/10/2026:
+  // a chave existe em b1streaming_control.public_api_keys (nome 'TMDB') e funciona (GET /3/configuration -> 200);
+  // sem ela tmdbGet() devolvia null na hora e nenhum episodio de anime novo ganhava imagem — Overgeared (324502)
+  // tem 4 stills REAIS e DISTINTOS no TMDB e aparecia com 12 botoes sem nada.
+  //
+  // O schema do cofre nao e' exposto no PostgREST de proposito (a publishable key vai no bundle do browser),
+  // entao a leitura sai por public.app_tmdb_key(), que so responde a sessao autenticada — medido: anon pode =
+  // false, authenticated pode = true. O aparelho so recebe a chave depois do login.
+  //
+  // A chave fica em memoria: e' repedida a cada boot em vez de gravada no aparelho, e a digitacao manual
+  // (ea_tmdb) continua valendo como reserva para quem nao esta logado na plataforma.
+  var tmdbState = { key: '', asked: 0 };
+  function tmdbDaPlataforma() {
+    var a = platAuth();
+    if (!a) return Promise.resolve('');
+    if (tmdbState.key) return Promise.resolve(tmdbState.key);
+    if (tmdbState.asked) return Promise.resolve('');
+    tmdbState.asked = 1;
+    return platPost('/rest/v1/rpc/app_tmdb_key', {}).then(function (j) {
+      tmdbState.key = String(typeof j === 'string' ? j : (j && j.app_tmdb_key) || '').trim();
+      return tmdbState.key;
+    }, function () { return ''; });
+  }
+  function tmdbKey() { return tmdbState.key || (store.get('ea_tmdb', '') || '').trim(); }
   function tmdbGet(p) {
     var k = tmdbKey(); if (!k) return Promise.resolve(null);
     return fetch('https://api.themoviedb.org/3' + p + (p.indexOf('?') >= 0 ? '&' : '?') + 'api_key=' + encodeURIComponent(k))
@@ -1512,7 +1579,11 @@ function renderEpisodes() {
   // for season 3. And a show TMDB keeps whole, like Solo Leveling, whose 25 episodes are two seasons filed as one,
   // falls back to season 1 and is cut to the length AniList expects.
   function tmdbEpisodes(titulo, temporada, premier, totalAniList) {
-    if (!titulo || !tmdbKey()) return Promise.resolve({});
+    // A chave e' assincrona quando vem do cofre. Perguntar antes dela chegar dava {} e marcava a serie como ja
+    // tentada (bag.tmdb), entao a imagem nunca mais voltava nem depois que a chave chegasse. Por isso a espera
+    // acontece aqui, na hora de usar, e nao num gate sincrono no topo da funcao.
+    return tmdbDaPlataforma().then(function () {
+    if (!titulo || !tmdbKey()) return {};
     var s = temporada > 0 ? temporada : 1;
     var tmdbProcura = function (nome) {
       return tmdbGet('/search/tv?language=en&query=' + encodeURIComponent(nome)).then(function (j) {
@@ -1558,6 +1629,7 @@ function renderEpisodes() {
     }).then(function (cands) {
       if (!cands || !cands.length) return {};
       return tmdbEscolhe(cands).then(function (lista) { return tmdbMonta(lista || [], totalAniList); });
+    });
     });
   }
   function tmdbMonta(lista, totalAniList) {

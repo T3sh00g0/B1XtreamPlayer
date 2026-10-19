@@ -190,11 +190,30 @@ test('the show is told apart by the day it opened, not by name or count', () => 
   assert.ok(!tmdb.includes('Math.abs(lista.length - totalAniList)'), 'no veto on the count, which rejected it too');
 });
 
-test('the TMDB key is asked for and never hardcoded', () => {
+test('the TMDB key comes from the vault, and never hardcoded', () => {
   // A key pasted into the app stays on the device. One in the repository would be in the git history for good.
-  assert.ok(js.includes("store.get('ea_tmdb', '')"), 'the key comes from the store');
+  // Measured 19/10/2026: the key exists in b1streaming_control.public_api_keys (name 'TMDB', 32 chars, works),
+  // and asking the user to type it on every device is what kept new anime without episode artwork.
+  assert.ok(js.includes("store.get('ea_tmdb', '')"), 'typing a key by hand still works as a fallback');
   assert.ok(js.includes("/^[0-9a-f]{32}$/i"), 'a key that is not 32 hex characters is rejected before it is stored');
-  assert.ok(js.includes('if (!titulo || !tmdbKey()) return Promise.resolve({});'), 'no key means the source is simply skipped');
   assert.ok(html.includes('id="setTmdbKey"'), 'Settings needs somewhere to type it');
   assert.ok(!/['"][0-9a-f]{32}['"]/.test(js), 'a TMDB key is hardcoded in main.js');
+
+  // the vault read: only for a logged-in session, and the answer is kept in memory
+  assert.ok(js.includes("platPost('/rest/v1/rpc/app_tmdb_key'"), 'the key is read from the platform vault');
+  assert.ok(js.includes('if (!a) return Promise.resolve(\'\');'), 'no session, no vault read');
+  assert.ok(js.includes('var tmdbState = { key: \'\', asked: 0 };'), 'the key is not written to the store');
+  assert.ok(js.includes('function tmdbKey() { return tmdbState.key ||'), 'the vault key wins over the typed one');
+
+  // the gate became async: asking before the key arrives used to mark the show as already tried (bag.tmdb),
+  // and the artwork then never came back even once the key was there
+  assert.ok(js.includes('return tmdbDaPlataforma().then(function () {'), 'the vault read is awaited before using the key');
+  assert.ok(!js.includes('if (!titulo || !tmdbKey()) return Promise.resolve({});'),
+    'the synchronous gate is back: it would skip the source before the key arrives and never retry');
+});
+
+test('Kitsu falls back to title search when MAL mapping is missing and reads canonicalTitle and airdate', () => {
+  assert.ok(js.includes("'/anime?filter[text]='"), 'falls back to text search if MAL mapping is not present');
+  assert.ok(js.includes('a.canonicalTitle'), 'reads canonicalTitle as primary episode title');
+  assert.ok(js.includes('a.airdate ? epISO('), 'reads airdate from Kitsu');
 });

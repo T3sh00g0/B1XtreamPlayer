@@ -40,19 +40,24 @@ function pega(nome, extras) {
 
 test('so entra episodio que ja passou', () => {
   const tmdbMonta = pega('tmdbMonta');
-  const hoje = '2026-10-18';
+  // A funcao usa o relogio de verdade (Date.now), e deve: um episodio que estreia hoje JA passou. Meu teste
+  // primeiro passou uma data fixa como terceiro argumento, que a funcao ignora — e a data fixa envelheceria
+  // ate o teste comecar a mentir. As datas sao relativas a hoje.
+  const dia = d => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
   const lista = [
-    { episode_number: 1, air_date: '2026-10-05', still_path: '/a.jpg', name: 'The God Who Destroys', overview: 'x' },
-    { episode_number: 2, air_date: '2026-10-12', still_path: '/b.jpg', name: 'Kaioh', overview: 'x' },
-    { episode_number: 3, air_date: null, still_path: '/c.jpg', name: '', overview: '' },
-    { episode_number: 4, air_date: '2026-10-19', still_path: '/d.jpg', name: 'Terra', overview: '' },
-    { episode_number: 5, air_date: '2026-11-02', still_path: '/e.jpg', name: 'Futuro', overview: '' }
+    { episode_number: 1, air_date: dia(-9), still_path: '/a.jpg', name: 'The God Who Destroys', overview: 'x' },
+    { episode_number: 2, air_date: dia(-2), still_path: '/b.jpg', name: 'Kaioh', overview: 'x' },
+    { episode_number: 3, air_date: dia(0), still_path: '/c.jpg', name: 'Estreia hoje', overview: 'x' },
+    { episode_number: 4, air_date: null, still_path: '/d.jpg', name: '', overview: '' },
+    { episode_number: 5, air_date: dia(6), still_path: '/e.jpg', name: 'Futuro', overview: '' }
   ];
-  const out = tmdbMonta(lista, null, Date.parse(hoje + 'T00:00:00Z'));
+  const out = tmdbMonta(lista, null);
 
-  assert.deepStrictEqual(Object.keys(out).map(Number).sort((a, b) => a - b), [1, 2],
-    'so os 2 episodios que ja passaram podem entrar; o 3 nao tem data, o 4 e o 5 sao futuros');
+  assert.deepStrictEqual(Object.keys(out).map(Number).sort((a, b) => a - b), [1, 2, 3],
+    'entram os 3 que ja passaram (o de hoje entra: ele estreia hoje); o 4 nao tem data e o 5 e futuro');
   assert.strictEqual(out[1].thumb, 'https://image.tmdb.org/t/p/w780/a.jpg', 'o que ja passou leva a imagem');
+  assert.strictEqual(out[5], undefined, 'o episodio futuro nao pode ganhar imagem');
+  assert.strictEqual(out[4], undefined, 'episodio sem data nao pode ganhar imagem: nao ha como dizer que ja passou');
 });
 
 test('a contagem de episodios nao e' + "' inventada'", () => {
