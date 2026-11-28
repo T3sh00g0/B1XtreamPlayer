@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-build="19-10 13:00">
 <head>
   <meta name="google-site-verification" content="1GWhjuSTZKZzYzDgqD7jWQkRmphmmoFs1yyQhQPQ14Y" />
   <meta name="google-site-verification" content="cCL-4RMIzUv79CQ-qagYqgJz7ncE1MnHBp3-jK04sbY" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b12">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>B1XtreamPlayer — free IPTV player (M3U &amp; Xtream) and anime app for Samsung Tizen, Android TV &amp; Fire TV</title>
 <meta name="description" content="B1XtreamPlayer is a free, open-source IPTV player for your own M3U or Xtream playlist (add it from your phone with a QR code): fast with 50,000+ channels, TV guide, favorites and zapping. Also English sub and dub anime, movies and TV shows. Runs on Samsung Tizen 4.0+, Android TV, Fire TV and in any browser.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -14,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="B1XtreamPlayer">
 <meta property="og:title" content="B1XtreamPlayer — free IPTV player (M3U &amp; Xtream) and anime app for Samsung Tizen, Android TV &amp; Fire TV">
-<meta property="og:description" content="Free, open-source IPTV player for your own M3U or Xtream playlist: fast with 50,000+ channels, phone and QR setup, TV guide. Plus anime, movies and TV shows. Samsung Tizen, Android TV, Fire TV and browsers.">
+<meta property="og:description" content="Free, open-source IPTV player (M3U and Xtream) plus anime, movies and TV shows for Samsung Tizen, Android TV and Fire TV.">
 <meta property="og:url" content="https://aniultimatium.advaithavinash404.workers.dev/">
 <meta property="og:image" content="https://aniultimatium.advaithavinash404.workers.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,31 +28,16 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="alternate icon" href="icon.png">
 <link rel="stylesheet" href="styles.css">
-<script>
-/* Old TV browsers (Tizen 4 = Chromium 56) lack flex gap / CSS grid / aspect-ratio: flag them so styles.css can use fallbacks.
-   Add ?compat=1 to the address to force the fallbacks on any browser. */
-(function () {
-  var d = document, h = d.documentElement, cls = '';
-  try {
-    var force = /[?&]compat=1/.test(location.search);
-    var t = d.createElement('div');
-    t.style.cssText = 'display:flex;flex-direction:column;gap:5px;position:absolute;left:-99px;top:0;visibility:hidden';
-    t.innerHTML = '<i style="height:1px"></i><i style="height:1px"></i>';
-    h.appendChild(t);
-    var gapOk = t.offsetHeight === 7;
-    h.removeChild(t);
-    var sup = window.CSS && CSS.supports;
-    if (force || !gapOk) cls += ' nogap';
-    if (force || !(sup && CSS.supports('display', 'grid'))) cls += ' nogrid';
-    if (force || !(sup && CSS.supports('aspect-ratio', '1 / 1'))) cls += ' noar';
-  } catch (e) { cls = ' nogap nogrid noar'; }
-  h.className += cls;
-})();
-</script>
+<script async src="hls.min.js"></script>
+<script src="i18n.js"></script>
+<script src="avp.js"></script>
+<script src="iq.js"></script>
+<script src="qr.js"></script>
+<script src="iptv.js"></script>
+<script src="main.js?v=20261019.1"></script>
+<script src="live.js"></script>
 </head>
 <body class="desktop">
-    <!-- So aparece enquanto o boot renova o token. NAO e a tela de login:
-         um relampago do formulario para quem ja esta logado seria o defeito. -->
     <div id="bootMsg" class="bootmsg hidden"></div>
 <noscript><main style="font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#f4f4f8;background:#0b0b12">
 <h1>B1XtreamPlayer — English sub &amp; dub anime app for Samsung Tizen TVs</h1>
@@ -71,9 +59,6 @@
       <button class="tab focusable" data-tab="settings"></button>
     </nav>
   </header>
-    <!-- Tela de login: sem cabecalho, sem menu. O logo vem do mesmo asset da
-         barra (logo.svg) e o formulario fica no centro da tela. showLogin()
-         esconde o #nav e devolve o foco para o campo de e-mail. -->
     <main id="viewLogin" class="view hidden">
       <div class="loginshell">
         <div class="brand loginbrand"><img src="logo.svg" alt="" class="logo"><span class="bt">B1<b>Xtream</b>Player</span></div>
@@ -88,11 +73,6 @@
       </div>
     </main>
 
-
-
-  <!-- oculta por padrao: sem sessao da plataforma a primeira tela e' o login,
-         e uma home aparecendo antes do JS rodar seria a coisa que o dono
-         reclamou. O Init mostra a home quando ha credencial. -->
 <main id="viewHome" class="view hidden">
     <section id="hero">
       <div id="heroBg"></div>
@@ -206,7 +186,6 @@
     <div class="pagehead"><h2>Settings</h2></div>
     <div id="setPanel">
       <div id="setCols">
-
 <div class="setcol">
 
             <section class="setcard">
@@ -403,19 +382,7 @@
   </div>
   <div id="toast"></div>
 </div>
-<script async src="hls.min.js"></script>   <!-- hls.js 1.5.15 (Apache-2.0), bundled: no CDN needed, and async so the UI never waits for it -->
-<script>
-// LG's platform bridge, for platformBack() (leaving the app) and any Luna service call later.
-// It is injected by tools/build_ipk.py into the webOS copy only, as a blocking <script>: added here instead it
-// would either ship 13.5 KB of LG code to Samsung and Android, or load async and arrive after the app has
-// already asked whether window.webOS exists.
-</script>
-<script src="i18n.js"></script>
-<script src="avp.js"></script>
-<script src="iq.js"></script>
-<script src="qr.js"></script>
-<script src="iptv.js"></script>
-<script src="main.js"></script>
+<script src="main.js?v=20261019.1"></script>
 <script src="live.js"></script>
 </body>
 </html>

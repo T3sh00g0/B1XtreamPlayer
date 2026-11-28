@@ -87,7 +87,20 @@ def _swap(src, const, value):
 # build, que e' o que a linha de diagnostico mostra.
 stamp = time.strftime('%d-%m %H:%M')
 _raw, _s = _swap(_raw, 'BUILD_ID', stamp)
-if _s:
+# O index.html carrega main.js?v=__BUILD_ID__ e o <html> tem data-build="__BUILD_ID__".
+# O rebrand substitui em ambos para que o navegador sempre busque o arquivo novo.
+_raw, _b2 = _swap(_raw, '__BUILD_ID__', stamp)
+_ih = os.path.join(root, 'public/index.html')
+_ri = open(_ih, encoding='utf-8').read()
+# __BUILD_ID__ aparece no HTML como atributo (sem const/let/var), entao o _swap regex nao casa.
+# Usamos regex que substitui qualquer valor existente em data-build="..." e main.js?v="...".
+import re as _re
+_ri = _re.sub(r'(data-build=")[^"]*(")', r'\g<1>' + stamp + r'\2', _ri)
+_ri = _re.sub(r'(var expected = ")[^"]*(")', r'\g<1>' + stamp + r'\2', _ri)
+_ri = _ri.replace('__BUILD_ID__', stamp)
+if _ri != open(_ih, encoding='utf-8').read():
+    open(_ih, 'w', encoding='utf-8', newline='\n').write(_ri)
+if _s or _b2:
     open(_mp, 'w', encoding='utf-8', newline='\n').write(_raw)
 print('plataforma: build %s | nenhuma chave no bundle | %d trocas de marca' % (
     stamp if _s else 'NAO CARIMBADO', total))

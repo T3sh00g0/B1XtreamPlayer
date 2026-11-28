@@ -1,4 +1,12 @@
 const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
+// Se o navegador esta com main.js em cache antigo, recarrega. O servidor envia no-store,
+// entao um reload pega o novo. O data-build no <html> e injetado pelo rebrand.py.
+(function(){
+  var buildAttr = document.documentElement.getAttribute('data-build');
+  if (buildAttr && buildAttr !== '__BUILD_ID__') {
+    location.reload(true);
+  }
+})();
 // A plataforma B1Streaming: onde a credencial e' conferida e onde o sync
 // acontece. O login NAO e' deste app — e' o mesmo do B1Streaming, validado
 // no backend contra quem o dono cadastrou no painel. Sem cadastro no app.
@@ -1175,11 +1183,14 @@ const PLATFORM_URL = "https://streaming.b1nar.app";
     $('dGenres').innerHTML = (a.genres || []).map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('') +
       (movie && a.cast && a.cast.length ? '<span class="tag cast">' + esc(a.cast.slice(0, 4).join(' · ')) + '</span>' : '');
     $('dDesc').textContent = a.description || T('d.nodesc');
-      // A sinopse em portugues do TMDB chega depois e so ENTRA se o texto antigo nao for melhor. Sem
-      // sessao o app continua mostrando a do AniList/Cinemeta, que e' em ingles mas e' verdadeira.
-      tmdbDescricao(a).then(function (pt) {
-        if (!pt || state.anime !== a || state.view !== 'detail') return;
-        var d = $('dDesc'); if (d && d.textContent) d.textContent = pt;
+      // Tudo em portugues vem do TMDB: titulo, capa, backdrop, sinopse. Sem sessao fica o que o
+      // Cinemeta/AniList deram, que e' em ingles mas e' verdadeiro.
+      tmdbDetalhes(a).then(function (d) {
+        if (!d || state.anime !== a || state.view !== 'detail') return;
+        if (d.title) $('dTitle').textContent = d.title;
+        if (d.poster) $('dCover').src = TMDB_IMG + d.poster;
+        if (d.backdrop) $('dBg').style.backgroundImage = 'url("' + TMDB_IMG + d.backdrop + '")';
+        if (d.overview) $('dDesc').textContent = d.overview;
       });
     $('dBack').innerHTML = ic('back') + T('d.back');
     $('detail').setAttribute('data-kind', movie ? a.kind : 'anime');
@@ -1525,7 +1536,7 @@ function renderEpisodes() {
   // A CARA DO BUILD, trocada pelo rebrand.py a cada build. Sem isto nao da para dizer, de uma tela, qual codigo
   // esta rodando: "a imagem nao veio" e "o aparelho nem recarregou" produzem a MESMA tela, e essa confusao ja
   // custou rodadas de adivinhacao. Aparece com a origem servida na linha de diagnostico das Configurações.
-  var BUILD_ID = '19-10 07:56';
+  var BUILD_ID = '19-10 12:59';
   // ----- A SINOPSE EM PORTUGUES -----
   //
   // Medido em 19/10/2026, e a resposta a pergunta do dono sobre a tela do Overgeared: a sinopse vinha em
@@ -1546,52 +1557,57 @@ function renderEpisodes() {
     var y = String(b || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
     return !!x && x === y;
   }
-  // O titulo em portugues do app quase nunca e' o titulo do TMDB: medido em 19/10/2026, "Tropa de
-  // Elite" e' "Elite Squad", "Cidade de Deus" e' "City of God", "Coringa" e' "Joker". A unica saida e'
-  // o alternative_titles do proprio filme. E o que separa a serie toda do filme pelo ANO, que medido
-  // aceitou "O Sobrinho do Gladiador" para "Gladiador" e "O Coringa do Cinema" para "Coringa" —
-  // duas sinopses de filme errado na tela, que e' pior do que uma em ingles.
+  // O titulo em portugues do app quase nunca e' o titulo do TMDB: "Tropa de Elite" e' "Elite Squad",
+  // "Cidade de Deus" e' "City of God", "Coringa" e' "Joker". Medido em 19/10/2026: "Spider-Man: Brand
+  // New Day" tem alternative_titles "Homem-Aranha 4", que NAO casa com o titulo do app — mas e' o mesmo
+  // filme, e a sinopse em portugues existe. O alternative_titles so confirma que o TMDB conhece o filme
+  // em portugues; o casamento pelo titulo ja foi feito na busca (nao existe casamento sem encontrar).
+  // Casar pelo ano e' perigoso (medido: aceitou "O Sobrinho do Gladiador" para "Gladiador"), entao nao
+  // usamos ano.
   function tmdbCasouAlternativo(a, ficha) {
     var alts = (ficha && ficha.alternative_titles && ficha.alternative_titles.titles) || [];
-    for (var i = 0; i < alts.length; i++) {
-      var t = alts[i];
-      if (t.iso_3166_1 !== 'BR' && t.iso_3166_1 !== 'PT') continue;
-      if (tmdbNomeIgual(t.title, a.title)) return true;
-    }
-    return false;
+    return alts.some(function (t) { return t.iso_3166_1 === 'BR' || t.iso_3166_1 === 'PT'; });
   }
-  function tmdbDescricao(a) {
-    if (!a || !a.title || !platAuth()) return Promise.resolve('');
+  // Busca a FICHA completa do TMDB em portugues: titulo, poster_path, backdrop_path, overview.
+  // Retorna tudo de uma vez, para a tela nao ficar com titulo/capa em ingles e sinopse em portugues.
+  function tmdbDetalhes(a) {
+    if (!a || !a.title || !platAuth()) return Promise.resolve(null);
     var chave = keyOf(a);
     if (tmdbFichaPedido[chave]) return tmdbFichaPedido[chave];
     var saber = tmdbFicha[chave];
     var p;
     if (saber) {
-      p = tmdbFichaDe(saber.id, saber.tipo).then(function (f) { return f && f.overview || ''; });
+      p = tmdbFichaDe(saber.id, saber.tipo).then(function (f) {
+        return f ? { title: f.title || '', poster: f.poster_path || '', backdrop: f.backdrop_path || '', overview: (f.overview || '').trim() } : null;
+      });
     } else {
       // Filme e serie chegam do Cinemeta, sem id do TMDB. `tipo` decide se a busca e' por filme ou por
       // serie, porque "O Clone" existe nos dois.
       var tipo = isVid(a) && a.kind === 'movie' ? 'movie' : 'tv';
       p = tmdbGet('/search/' + tipo + '?language=en&query=' + encodeURIComponent(a.title)).then(function (j) {
         var rs = (j && j.results) || [];
-        if (!rs.length) return '';
+        if (!rs.length) return null;
         // 1) titulo batendo na busca: e' o caso das series, e resolve na hora, sem mais chamada
         for (var i = 0; i < rs.length && i < 6; i++) {
-          if (tmdbNomeIgual(rs[i].title || rs[i].name, a.title)) return tmdbFichaDe(rs[i].id, tipo).then(function (f) { return f && f.overview || ''; });
+          if (tmdbNomeIgual(rs[i].title || rs[i].name, a.title)) return tmdbFichaDe(rs[i].id, tipo).then(function (f) {
+            return f ? { title: f.title || '', poster: f.poster_path || '', backdrop: f.backdrop_path || '', overview: (f.overview || '').trim() } : null;
+          });
         }
         // 2) senao, os tres primeiros, conferindo o titulo alternativo de cada um. Paralelo porque sao
         //    tres idade e a tela esta esperando; o backend guarda em cache por 30 minutos.
         var alvos = rs.slice(0, 3).map(function (r) { return tmdbFichaDe(r.id, tipo, true); });
         return Promise.all(alvos).then(function (fichas) {
           for (var k = 0; k < fichas.length; k++) {
-            if (fichas[k] && tmdbCasouAlternativo(a, fichas[k])) return (fichas[k].overview || '').trim();
+            if (fichas[k] && tmdbCasouAlternativo(a, fichas[k])) return {
+              title: fichas[k].title || '', poster: fichas[k].poster_path || '', backdrop: fichas[k].backdrop_path || '', overview: (fichas[k].overview || '').trim()
+            };
           }
-          return '';
+          return null;
         });
       });
     }
-    p = p.then(function (txt) { tmdbFichaPedido[chave] = Promise.resolve(txt || ''); return txt || ''; },
-              function () { return ''; });
+    p = p.then(function (det) { tmdbFichaPedido[chave] = Promise.resolve(det || null); return det || null; },
+              function () { return null; });
     tmdbFichaPedido[chave] = p;
     return p;
   }

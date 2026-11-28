@@ -26,7 +26,7 @@ const ANILIST = 'https://graphql.anilist.co';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0';
 
 const MEDIA_FIELDS = `id title{romaji english native} coverImage{extraLarge large color} bannerImage description(asHtml:false)
-  idMal episodes nextAiringEpisode{episode} format seasonYear averageScore status genres synonyms popularity isAdult`;
+  idMal episodes nextAiringEpisode{episode} format seasonYear startDate{year month day} averageScore status genres synonyms popularity isAdult`;
 const FRAG = `fragment F on Media{${MEDIA_FIELDS}}`;
 
 function cors(res) {
@@ -40,7 +40,7 @@ function send(res, code, body, cache) {
   res.status(code).json(body);
 }
 
-async function fetchJson(url, opts = {}, timeout = 9000) {
+async function fetchJson(url, opts = {}, timeout = 15000) {
   const ctl = new AbortController();
   let late = false;
   const t = setTimeout(() => { late = true; ctl.abort(); }, timeout);
@@ -68,21 +68,31 @@ async function anilist(query, variables) {
     return d.data;
   }, { negTtl: e => (e.message === 'HTTP 403' ? 10 * 60 * 1000 : 15 * 1000) });     // blocked host: fail fast for 10 min instead of retrying every call
 }
+function aniTemp(titulo) {
+  var t = String(titulo || ''), m;
+  if ((m = t.match(/final\s+season\s+part\s*(\d+)/i))) return Number(m[1]) + 3;
+  if (/final\s+season/i.test(t)) return 4;
+  if ((m = t.match(/(?:season|cour)\s*(\d+)/i))) return Number(m[1]);
+  return null;
+}
 function mapMedia(m) {
+  const title = (m.title && (m.title.english || m.title.romaji)) || '';
   return {
     id: m.id,
     mal: m.idMal || null,
     kind: 'anime',
-    title: m.title.english || m.title.romaji,          // strictly English-first
-    titleRomaji: m.title.romaji,
-    cover: m.coverImage.extraLarge || m.coverImage.large,
-    coverSm: m.coverImage.large || null,                // ~230px wide: enough for a card, a quarter of the bytes (old TVs decode it much faster)
+    title: title,          // strictly English-first
+    titleRomaji: (m.title && m.title.romaji) || '',
+    cover: (m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || '',
+    coverSm: (m.coverImage && m.coverImage.large) || null,                // ~230px wide: enough for a card, a quarter of the bytes (old TVs decode it much faster)
     banner: m.bannerImage || null,
-    color: m.coverImage.color || null,
+    color: (m.coverImage && m.coverImage.color) || null,
     description: (m.description || '').replace(/<[^>]+>/g, '').trim(),
     episodes: m.episodes || (m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : null),
     format: m.format,
     year: m.seasonYear,
+    season: aniTemp(title),
+    premier: m.startDate ? Date.UTC(m.startDate.year || 1970, (m.startDate.month || 1) - 1, m.startDate.day || 1) : null,
     status: m.status,
     genres: m.genres || [],
     synonyms: (m.synonyms || []).filter(x => /^[\x20-\x7e]+$/.test(x)).slice(0, 4),
@@ -132,8 +142,24 @@ async function home() {
   try {
     d = await anilist(q, { season: currentSeason(), year: new Date().getUTCFullYear(), a: now - 7 * 86400, b: Math.floor(now / 600) * 600 });
   } catch (e) {
-    console.error('home query failed, falling back to trending:', e.message);
-    return { rows: [{ title: 'Trending Now', items: await trending() }] };
+    console.error('home query failed, falling back to resilient multi-shelf query:', e.message);
+    try {
+      const qLight = `query($season:MediaSeason,$year:Int){
+        trending:Page(perPage:20){media(type:ANIME,isAdult:false,sort:TRENDING_DESC){${MEDIA_FIELDS}}}
+        season:Page(perPage:20){media(type:ANIME,isAdult:false,season:$season,seasonYear:$year,sort:POPULARITY_DESC){${MEDIA_FIELDS}}}
+        top:Page(perPage:20){media(type:ANIME,isAdult:false,sort:SCORE_DESC){${MEDIA_FIELDS}}}
+      }`;
+      const d2 = await anilist(qLight, { season: currentSeason(), year: new Date().getUTCFullYear() });
+      return {
+        rows: [
+          { title: 'Trending Now', items: ((d2.trending && d2.trending.media) || []).map(mapMedia) },
+          { title: 'Popular This Season', items: ((d2.season && d2.season.media) || []).map(mapMedia) },
+          { title: 'Top Rated', items: ((d2.top && d2.top.media) || []).map(mapMedia) }
+        ].filter(r => r.items.length)
+      };
+    } catch (e2) {
+      return { rows: [{ title: 'Trending Now', items: await trending().catch(() => []) }] };
+    }
   }
   const titles = [
     ['trending', 'Trending Now'], ['season', 'Popular This Season'], ['top', 'Top Rated'],
@@ -737,7 +763,7 @@ async function handle(req, res) {
       case 'proxy':
         return await proxy(req, res, q, origin);
       case 'home':
-        return send(res, 200, await home());
+        return send(res, 200, await turbo.cached('home:anime', 15 * 60 * 1000, () => home()), 's-maxage=600');
       case 'trending':
       default:
         return send(res, 200, { results: await trending() });

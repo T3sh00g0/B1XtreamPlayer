@@ -85,17 +85,20 @@ test('a sinopse da tela vem em portugues quando o TMDB tem — e nunca de um fil
   // TMDB, que tem, nunca era consultado para a FICHA, so para a temporada. Overgeared em pt-BR existe:
   // "Youngwoo Shin e' um fracassado na vida real...".
   const src = js;
-  assert.ok(src.includes('function tmdbDescricao('), 'a sinopse em portugues tem uma funcao so');
-  assert.ok(/tmdbDescricao\(a\)\.then\(function \(pt\)/.test(src), 'a tela troca a sinopse quando ela chega');
+  assert.ok(src.includes('function tmdbDetalhes('), 'a ficha em portugues tem uma funcao so');
+  assert.ok(/tmdbDetalhes\(a\)\.then\(function \(d\)/.test(src), 'a tela aplica titulo/capa/sinopse quando chegam');
   assert.ok(src.includes("'?language=pt-BR'"), 'a ficha e pedida em portugues');
   assert.ok(src.includes("tmdbGet('/' + (tipo || 'tv') + '/' + id + '?language=pt-BR'"),
     'e o pedido vai pelo endereco do backend, que e quem tem a chave');
 
-  // O titulo em portugues quase nunca e' o titulo do TMDB: "Tropa de Elite" e' "Elite Squad",
-  // "Cidade de Deus" e' "City of God", "Coringa" e' "Joker". O alternative_titles e' a unica saida.
+  // O titulo em portugues do app quase nunca e' o titulo do TMDB: "Tropa de Elite" e' "Elite Squad",
+  // "Cidade de Deus" e' "City of God", "Coringa" e' "Joker". Medido em 19/10/2026: "Spider-Man: Brand
+  // New Day" tem alternative_titles "Homem-Aranha 4", que NAO casa com o titulo do app — mas e' o mesmo
+  // filme, e a sinopse em portugues existe. O alternative_titles so confirma que o TMDB conhece o filme
+  // em portugues; o casamento pelo titulo ja foi feito na busca.
   assert.ok(src.includes('alternative_titles'), 'a busca pelo titulo alternativo precisa existir');
-  assert.ok(src.includes("t.iso_3166_1 !== 'BR' && t.iso_3166_1 !== 'PT'"),
-    'so conta o titulo em portugues do Brasil');
+  assert.ok(src.includes("t.iso_3166_1 === 'BR' || t.iso_3166_1 === 'PT'"),
+    'so conta se existe alternative_titles em portugues (nao casa o titulo)');
   assert.ok(src.includes('&append_to_response=alternative_titles'), 'e ele e pedido ao backend');
 
   // A regra que o app NAO pode ter: casar pelo ano. Medido, ela aceitou "O Sobrinho do Gladiador" para
@@ -107,12 +110,12 @@ test('a sinopse da tela vem em portugues quando o TMDB tem — e nunca de um fil
     'o ano do lado do TMDB nao pode entrar na decisao: foi ele que trocava o filme');
 });
 
-test('sem sessao a sinopse do TMDB nao e' + "' perguntada", () => {
+test('sem sessao a ficha do TMDB nao e' + "' perguntada", () => {
   // O backend exige sessao (401 sem token). Sem ela a tela continua com a do AniList/Cinemeta: em ingles,
   // mas verdadeira. Preferimos isso a uma tela que finge ter traducao e nao tem.
-  const i = js.indexOf('function tmdbDescricao(');
-  const corpo = js.slice(i, i + 320);
-  assert.ok(/if \(!a \|\| !a\.title \|\| !platAuth\(\)\) return Promise\.resolve\(''\)/.test(corpo),
+  const i = js.indexOf('function tmdbDetalhes(');
+  const corpo = js.slice(i, i + 400);
+  assert.ok(/if \(!a \|\| !a\.title \|\| !platAuth\(\)\) return Promise\.resolve\(null\)/.test(corpo),
     'sem sessao a funcao nao sai perguntando nada');
 });
 
